@@ -1,0 +1,15 @@
+{
+ "ordering": false,
+ "whatsapp": "",
+ "place": "النصيرات",
+ "mapsUrl": "",
+ "hours": [
+  "الإفطار 9 – 11 صباحاً",
+  "الوجبات حتى 10 ليلاً"
+ ],
+ "note": "",
+ "ordersOpen": true,
+ "orderFrom": "09:00",
+ "orderTo": "21:30",
+ "pauseNote": ""
+}
