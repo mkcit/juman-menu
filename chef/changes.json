@@ -1,0 +1,26 @@
+{
+ "ops": [
+  {
+   "t": "item-add",
+   "cid": "2",
+   "name": "باكيج الأصدقاء 3 أشخاص",
+   "price": 100,
+   "desc": "",
+   "visible": true,
+   "combo": [
+    {
+     "ref": "32",
+     "qty": 2
+    },
+    {
+     "ref": "30",
+     "qty": 1
+    }
+   ],
+   "id": "mx285hal7fh0rh",
+   "at": "2026-11-29T19:20:52.173Z",
+   "ref": "n:mx285hal7fh0rh",
+   "photo": "chef/photos/mx285hal7fh0rh.jpg"
+  }
+ ]
+}
