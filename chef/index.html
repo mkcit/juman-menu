@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>أصناف جُمان · صفحة الشيف</title>
+<meta name="theme-color" content="#3A2214">
+<link rel="icon" href="../ig/logo.png">
+<!--
+  [V21.39] صفحة الشيف — طلب المالك: «بسمة تعدّل الأسعار وتضيف أصناف مع صور، وتعرض أو تخفي وتؤرشف،
+  وبيظهر بمينيو الطاولات وإنستغرام لحاله، وجُمان بيتحدّث حسب تعديلاتها» — وبلا اعتماد.
+  · كل تعديل بينكتب كسطر بـ chef/changes.json (والصورة بـ chef/photos/) — المينيو بيعرضه خلال دقيقة.
+  · جُمان بيسحب التعديلات لحاله كل 5 دقائق لما يكون عليه إنترنت، وبيكتب chef/applied.json (شو دخل وشو لأ وليش).
+  · بلا تكلفة ولا أي رقم مالي غير سعر البيع.
+  المفتاح نفس مفتاح «صفحة التحكّم» (ig/admin.html) — بينحفظ على هالجوال بس.
+-->
+<style>
+  @font-face { font-family: "JumanSans"; src: url("../ig/juman.woff2") format("woff2"); font-display: swap; }
+  :root { --bg: #F7F1E8; --card: #fff; --brown: #3A2214; --gold: #E2B887; --gold2: #B4844D; --ink: #2E1B10; --ink2: #6B5443;
+          --line: #EADCC6; --ok: #1F8A4C; --warn: #C2611B; --danger: #B23B2E; --olive: #4E5A24; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "JumanSans", "Noto Sans Arabic", Tahoma, sans-serif; font-size: 17px; line-height: 1.6; padding-bottom: 40px; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 12px; }
+  header { background: var(--brown); color: var(--gold); padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-radius: 0 0 20px 20px; }
+  header img { width: 40px; height: auto; }
+  header h1 { margin: 0; font-size: 19px; flex: 1; }
+  header a { color: var(--gold); font-size: 14px; }
+  .msg { position: sticky; top: 0; z-index: 30; margin: 8px 12px; padding: 10px 14px; border-radius: 12px; font-weight: 700; }
+  .msg.ok { background: #E6F4EA; color: var(--ok); } .msg.err { background: #FBE7E4; color: var(--danger); } .msg.wait { background: #FFF4E0; color: var(--warn); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; }
+  .card h2 { margin: 0 0 6px; font-size: 18px; }
+  .muted { color: var(--ink2); font-size: 14px; }
+  .btn { min-height: 48px; border-radius: 12px; border: 1.5px solid var(--gold2); background: #fff; padding: 0 14px; font-weight: 700; cursor: pointer; }
+  .btn.solid { background: var(--brown); border-color: var(--brown); color: var(--gold); }
+  .btn.danger { border-color: var(--danger); color: var(--danger); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > .btn { flex: 1; }
+  .search { width: 100%; min-height: 48px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px; background: #fff; margin-bottom: 10px; font-size: 16px; }
+  details.cat { border: 1px solid var(--line); border-radius: 14px; margin: 10px 0; background: #fff; overflow: hidden; }
+  details.cat > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; font-weight: 800; background: #FBF6EE; }
+  details.cat > summary::-webkit-details-marker { display: none; }
+  details.cat > summary .n { color: var(--ink2); font-weight: 600; font-size: 14px; flex: 1; }
+  .cat-edit { min-height: 40px; min-width: 40px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+  .it { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); cursor: pointer; }
+  .it img, .it .noimg { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; background: #F1E8DA; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .it .t { flex: 1; min-width: 0; }
+  .it .nm { font-weight: 700; overflow-wrap: anywhere; }
+  .it .pr { color: var(--gold2); font-weight: 800; white-space: nowrap; }
+  .it.hid .nm, .it.hid .pr { opacity: .5; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-inline-start: 4px; }
+  .tag.hid { background: #EEE; color: #555; } .tag.arc { background: #F3E3D3; color: #7A4B1F; } .tag.wait { background: #FFF4E0; color: var(--warn); } .tag.combo { background: #E9EEDF; color: var(--olive); }
+  .fails li { color: var(--danger); font-size: 14px; }
+  /* النافذة */
+  .ov { position: fixed; inset: 0; background: rgba(30, 18, 10, .45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; border-radius: 20px 20px 0 0; padding: 16px 14px 22px; }
+  .sheet h3 { margin: 0 0 10px; }
+  label.f { display: block; margin: 10px 0; font-weight: 700; }
+  label.f input, label.f textarea, label.f select { display: block; width: 100%; margin-top: 4px; min-height: 48px; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 12px; background: #fff; font-size: 16px; font-weight: 400; }
+  label.f textarea { min-height: 72px; }
+  label.chk { display: flex; gap: 10px; align-items: center; min-height: 48px; font-weight: 700; }
+  label.chk input { width: 24px; height: 24px; }
+  .ph { display: flex; gap: 10px; align-items: center; }
+  .ph img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; background: #F1E8DA; }
+  .ph .btn { flex: 1; }
+  .sticky-add { display: flex; gap: 8px; margin: 10px 0; }
+  .sticky-add .btn { flex: 1; white-space: nowrap; padding: 0 8px; }
+  .help { font-size: 14px; color: var(--ink2); }
+  /* [V21.40] الباقات · متى يُعرض · عروض خلص وقتها · بلا نت */
+  .tag.time { background: #EAF1F7; color: #2C5A7A; } .tag.end { background: #FBE7E4; color: var(--danger); } .tag.off { background: #EEE; color: #555; }
+  details.box { border: 1.5px solid var(--line); border-radius: 14px; background: #fff; margin: 12px 0; }
+  details.box > summary { padding: 12px 14px; font-weight: 800; cursor: pointer; list-style: none; }
+  details.box > summary::-webkit-details-marker { display: none; }
+  details.box > .in { padding: 0 14px 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .chip { min-height: 42px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; padding: 0 14px; font-weight: 700; cursor: pointer; }
+  .chip.on { background: var(--brown); border-color: var(--brown); color: var(--gold); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .two label.f { margin: 4px 0; }
+  .pk { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .pk .nm { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .pk button { min-width: 42px; min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-weight: 800; }
+  .pk .q { min-width: 28px; text-align: center; font-weight: 800; }
+  .res button { display: flex; width: 100%; justify-content: space-between; gap: 8px; min-height: 46px; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 0 4px; text-align: start; cursor: pointer; }
+  .sum { margin: 8px 0 0; font-weight: 800; }
+  .sum s { color: var(--ink2); text-decoration-color: rgba(178, 59, 46, .8); text-decoration-thickness: 2px; }
+  .sum .save { color: var(--ok); }
+  .offline { background: #FFF4E0; color: var(--warn); border-radius: 12px; padding: 8px 12px; font-weight: 700; margin: 8px 0; }
+  .end .it { cursor: default; }
+  .end .again { min-height: 42px; border-radius: 10px; border: 1.5px solid var(--ok); color: var(--ok); background: #fff; font-weight: 800; padding: 0 10px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <img src="../ig/logo.png" alt="">
+  <h1>أصناف جُمان</h1>
+  <a href="../" target="_blank" rel="noopener">المينيو ↗</a>
+</header>
+<div class="msg" id="msg" role="status" hidden></div>
+
+<div class="wrap">
+  <section class="card" id="setup" hidden>
+    <h2>أول مرّة على هذا الجوال</h2>
+    <p class="muted">هاي الخطوة بيعملها <b>محمد</b> مرّة وحدة: يلصق «مفتاح النشر» تبع بسمة هون. (إذا «صفحة التحكّم» شغّالة على هالجوال، المفتاح بينقرا منها لحاله.)</p>
+    <label class="f">مفتاح النشر<input id="token" type="password" autocomplete="off" placeholder="github_pat_…" dir="ltr"></label>
+    <button class="btn solid" type="button" id="saveToken" style="width:100%">احفظ وادخل</button>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>شو بتعدّلي؟</h2>
+      <p class="help">اضغطي على أي صنف لتغيّري سعره أو اسمه أو صورته أو <b>متى يُعرض</b>، أو تخفيه أو تأرشفيه. التعديل <b>بيطلع على المينيو خلال دقيقة</b>، وبيدخل نظام جُمان لحاله. بلا نت كمان: بينحفظ على الجوال وبيترفع لحاله.</p>
+      <div class="sticky-add">
+        <button class="btn solid" type="button" id="addItem">+ صنف</button>
+        <button class="btn solid" type="button" id="addCombo">+ باقة/عرض</button>
+        <button class="btn" type="button" id="addCat">+ تصنيف</button>
+      </div>
+      <div class="offline" id="offline" hidden></div>
+      <input class="search" id="q" type="search" placeholder="دوّري على صنف…" autocomplete="off">
+      <ul class="fails" id="fails" hidden></ul>
+    </section>
+    <div id="cats"></div>
+    <details class="cat end" id="endBox" hidden><summary>عروض خلص وقتها <span class="n" id="endN"></span></summary>
+      <p class="help" style="padding:0 14px">اختفت لحالها من المينيو ومن البيع بعد آخر يوم (مش مؤرشفة). «اعرضه كمان مرة» بترجّعه بتاريخ جديد.</p><div id="end"></div></details>
+    <details class="cat" id="arcBox" hidden><summary>المؤرشف <span class="n" id="arcN"></span></summary><div id="arc"></div></details>
+    <p style="text-align:center"><button class="btn" type="button" id="reload">حدّث الصفحة</button></p>
+    <p style="text-align:center"><button class="btn danger" type="button" id="logout" style="min-height:40px">امسحي المفتاح من هذا الجوال</button></p>
+  </div>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const KEY = "juman-admin";   // نفس مفتاح صفحة التحكّم
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = n => (Math.round(Number(n) * 100) / 100).toString() + " ₪";
+
+  function guessCfg() {
+    const host = location.hostname, parts = location.pathname.split("/").filter(Boolean);
+    const owner = /\.github\.io$/i.test(host) ? host.split(".")[0] : "mkcit";
+    const repo = /\.github\.io$/i.test(host) && parts.length ? parts[0] : "juman-menu";
+    return { owner, repo, branch: "main", dir: "ig" };
+  }
+  function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } }
+  function saveSaved(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } }
+  let cfg = loadSaved();
+
+  // ---------- GitHub ----------
+  const api = path => `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+  const headers = () => ({ Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json" });
+  const b64decode = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0)));
+  function b64encode(str) {
+    const bytes = new TextEncoder().encode(str); let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  class GhError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+  async function ghGet(path) {
+    let r; try { r = await fetch(api(path) + "?ref=" + encodeURIComponent(cfg.branch) + "&t=" + Date.now(), { headers: headers(), cache: "no-store" }); }
+    catch { throw new GhError(0, "net"); }
+    if (!r.ok) throw new GhError(r.status, "get");
+    const j = await r.json(); return { sha: j.sha, text: b64decode(j.content || "") };
+  }
+  async function ghPutRaw(path, base64, sha, message) {
+    let r; try {
+      r = await fetch(api(path), { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign({ message, content: base64, branch: cfg.branch }, sha ? { sha } : {})) });
+    } catch { throw new GhError(0, "net"); }
+    if (!r.ok) throw new GhError(r.status, "put");
+    return (await r.json()).content.sha;
+  }
+  const getOr = (path, empty) => ghGet(path).catch(e => { if (e.status === 404) return { sha: "", text: empty }; throw e; });
+  function humanError(e) {
+    if (!(e instanceof GhError) || e.status === 0) return "ما في إنترنت، أو الاتصال انقطع — جرّبي كمان مرّة.";
+    if (e.status === 401 || e.status === 403) return "مفتاح النشر غلط أو انتهى — خلّي محمد يحط مفتاح جديد.";
+    if (e.status === 404) return "ما لقيت الملفات على GitHub — خلّي محمد يتأكد.";
+    if (e.status === 409 || e.status === 422) return "صار تعديل من مكان تاني بنفس اللحظة — جرّبي كمان مرّة.";
+    return "صار خطأ (" + e.status + ") — جرّبي كمان مرّة.";
+  }
+  function toast(text, kind = "ok", ms = 3500) {
+    const m = $("msg"); m.textContent = text; m.className = "msg " + kind; m.hidden = false;
+    clearTimeout(toast.t); if (ms) toast.t = setTimeout(() => { m.hidden = true; }, ms);
+  }
+  /** «١٢٫٥» · «12,5» · «12.5» ⇐ 12.5 */
+  function parsePrice(v) {
+    const s = String(v || "").trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+      .replace(/[٫,،]/g, ".").replace(/[^\d.]/g, "");
+    const n = Number(s); return s && isFinite(n) ? Math.round(n * 100) / 100 : null;
+  }
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  // ---------- البيانات (ونسخة على الجوال للشغل بلا نت) ----------
+  const CACHE = "juman-chef-cache", QUEUE = "juman-chef-queue";
+  let catalog = null, ops = [], applied = {}, photos = {}, localPh = {};
+  let queue = (() => { try { return JSON.parse(localStorage.getItem(QUEUE) || "[]"); } catch { return []; } })();
+  queue.forEach(q => { if (q.url && q.op.photo) localPh[q.op.photo] = q.url; });
+  const saveQueue = () => { try { localStorage.setItem(QUEUE, JSON.stringify(queue)); } catch { toast("ذاكرة الجوال ممتلئة — الصورة كبيرة، جرّبي بلا صورة.", "err", 0); } };
+  const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify({ catalog, ops, applied, at: Date.now() })); } catch {} };
+  const loadCache = () => { try { return JSON.parse(localStorage.getItem(CACHE) || "null"); } catch { return null; } };
+  let view = { cats: [], items: [] };
+
+  // ---------- متى يُعرض (نفس جُمان: التاريخ ∩ الأيام ∩ الساعات) ----------
+  const DAY = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], WEEK = [6, 0, 1, 2, 3, 4, 5];
+  const ymd = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const dm = iso => { const p = String(iso).split("-").map(Number); return p[2] + "/" + p[1]; };
+  const today = () => ymd();
+  /** شكل واحد للمقارنة والإرسال: {dateFrom, dateTo, days, from, to} — الفاضي ما بينكتب. {} = دايماً. */
+  function normAvail(a) {
+    const o = {}; if (!a) return o;
+    if (a.dateFrom) { o.dateFrom = a.dateFrom; o.dateTo = a.dateTo && a.dateTo >= a.dateFrom ? a.dateTo : a.dateFrom; }
+    if (Array.isArray(a.days) && a.days.length && a.days.length < 7) o.days = [...new Set(a.days.map(Number))].sort();
+    if (a.from && a.to) { o.from = a.from; o.to = a.to; }
+    return o;
+  }
+  const sameAvail = (a, b) => JSON.stringify(normAvail(a)) === JSON.stringify(normAvail(b));
+  function availText(a) {
+    a = normAvail(a); const p = [];
+    if (a.dateFrom) p.push(a.dateFrom === a.dateTo ? dm(a.dateFrom) + " بس" : "من " + dm(a.dateFrom) + " لـ " + dm(a.dateTo));
+    if (a.days) { const n = WEEK.filter(d => a.days.includes(d)).map(d => DAY[d]); p.push(n.length <= 1 ? n.join("") : n.slice(0, -1).join("، ") + " و" + n[n.length - 1]); }
+    if (a.from) p.push(a.from + "–" + a.to);
+    return p.join(" · ");
+  }
+  const ended = i => !!(i.avail && i.avail.dateTo && i.avail.dateTo < today());
+  const notYet = i => !!(i.avail && i.avail.dateFrom && i.avail.dateFrom > today());
+
+  /** الكتالوج من جُمان + التعديلات اللي لسّا ما دخلت (ومنها اللي على الجوال بلا نت) ⇒ شو بتشوف بسمة هلأ. */
+  function build() {
+    const cats = (catalog.cats || []).map(c => ({ id: String(c.id), name: c.name, sort: c.sort || 0 }));
+    const items = (catalog.items || []).map(x => ({ id: String(x.id), cid: String(x.cid), name: x.name, price: Number(x.price) || 0, desc: x.desc || "",
+      visible: !!x.visible, archived: !!x.archived, combo: !!x.combo, photo: null, wait: false,
+      parts: Array.isArray(x.parts) ? x.parts.map(p => ({ ref: String(p.id), qty: Number(p.qty) || 1 })) : [], avail: x.avail ? normAvail(x.avail) : null }));
+    const fc = r => cats.find(c => c.id === String(r)), fi = r => items.find(i => i.id === String(r));
+    const queued = new Set(queue.map(q => q.op.id));
+    for (const o of ops.concat(queue.map(q => q.op).filter(o => !ops.some(x => x.id === o.id)))) {
+      const a = applied[o.id]; if (a) continue;    // دخل جُمان (أو انرفض) ⇒ الكتالوج هو الحقيقة
+      const wait = queued.has(o.id) ? "phone" : true;
+      if (o.t === "cat-add") { if (!cats.some(c => c.name === o.name)) cats.push({ id: "n:" + o.id, name: o.name, sort: 9999, wait }); }
+      else if (o.t === "cat-edit") { const c = fc(o.ref); if (!c) continue; if (o.name) c.name = o.name; c.wait = wait;
+        if (o.visible != null) items.filter(i => i.cid === c.id && !i.archived).forEach(i => { i.visible = o.visible; i.wait = wait; }); }
+      else if (o.t === "item-add") items.push({ id: "n:" + o.id, cid: String(o.cid), name: o.name, price: Number(o.price) || 0, desc: o.desc || "",
+        visible: o.visible !== false, archived: false, combo: Array.isArray(o.combo) && o.combo.length > 0, photo: o.photo || null, wait,
+        parts: Array.isArray(o.combo) ? o.combo.map(p => ({ ref: String(p.ref), qty: Number(p.qty) || 1 })) : [], avail: o.avail ? normAvail(o.avail) : null });
+      else if (o.t === "item-edit") { const i = fi(o.ref); if (!i) continue; i.wait = wait;
+        if (o.name) i.name = o.name; if (o.price != null) i.price = Number(o.price); if (o.desc != null) i.desc = o.desc;
+        if (o.cid) i.cid = String(o.cid); if (o.photo) i.photo = o.photo;
+        if (Array.isArray(o.combo) && o.combo.length) i.parts = o.combo.map(p => ({ ref: String(p.ref), qty: Number(p.qty) || 1 }));
+        if (o.avail) i.avail = normAvail(o.avail);
+        if (o.archived === false) { i.archived = false; i.visible = true; } if (o.archived === true) { i.archived = true; i.visible = false; }
+        if (o.visible != null && !i.archived) i.visible = o.visible; }
+    }
+    items.forEach(i => { if (i.avail && !Object.keys(i.avail).length) i.avail = null; });
+    cats.sort((a, b) => a.sort - b.sort);
+    view = { cats, items };
+  }
+  const photoOf = i => localPh[i.photo] || (i.photo ? "../" + i.photo : null) || (typeof photos[i.name] === "string" && photos[i.name].startsWith("data:image/") ? photos[i.name] : null);
+  const itemById = r => view.items.find(x => x.id === String(r));
+
+  async function start() {
+    if (!cfg || !cfg.token) { showSetup(); return; }
+    $("setup").hidden = true;
+    toast("جارٍ التحميل…", "wait", 0);
+    try {
+      const [ca, ch, ap] = await Promise.all([ghGet("chef/catalog.json"), getOr("chef/changes.json", '{"ops":[]}'), getOr("chef/applied.json", '{"ops":{}}')]);
+      catalog = JSON.parse(ca.text); ops = (JSON.parse(ch.text || "{}").ops) || []; applied = (JSON.parse(ap.text || "{}").ops) || {};
+      photos = await fetch("../ig/photos.json?t=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+      saveCache(); online(true);
+      build(); $("msg").hidden = true; $("app").hidden = false; render(); fails();
+      if (queue.length) flush();
+    } catch (e) {
+      const c = e.status === 0 ? loadCache() : null;
+      if (c && c.catalog) {   // [V21.40] بلا نت: آخر نسخة على الجوال — والتعديلات بتنحفظ وبتترفع لحالها
+        catalog = c.catalog; ops = c.ops || []; applied = c.applied || {};
+        online(false); build(); $("msg").hidden = true; $("app").hidden = false; render(); fails(); return;
+      }
+      if (e.status === 404) { toast("جُمان لسّا ما بعت قائمة الأصناف — خلّي محمد يحدّث جُمان ويضغط «اسحب تعديلات الشيف هلأ» مرّة.", "err", 0); return; }
+      toast(humanError(e), "err", 0);
+      if (e.status === 401 || e.status === 403) showSetup();
+    }
+  }
+  function online(yes) {
+    const box = $("offline");
+    const n = queue.length;
+    box.hidden = yes && !n;
+    box.textContent = !yes ? "📴 بلا نت — شغّالة من آخر نسخة على الجوال. أي تعديل بينحفظ هون وبيترفع لحاله أول ما يرجع النت." + (n ? ` (${n} بانتظار الرفع)` : "")
+                    : `⏳ ${n} تعديل على الجوال بانتظار الرفع…`;
+  }
+  window.addEventListener("online", () => { if (cfg && cfg.token) { flush(); start(); } });
+  window.addEventListener("offline", () => online(false));
+  function showSetup() {
+    $("setup").hidden = false; $("app").hidden = true;
+    $("saveToken").onclick = () => {
+      const t = $("token").value.trim();
+      if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) { toast("المفتاح لازم يبدأ بـ github_pat_ — انسخه كامل.", "err"); return; }
+      cfg = Object.assign(guessCfg(), cfg || {}, { token: t }); saveSaved(cfg); start();
+    };
+  }
+  /** تعديلات انرفضت بجُمان (آخر 7 أيام) — بسببها. */
+  function fails() {
+    const week = Date.now() - 7 * 864e5;
+    const bad = ops.filter(o => applied[o.id] && applied[o.id].ok === false && Date.parse(applied[o.id].at || 0) > week);
+    $("fails").hidden = !bad.length;
+    $("fails").innerHTML = bad.map(o => `<li>✗ ${esc(applied[o.id].text)}</li>`).join("");
+  }
+
+  // ---------- العرض ----------
+  function render() {
+    const q = $("q").value.trim(), box = $("cats"); box.innerHTML = "";
+    const match = i => !q || i.name.includes(q);
+    for (const c of view.cats) {
+      const list = view.items.filter(i => i.cid === c.id && !i.archived && !ended(i) && match(i));
+      if (q && !list.length) continue;
+      const d = document.createElement("details"); d.className = "cat"; d.open = !!q || render.open?.has(c.id);
+      d.ontoggle = () => { render.open ??= new Set(); d.open ? render.open.add(c.id) : render.open.delete(c.id); };
+      const hidden = list.filter(i => !i.visible).length;
+      d.innerHTML = `<summary><span>${esc(c.name)}${c.wait ? '<span class="tag wait">⏳</span>' : ""}</span><span class="n">${list.length} صنف${hidden ? " · " + hidden + " مخفي" : ""}</span><button type="button" class="cat-edit" aria-label="عدّلي التصنيف">✎</button></summary>`;
+      d.querySelector(".cat-edit").onclick = e => { e.preventDefault(); e.stopPropagation(); catSheet(c); };
+      list.forEach(i => d.appendChild(row(i)));
+      const add = document.createElement("div"); add.className = "it"; add.innerHTML = `<span class="noimg">+</span><div class="t"><div class="nm">صنف جديد بـ«${esc(c.name)}»</div></div>`;
+      add.onclick = () => itemSheet(null, c.id); d.appendChild(add);
+      box.appendChild(d);
+    }
+    // [V21.40] «عروض خلص وقتها» — مش مؤرشفة: بترجع بضغطة
+    const end = view.items.filter(i => !i.archived && ended(i) && match(i));
+    $("endBox").hidden = !end.length; $("endN").textContent = end.length + " عرض"; $("end").innerHTML = "";
+    end.forEach(i => { const r = row(i); const b = document.createElement("button"); b.type = "button"; b.className = "again"; b.textContent = "اعرضه كمان مرة";
+      b.dataset.again = i.id; b.onclick = e => { e.stopPropagation(); againSheet(i); }; r.appendChild(b); $("end").appendChild(r); });
+    const arc = view.items.filter(i => i.archived && match(i));
+    $("arcBox").hidden = !arc.length; $("arcN").textContent = arc.length + " صنف"; $("arc").innerHTML = ""; arc.forEach(i => $("arc").appendChild(row(i)));
+  }
+  function row(i) {
+    const el = document.createElement("div"); el.className = "it" + (!i.visible || i.archived || ended(i) || notYet(i) ? " hid" : "");
+    const ph = photoOf(i);
+    const tm = i.avail ? availText(i.avail) : "";
+    el.innerHTML = (ph ? `<img alt="" loading="lazy">` : `<span class="noimg">${i.combo ? "🎁" : "🍽"}</span>`)
+      + `<div class="t"><div class="nm">${esc(i.name)}${i.combo ? '<span class="tag combo">باقة</span>' : ""}${i.archived ? '<span class="tag arc">مؤرشف</span>' : !i.visible ? '<span class="tag hid">مخفي</span>' : ""}`
+      + (i.wait === "phone" ? '<span class="tag wait">📴 على الجوال</span>' : i.wait ? '<span class="tag wait">⏳ بانتظار جُمان</span>' : "")
+      + (tm ? `<span class="tag ${ended(i) ? "end" : notYet(i) ? "off" : "time"}">⏰ ${esc(tm)}</span>` : "") + `</div>`
+      + (i.combo && i.parts.length ? `<div class="muted">${esc(partsText(i.parts))}</div>` : i.desc ? `<div class="muted">${esc(i.desc)}</div>` : "") + `</div><div class="pr">${money(i.price)}</div>`;
+    if (ph) el.querySelector("img").src = ph;
+    el.onclick = () => itemSheet(i);
+    return el;
+  }
+  const partsText = parts => parts.map(p => { const x = itemById(p.ref); return (x ? x.name : "صنف") + (p.qty > 1 ? " ×" + p.qty : ""); }).join(" + ");
+  const partsSum = parts => parts.reduce((a, p) => { const x = itemById(p.ref); return a + (x ? x.price * p.qty : 0); }, 0);
+  $("q").oninput = render;
+
+  // ---------- النوافذ ----------
+  const close = () => { $("ov").hidden = true; $("sheet").innerHTML = ""; };
+  $("ov").onclick = e => { if (e.target === $("ov")) close(); };
+  const catOptions = sel => view.cats.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+
+  /** «متى يُعرض؟» — نفس اللي بجُمان (تاريخ · أيام · ساعات). */
+  function availHtml(a) {
+    a = normAvail(a); const on = !!Object.keys(a).length;
+    return `<details class="box" id="avBox" ${on ? "open" : ""}><summary>⏰ متى يُعرض؟ <span class="muted" id="avSum">${on ? esc(availText(a)) : "دايماً"}</span></summary><div class="in">
+      <label class="chk"><input type="checkbox" id="avDate" ${a.dateFrom ? "checked" : ""}> بتاريخ محدّد (يوم أو من تاريخ لتاريخ)</label>
+      <div id="avDateBox" ${a.dateFrom ? "" : "hidden"}>
+        <div class="chips"><button type="button" class="chip" data-q="0">اليوم بس</button><button type="button" class="chip" data-q="1">بكرة بس</button><button type="button" class="chip" data-q="7">أسبوع من اليوم</button></div>
+        <div class="two"><label class="f">من<input type="date" id="avFrom" value="${esc(a.dateFrom || today())}"></label><label class="f">لـ (فاضي = يوم واحد)<input type="date" id="avTo" value="${esc(a.dateTo && a.dateTo !== a.dateFrom ? a.dateTo : "")}"></label></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="avDays" ${a.days ? "checked" : ""}> بأيام محدّدة من الأسبوع</label>
+      <div class="chips" id="avDaysBox" ${a.days ? "" : "hidden"}>${WEEK.map(d => `<button type="button" class="chip ${a.days && a.days.includes(d) ? "on" : ""}" data-day="${d}" aria-pressed="${a.days && a.days.includes(d) ? "true" : "false"}">${DAY[d]}</button>`).join("")}</div>
+      <label class="chk"><input type="checkbox" id="avHours" ${a.from ? "checked" : ""}> بساعات محدّدة كل يوم</label>
+      <div class="two" id="avHoursBox" ${a.from ? "" : "hidden"}><label class="f">من<input type="time" id="avH1" value="${esc(a.from || "12:00")}"></label><label class="f">لـ<input type="time" id="avH2" value="${esc(a.to || "16:00")}"></label></div>
+      <p class="help">برّا هالوقت بيختفي لحاله من المينيو ومن البيع بجُمان. وبعد آخر يوم بتلاقيه تحت «عروض خلص وقتها» (مش مؤرشف) وبترجّعيه بضغطة.</p>
+    </div></details>`;
+  }
+  function wireAvail() {
+    const sync = () => { $("avDateBox").hidden = !$("avDate").checked; $("avDaysBox").hidden = !$("avDays").checked; $("avHoursBox").hidden = !$("avHours").checked;
+      const r = readAvail(); $("avSum").textContent = r.error ? r.error : (Object.keys(r.avail).length ? availText(r.avail) : "دايماً"); };
+    ["avDate", "avDays", "avHours", "avFrom", "avTo", "avH1", "avH2"].forEach(id => { $(id).onchange = sync; $(id).oninput = sync; });
+    $("avBox").querySelectorAll("[data-day]").forEach(b => b.onclick = () => { b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on")); sync(); });
+    $("avBox").querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
+      const n = Number(b.dataset.q), d = new Date(); if (n === 1) d.setDate(d.getDate() + 1);
+      $("avFrom").value = ymd(d); const e = new Date(); e.setDate(e.getDate() + (n === 7 ? 6 : n)); $("avTo").value = n === 7 ? ymd(e) : ""; sync(); });
+  }
+  /** {avail} أو {error} */
+  function readAvail() {
+    const a = {};
+    if ($("avDate").checked) {
+      const f = $("avFrom").value, t = $("avTo").value;
+      if (!f) return { error: "اختاري تاريخ البداية." };
+      if (t && t < f) return { error: "تاريخ النهاية قبل البداية." };
+      a.dateFrom = f; a.dateTo = t || f;
+    }
+    if ($("avDays").checked) {
+      const days = [...$("avBox").querySelectorAll("[data-day].on")].map(b => Number(b.dataset.day));
+      if (!days.length) return { error: "اختاري يوم واحد على الأقل." };
+      a.days = days;
+    }
+    if ($("avHours").checked) {
+      const f = $("avH1").value, t = $("avH2").value;
+      if (!f || !t || f === t) return { error: "اكتبي ساعة البداية والنهاية (مختلفتين)." };
+      a.from = f; a.to = t;
+    }
+    return { avail: normAvail(a) };
+  }
+
+  /** مكوّنات الباقة: دوّري وزيدي، والمجموع «مفردة» بيتحسب قدّامك. */
+  function comboHtml() {
+    return `<div class="box" style="padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;margin:10px 0" id="cbBox">
+      <b>مكوّنات الباقة</b><div id="cbList"></div>
+      <input class="search" id="cbQ" type="search" placeholder="🔍 دوّري على صنف وزيديه للباقة…" autocomplete="off" style="margin:8px 0 0">
+      <div class="res" id="cbRes"></div><p class="sum" id="cbSum"></p></div>`;
+  }
+  function wireCombo(picked, priceInput) {
+    const draw = () => {
+      $("cbList").innerHTML = picked.length ? "" : '<p class="muted">لسّا ما في مكوّنات — دوّري تحت وزيدي صنفين على الأقل.</p>';
+      picked.forEach((p, k) => {
+        const x = itemById(p.ref); const r = document.createElement("div"); r.className = "pk";
+        r.innerHTML = `<span class="nm">${esc(x ? x.name : "صنف")} <span class="muted">${x ? money(x.price) : ""}</span></span><button type="button" data-m aria-label="أقل">−</button><span class="q">${p.qty}</span><button type="button" data-p aria-label="أكتر">+</button><button type="button" data-x aria-label="شيليه">✕</button>`;
+        r.querySelector("[data-m]").onclick = () => { if (p.qty > 1) p.qty--; else picked.splice(k, 1); draw(); };
+        r.querySelector("[data-p]").onclick = () => { if (p.qty < 99) p.qty++; draw(); };
+        r.querySelector("[data-x]").onclick = () => { picked.splice(k, 1); draw(); };
+        $("cbList").appendChild(r);
+      });
+      const sum = partsSum(picked), price = parsePrice(priceInput.value);
+      $("cbSum").innerHTML = !picked.length ? "" : price && price < sum
+        ? `مفردة: <s>${money(sum)}</s> — بالباقة ${money(price)} <span class="save">(وفّر ${money(Math.round((sum - price) * 100) / 100)})</span>`
+        : `مجموعها مفردة: ${money(sum)}${price ? ' — <span style="color:var(--warn)">سعر الباقة مش أرخص من المفردة</span>' : ""}`;
+    };
+    $("cbQ").oninput = () => {
+      const q = $("cbQ").value.trim(); $("cbRes").innerHTML = "";
+      if (!q) return;
+      view.items.filter(x => !x.combo && !x.archived && !String(x.id).startsWith("n:") && x.name.includes(q)).slice(0, 8).forEach(x => {
+        const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<span>+ ${esc(x.name)}</span><span class="muted">${money(x.price)}</span>`;
+        b.onclick = () => { const p = picked.find(y => y.ref === x.id); if (p) p.qty = Math.min(99, p.qty + 1); else picked.push({ ref: x.id, qty: 1 });
+          $("cbQ").value = ""; $("cbRes").innerHTML = ""; draw(); };
+        $("cbRes").appendChild(b);
+      });
+      if (!$("cbRes").children.length) $("cbRes").innerHTML = '<p class="muted">ما في صنف بهالاسم (الأصناف الجديدة بتصير تنختار بعد ما تدخل جُمان).</p>';
+    };
+    priceInput.addEventListener("input", draw); draw();
+  }
+
+  function itemSheet(i, cid, asCombo) {
+    const isNew = !i; let file = null;
+    const it = i || { id: null, cid: cid || (view.cats[0] && view.cats[0].id), name: "", price: "", desc: "", visible: true, archived: false, combo: !!asCombo, parts: [], avail: null };
+    const picked = (it.parts || []).map(p => ({ ref: p.ref, qty: p.qty }));
+    const s = $("sheet");
+    s.innerHTML = `<h3>${isNew ? (it.combo ? "باقة / عرض جديد" : "صنف جديد") : "تعديل «" + esc(it.name) + "»"}</h3>
+      <label class="f">${it.combo ? "اسم الباقة" : "اسم الصنف"}<input id="fName" maxlength="80" value="${esc(it.name)}" placeholder="${it.combo ? "مثل: عرض لشخصين" : ""}"></label>
+      ${it.combo ? comboHtml() : ""}
+      <label class="f">السعر ₪<input id="fPrice" inputmode="decimal" value="${esc(it.price)}" placeholder="مثل 35"></label>
+      <label class="f">الوصف (اختياري)<textarea id="fDesc" maxlength="300" placeholder="${it.combo ? "اتركيه فاضي — المينيو بيكتب المكوّنات لحاله" : "مثل: صدر دجاج، فلفل، أرز"}">${esc(it.desc)}</textarea></label>
+      <label class="f">التصنيف<select id="fCat">${catOptions(it.cid)}</select></label>
+      ${it.archived ? "" : `<label class="chk"><input type="checkbox" id="fVis" ${it.visible ? "checked" : ""}> يظهر بالمينيو للزبائن</label>`}
+      ${availHtml(it.avail)}
+      <div class="ph"><img id="fImg" alt="" ${photoOf(it) ? "" : "hidden"}><button type="button" class="btn" id="fPick">📷 ${photoOf(it) ? "غيّري الصورة" : "صورة"}</button></div>
+      <input type="file" id="fFile" accept="image/*" hidden>
+      <div class="row" style="margin-top:14px">
+        <button type="button" class="btn solid" id="fSave">${isNew ? (it.combo ? "أضيفي الباقة" : "أضيفي الصنف") : "احفظي"}</button>
+        <button type="button" class="btn" id="fCancel">رجوع</button>
+      </div>
+      ${isNew ? "" : `<div class="row" style="margin-top:10px">${it.archived
+        ? '<button type="button" class="btn" id="fUnarc">رجّعيه من الأرشيف</button>'
+        : '<button type="button" class="btn danger" id="fArc">أرشفي الصنف</button>'}</div>
+        <p class="help">${it.archived ? "بيرجع للمينيو وللبيع." : "الأرشفة: الصنف بينشال من المينيو ومن البيع، وبيضل بالسجلات. وبترجّعيه وقت ما بدك."}</p>`}`;
+    if (photoOf(it)) $("fImg").src = photoOf(it);
+    wireAvail();
+    if (it.combo) wireCombo(picked, $("fPrice"));
+    $("fPick").onclick = () => $("fFile").click();
+    $("fFile").onchange = async () => {
+      const f = $("fFile").files[0]; if (!f) return;
+      try { file = await shrink(f); $("fImg").src = file.url; $("fImg").hidden = false; } catch { toast("ما زبطت الصورة — جرّبي صورة تانية.", "err"); }
+    };
+    $("fCancel").onclick = close;
+    $("fSave").onclick = async () => {
+      const name = $("fName").value.trim(), price = parsePrice($("fPrice").value), desc = $("fDesc").value.trim(), c = $("fCat").value;
+      const vis = $("fVis") ? $("fVis").checked : undefined;
+      if (name.length < 2) { toast(it.combo ? "اكتبي اسم الباقة." : "اكتبي اسم الصنف.", "err"); return; }
+      if (price === null || price <= 0) { toast("اكتبي السعر رقم، مثل 35", "err"); return; }
+      if (view.items.some(x => x.name === name && x.id !== it.id)) { toast("في صنف بنفس الاسم.", "err"); return; }
+      if (it.combo && picked.length < 2) { toast("الباقة بدها صنفين مختلفين على الأقل.", "err"); return; }
+      const av = readAvail(); if (av.error) { toast("متى يُعرض: " + av.error, "err"); return; }
+      const combo = it.combo ? picked.map(p => ({ ref: p.ref, qty: p.qty })) : null;
+      const op = isNew ? { t: "item-add", cid: c, name, price, desc, visible: vis !== false }
+                       : { t: "item-edit", ref: it.id };
+      if (isNew) { if (combo) op.combo = combo; if (Object.keys(av.avail).length) op.avail = av.avail; }
+      else {
+        if (name !== it.name) op.name = name;
+        if (price !== Number(it.price)) op.price = price;
+        if (desc !== (it.desc || "")) op.desc = desc;
+        if (c !== it.cid) op.cid = c;
+        if (vis !== undefined && vis !== it.visible) op.visible = vis;
+        if (combo && JSON.stringify(combo) !== JSON.stringify((it.parts || []).map(p => ({ ref: p.ref, qty: p.qty })))) op.combo = combo;
+        if (!sameAvail(av.avail, it.avail)) op.avail = av.avail;
+        if (Object.keys(op).length === 2 && !file) { close(); return; }
+      }
+      await send(op, file);
+    };
+    if ($("fArc")) $("fArc").onclick = () => { if (confirmBox("أرشفة «" + it.name + "»؟")) send({ t: "item-edit", ref: it.id, archived: true }); };
+    if ($("fUnarc")) $("fUnarc").onclick = () => send({ t: "item-edit", ref: it.id, archived: false });
+    $("ov").hidden = false; $("fName").focus();
+  }
+
+  /** «اعرضه كمان مرة» لعرض خلص وقته: تاريخ جديد (الأيام والساعات بيضلّوا متل ما هم). */
+  function againSheet(i) {
+    const a = normAvail(i.avail); const keep = Object.assign({}, a); delete keep.dateFrom; delete keep.dateTo;
+    const s = $("sheet");
+    s.innerHTML = `<h3>اعرضي «${esc(i.name)}» كمان مرة</h3>
+      <p class="help">كان: ${esc(availText(a))}</p>
+      <div class="chips"><button type="button" class="chip" data-g="0">اليوم بس</button><button type="button" class="chip" data-g="1">بكرة بس</button><button type="button" class="chip" data-g="always">دايماً (بلا تاريخ)</button></div>
+      <div class="two"><label class="f">أو من<input type="date" id="gFrom" value="${today()}"></label><label class="f">لـ<input type="date" id="gTo"></label></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn solid" id="gSave">اعرضيه بهالتاريخ</button><button type="button" class="btn" id="gCancel">رجوع</button></div>`;
+    const go = avail => send({ t: "item-edit", ref: i.id, avail: normAvail(avail), ...(i.visible ? {} : { visible: true }) });
+    s.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
+      if (b.dataset.g === "always") return go(keep);
+      const d = new Date(); d.setDate(d.getDate() + Number(b.dataset.g)); go(Object.assign({}, keep, { dateFrom: ymd(d), dateTo: ymd(d) }));
+    });
+    $("gSave").onclick = () => { const f = $("gFrom").value, t = $("gTo").value || f;
+      if (!f) return toast("اختاري تاريخ البداية.", "err"); if (t < f) return toast("تاريخ النهاية قبل البداية.", "err");
+      if (t < today()) return toast("التاريخ خلص — اختاري من اليوم ولقدّام.", "err"); go(Object.assign({}, keep, { dateFrom: f, dateTo: t })); };
+    $("gCancel").onclick = close;
+    $("ov").hidden = false;
+  }
+  function catSheet(c) {
+    const isNew = !c;
+    const s = $("sheet");
+    s.innerHTML = `<h3>${isNew ? "تصنيف جديد" : "تصنيف «" + esc(c.name) + "»"}</h3>
+      <label class="f">اسم التصنيف<input id="cName" maxlength="50" value="${esc(c ? c.name : "")}"></label>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn solid" id="cSave">${isNew ? "أضيفي التصنيف" : "احفظي الاسم"}</button><button type="button" class="btn" id="cCancel">رجوع</button></div>
+      ${isNew ? "" : `<div class="row" style="margin-top:10px"><button type="button" class="btn" id="cShow">أظهري كل أصنافه</button><button type="button" class="btn" id="cHide">أخفي كل أصنافه</button></div>
+      <p class="help">الإخفاء للمينيو بس — الأصناف بتضل بتنباع بالمطعم.</p>`}`;
+    $("cCancel").onclick = close;
+    $("cSave").onclick = () => {
+      const name = $("cName").value.trim();
+      if (name.length < 2) { toast("اكتبي اسم التصنيف.", "err"); return; }
+      if (view.cats.some(x => x.name === name && (!c || x.id !== c.id))) { toast("في تصنيف بنفس الاسم.", "err"); return; }
+      if (isNew) send({ t: "cat-add", name }); else if (name !== c.name) send({ t: "cat-edit", ref: c.id, name }); else close();
+    };
+    if (!isNew) { $("cShow").onclick = () => send({ t: "cat-edit", ref: c.id, visible: true }); $("cHide").onclick = () => send({ t: "cat-edit", ref: c.id, visible: false }); }
+    $("ov").hidden = false; $("cName").focus();
+  }
+  const confirmBox = t => window.confirm(t);
+  $("addItem").onclick = () => itemSheet(null);
+  $("addCombo").onclick = () => itemSheet(null, null, true);
+  $("addCat").onclick = () => catSheet(null);
+  $("reload").onclick = start;
+  $("logout").onclick = () => { if (confirmBox("نمسح المفتاح من هالجوال؟")) { try { localStorage.removeItem(KEY); } catch {} location.reload(); } };
+
+  /** تصغير الصورة على الجوال قبل الرفع (أقصى 1000 بكسل، JPG) — أسرع وأرخص بالإنترنت. */
+  async function shrink(f) {
+    const url = URL.createObjectURL(f);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    const dataUrl = cv.toDataURL("image/jpeg", 0.82);
+    return { url: dataUrl, b64: dataUrl.split(",")[1] };
+  }
+
+  /** [V21.40] التعديل بينحفظ على الجوال أوّلاً (طابور) ⇒ بيترفع فوراً لو في نت، وإلا أول ما يرجع النت. ما بيضيع إشي. */
+  async function send(op, file) {
+    op.id = newId(); op.at = new Date().toISOString();
+    if (op.t === "item-add" || op.t === "cat-add") op.ref = "n:" + op.id;
+    const q = { op };
+    if (file) { op.photo = "chef/photos/" + op.id + ".jpg"; localPh[op.photo] = file.url; q.b64 = file.b64; q.url = file.url; }
+    queue.push(q); saveQueue();
+    build(); render(); close();
+    await flush();
+  }
+  /** يكتب التعديل بـ chef/changes.json (ولو صار تعديل بنفس اللحظة بيعيد). */
+  async function appendOp(op) {
+    for (let attempt = 0; ; attempt++) {
+      const cur = await getOr("chef/changes.json", '{"ops":[]}');
+      const ap = await getOr("chef/applied.json", '{"ops":{}}');
+      applied = (JSON.parse(ap.text || "{}").ops) || {};
+      let list = (JSON.parse(cur.text || "{}").ops) || [];
+      if (list.some(o => o.id === op.id)) { ops = list; return; }   // انكتب قبل (انقطع النت بعد الكتابة)
+      const old = Date.now() - 3 * 864e5;   // اللي دخل جُمان من أكتر من 3 أيام ما إله لزوم بالملف
+      list = list.filter(o => !(applied[o.id] && Date.parse(applied[o.id].at || 0) < old));
+      list.push(op);
+      try { await ghPutRaw("chef/changes.json", b64encode(JSON.stringify({ ops: list }, null, 1) + "\n"), cur.sha || null, "تعديل من الشيف"); ops = list; return; }
+      catch (e) { if (attempt < 2 && (e.status === 409 || e.status === 422)) continue; throw e; }
+    }
+  }
+  async function flush() {
+    if (flush.busy || !queue.length || !cfg || !cfg.token) return;
+    flush.busy = true; online(true); toast("جارٍ الحفظ…", "wait", 0);
+    let ok = 0;
+    try {
+      while (queue.length) {
+        const q = queue[0];
+        if (q.b64) {
+          try { await ghPutRaw(q.op.photo, q.b64, null, "صورة من الشيف"); }
+          catch (e) { if (e.status !== 422) throw e; }   // 422 = الصورة انرفعت بمحاولة قبل
+          delete q.b64; saveQueue();
+        }
+        await appendOp(q.op);
+        queue.shift(); saveQueue(); ok++;
+      }
+      toast("انحفظ ✓ — بيطلع على المينيو خلال دقيقة، وبيدخل جُمان لحاله.");
+    } catch (e) {
+      if (e.status === 0) toast("📴 بلا نت — التعديل محفوظ على الجوال، وبيترفع لحاله أول ما يرجع النت.", "wait", 7000);
+      else toast(humanError(e), "err", 0);
+      online(e.status !== 0);
+    } finally {
+      flush.busy = false; saveCache(); build(); render(); fails();
+      if (!queue.length) online(true);
+    }
+  }
+
+  start();
+  // [V21.40] الصفحة نفسها بتفتح بلا نت (نسخة محفوظة على الجوال)
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
