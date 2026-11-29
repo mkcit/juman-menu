@@ -1,0 +1,588 @@
+{
+  "updatedAt": "2026-11-29T10:16:52.000Z",
+  "cats": [
+    {
+      "name": "باقات",
+      "items": [
+        {
+          "name": "عرض الأصدقاء شخصين",
+          "price": 65,
+          "sub": "",
+          "off": false,
+          "was": 70,
+          "parts": "تشكن بيتزا + تشكن برجر"
+        }
+      ]
+    },
+    {
+      "name": "وجبات الإفطار",
+      "items": [
+        {
+          "name": "تركي بيستو",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "جرين تركي كريم",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "جمان بيستو",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كورن كريمي",
+          "price": 15,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "مشروبات ساخنة",
+      "items": [
+        {
+          "name": "شاي",
+          "price": 6,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "شاي كرك",
+          "price": 10,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "قهوة تركية",
+          "price": 10,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "قهوة دبل",
+          "price": 10,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "قهوة عادي",
+          "price": 7,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كابتشينو",
+          "price": 10,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "موكا",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "نسكافيه",
+          "price": 10,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "هوت شوكلت",
+          "price": 10,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "مشروبات باردة",
+      "items": [
+        {
+          "name": "آيس كوفي ماكياتو كراميل",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ايس كوفي",
+          "price": 20,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سموذي جمان رويال",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سموذي فينيسيا",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "فرابتشينو كراميل",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ماء بارد",
+          "price": 4,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "مشروب غازي",
+          "price": 8,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ميلك شيك اوريو",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ميلك شيك بستاشيو",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ميلك شيك بلوبيري",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ميلك شيك لوتس",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ميلك شيك نوتيلا",
+          "price": 20,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "وجبات شرقية",
+      "items": [
+        {
+          "name": "الباشا وعساكره مع أرز ابيض",
+          "price": 50,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "شيشبرك مع ارز ابيض",
+          "price": 50,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كبة لبنية مع ارز ابيض",
+          "price": 50,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "مسخن فلسطيني ربع فرخة — فردية",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "مسخن فلسطيني نصف فرخة",
+          "price": 50,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "وجبة فردية ربع دجاجة",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "وجبة كبة",
+          "price": 25,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "وجبات الجمعة",
+      "items": [
+        {
+          "name": "فتة غزاوية ربع فرخة",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "فتة غزاوية نصف فرخة",
+          "price": 50,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "مفتول وجبة لشخصين",
+          "price": 60,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "وجبات غربية",
+      "items": [
+        {
+          "name": "تشكن برجر",
+          "price": 35,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "تشكن بيتزا",
+          "price": 35,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "تشكن ستروجانوف",
+          "price": 50,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "تشكن كرسبي برجر",
+          "price": 40,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ستربس",
+          "price": 40,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كساديا",
+          "price": 40,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "وجبة جُمان",
+          "price": 55,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "مقبلات",
+      "items": [
+        {
+          "name": "حمص باللحمة",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "خبز بالثوم",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ذرة بالمايونيز",
+          "price": 10,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سلطة سيزر",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سلطة مقدوس",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سلطة يوناني",
+          "price": 20,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "فتة يالانجي",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "فتوش",
+          "price": 20,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كول سلو",
+          "price": 12,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "مخللات",
+          "price": 5,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ورق عنب",
+          "price": 20,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "حلويات",
+      "items": [
+        {
+          "name": "تراميسو",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "تشيز كيك",
+          "price": 20,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "تشيز كيك بلوبيري",
+          "price": 20,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "تيراميسو",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "حلا الشمواه",
+          "price": 20,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "حلا جمان",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "حلاوة الجبن",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "ليال لبنان",
+          "price": 20,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "عصائر طبيعية",
+      "items": [
+        {
+          "name": "عصير أناناس",
+          "price": 12,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "عصير أناناس كبير",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "عصير برتقال",
+          "price": 12,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "عصير جوافة",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "عصير رمان",
+          "price": 12,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "عصير كوكتيل",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "عصير ليمون ونعناع",
+          "price": 12,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "عصير مانجا",
+          "price": 12,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "عصير مانجا كبير",
+          "price": 15,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "سينابون",
+      "items": [
+        {
+          "name": "سينابون بلوبيري",
+          "price": 17,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سينابون سيمبل",
+          "price": 8,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سينابون شوكولاته كلاسيك",
+          "price": 17,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سينابون كراميل",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "سينابون كلاسيك",
+          "price": 12,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "بامبوليني",
+      "items": [
+        {
+          "name": "بامبوليني بلوبيري",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "بامبوليني توفي",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "بامبوليني شوكولاته",
+          "price": 15,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "بامبوليني كراميل",
+          "price": 20,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "بامبوليني لوتس",
+          "price": 20,
+          "sub": "",
+          "off": false
+        }
+      ]
+    },
+    {
+      "name": "كريب",
+      "items": [
+        {
+          "name": "كريب بستاشيو",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كريب دبي",
+          "price": 35,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كريب لوتس",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كريب مكس",
+          "price": 25,
+          "sub": "",
+          "off": false
+        },
+        {
+          "name": "كريب نوتيلا",
+          "price": 25,
+          "sub": "",
+          "off": false
+        }
+      ]
+    }
+  ]
+}
