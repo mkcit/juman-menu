@@ -89,6 +89,18 @@
    "off": false,
    "id": "mx3sa82rsr5s3t",
    "at": "2026-11-30T21:32:12.003Z"
+  },
+  {
+   "t": "item-add",
+   "cid": "5",
+   "name": "ساسوكي",
+   "price": 105,
+   "desc": "",
+   "visible": true,
+   "id": "mx3sxz9k1ce0ah",
+   "at": "2026-11-30T21:50:40.328Z",
+   "ref": "n:mx3sxz9k1ce0ah",
+   "photo": "chef/photos/mx3sxz9k1ce0ah.jpg"
   }
  ]
 }
