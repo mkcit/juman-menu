@@ -60,9 +60,12 @@ window.JumanChef = (() => {
       if (o.t === "cat-add") {
         const same = cats.find(c => c.name === o.name);
         if (same) same.alias = "n:" + o.id; else cats.push({ id: "n:" + o.id, name: o.name, items: [] });
+      } else if (o.t === "item-off") {   // [V22.C] «خلص / متوفر ✓» من لوحة الشيف — فوراً على المينيو
+        const f = findItem(o.ref); if (f) f.it.off = !!o.off;
       } else if (o.t === "cat-edit") {
         const c = findCat(o.ref) || cats.find(x => x.alias === o.ref); if (!c) continue;
         if (o.name) c.name = o.name;
+        if (o.avail) c.items.forEach(i => setAvail(i, o.avail));   // [V22.C] «متى يُعرض» للتصنيف — لحد ما جُمان يحسب (الصنف ∩ التصنيف)
         if (o.visible === false) c.items.forEach(i => { i._hide = true; });
         if (o.visible === true) {
           c.items.forEach(i => { i._hide = false; });
@@ -113,7 +116,8 @@ window.JumanChef = (() => {
       else parts.push(i.from === i.to || i.to === t ? "اليوم بس" : "لغاية " + dm(i.to));
     }
     if (i && i.daysText) parts.push(i.daysText);
-    if (i && i.hoursText) parts.push(i.hoursText);
+    // [V22.C] الساعة جوّا عزل «يسار←يمين» (LRI…PDI): بلاه النص العربي بيقلبها «11:00–07:00».
+    if (i && i.hoursText) parts.push("\u2066" + i.hoursText + "\u2069");
     return { hide, text: parts.join(" · ") };
   }
   /** نسخة من المينيو بلا أصناف برّا تاريخها، وكل صنف فيه whenText. */

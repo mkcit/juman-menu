@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>أصناف جُمان · صفحة الشيف</title>
+<title>لوحة الشيف · جُمان</title>
 <meta name="theme-color" content="#3A2214">
 <link rel="icon" href="../ig/logo.png">
 <!--
@@ -14,6 +14,10 @@
   · جُمان بيسحب التعديلات لحاله كل 5 دقائق لما يكون عليه إنترنت، وبيكتب chef/applied.json (شو دخل وشو لأ وليش).
   · بلا تكلفة ولا أي رقم مالي غير سعر البيع.
   المفتاح نفس مفتاح «صفحة التحكّم» (ig/admin.html) — بينحفظ على هالجوال بس.
+  [V22.C] «لوحة الشيف» الموحّدة — طلب المالك: «في تكرار بين admin وصفحة الشيف… بدي داش بورد موحّدة».
+  · «متوفر ✓ / خلص» على كل صنف — بيدخل جُمان «نفد» (الكاشير والنادل كمان)، واللي خلص بجُمان بيبيّن هون.
+  · «متى يُعرض» للتصنيف كله (مثل الفطور 9–11) — من هون لجُمان، واللي بجُمان بيبيّن هون.
+  · إعدادات الطلبات وواتساب (كانت بـ ig/admin) صارت هون — وصفحة admin بتحوّل لهون.
 -->
 <style>
   @font-face { font-family: "JumanSans"; src: url("../ig/juman.woff2") format("woff2"); font-display: swap; }
@@ -49,7 +53,8 @@
   .it img, .it .noimg { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; background: #F1E8DA; display: flex; align-items: center; justify-content: center; font-size: 20px; }
   .it .t { flex: 1; min-width: 0; }
   .it .nm { font-weight: 700; overflow-wrap: anywhere; }
-  .it .pr { color: var(--gold2); font-weight: 800; white-space: nowrap; }
+  .it .pr { color: var(--gold2); font-weight: 800; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+  .it .pr s.was { color: var(--ink2); font-weight: 600; font-size: 13px; text-decoration-color: rgba(178, 59, 46, .8); text-decoration-thickness: 2px; }
   .it.hid .nm, .it.hid .pr { opacity: .5; }
   .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-inline-start: 4px; }
   .tag.hid { background: #EEE; color: #555; } .tag.arc { background: #F3E3D3; color: #7A4B1F; } .tag.wait { background: #FFF4E0; color: var(--warn); } .tag.combo { background: #E9EEDF; color: var(--olive); }
@@ -88,14 +93,21 @@
   .sum s { color: var(--ink2); text-decoration-color: rgba(178, 59, 46, .8); text-decoration-thickness: 2px; }
   .sum .save { color: var(--ok); }
   .offline { background: #FFF4E0; color: var(--warn); border-radius: 12px; padding: 8px 12px; font-weight: 700; margin: 8px 0; }
-  .end .it { cursor: default; }
-  .end .again { min-height: 42px; border-radius: 10px; border: 1.5px solid var(--ok); color: var(--ok); background: #fff; font-weight: 800; padding: 0 10px; white-space: nowrap; }
+  .end .it { cursor: default; flex-wrap: wrap; }
+  /* [V22.C] «متوفر ✓ / خلص» — نفس زرّ صفحة التحكّم القديمة: أبيض على أخضر (تباين 4.6) · وخلص رمادي غامق */
+  .avail { min-width: 84px; min-height: 44px; border-radius: 12px; border: 0; font-weight: 800; cursor: pointer; color: #fff; background: var(--ok); flex: none; padding: 0 8px; }
+  .avail.no { background: #6F655D; }
+  .avail.lock { background: #fff; color: #6F655D; border: 1.5px dashed #6F655D; }
+  .tag.so { background: #F3E3D3; color: #7A4B1F; } .tag.cat { background: #EAF1F7; color: #2C5A7A; }
+  .big { width: 100%; min-height: 56px; border-radius: 14px; border: 0; font-weight: 800; color: #fff; background: var(--ok); cursor: pointer; }
+  .big.paused { background: var(--danger); }
+  .end .again { flex-basis: 100%; min-height: 44px; border-radius: 10px; border: 1.5px solid var(--ok); color: var(--ok); background: #fff; font-weight: 800; padding: 0 10px; }
 </style>
 </head>
 <body>
 <header>
   <img src="../ig/logo.png" alt="">
-  <h1>أصناف جُمان</h1>
+  <h1>لوحة الشيف</h1>
   <a href="../" target="_blank" rel="noopener">المينيو ↗</a>
 </header>
 <div class="msg" id="msg" role="status" hidden></div>
@@ -111,7 +123,7 @@
   <div id="app" hidden>
     <section class="card">
       <h2>شو بتعدّلي؟</h2>
-      <p class="help">اضغطي على أي صنف لتغيّري سعره أو اسمه أو صورته أو <b>متى يُعرض</b>، أو تخفيه أو تأرشفيه. التعديل <b>بيطلع على المينيو خلال دقيقة</b>، وبيدخل نظام جُمان لحاله. بلا نت كمان: بينحفظ على الجوال وبيترفع لحاله.</p>
+      <p class="help">اضغطي على أي صنف لتغيّري سعره أو اسمه أو صورته أو <b>متى يُعرض</b>، أو تخفيه أو تأرشفيه. وزرّ <b>«متوفر ✓ / خلص»</b> جنب كل صنف — بيوقف بيعه بالكاشير كمان. التعديل <b>بيطلع على المينيو خلال دقيقة</b>، وبيدخل نظام جُمان لحاله. بلا نت كمان: بينحفظ على الجوال وبيترفع لحاله.</p>
       <div class="sticky-add">
         <button class="btn solid" type="button" id="addItem">+ صنف</button>
         <button class="btn solid" type="button" id="addCombo">+ باقة/عرض</button>
@@ -125,6 +137,22 @@
     <details class="cat end" id="endBox" hidden><summary>عروض خلص وقتها <span class="n" id="endN"></span></summary>
       <p class="help" style="padding:0 14px">اختفت لحالها من المينيو ومن البيع بعد آخر يوم (مش مؤرشفة). «اعرضه كمان مرة» بترجّعه بتاريخ جديد.</p><div id="end"></div></details>
     <details class="cat" id="arcBox" hidden><summary>المؤرشف <span class="n" id="arcN"></span></summary><div id="arc"></div></details>
+    <!-- [V22.C] كانت بـ ig/admin — صارت هون: لوحة وحدة للشيف -->
+    <section class="card" id="ordersCard" data-testid="orders-card">
+      <details id="setBox">
+        <summary><h2 style="display:inline">⚙️ الطلبات وواتساب والمواعيد ▾</h2></summary>
+        <p class="muted" id="ordersState"></p>
+        <button class="big" type="button" id="toggleOrders" data-testid="toggle-orders" hidden></button>
+        <label class="chk"><input type="checkbox" id="sOrdering"> الطلب عبر واتساب شغّال <small>(مش معلّم = المينيو للتصفّح بس)</small></label>
+        <label class="f">رقم واتساب الطلبات<input id="sWa" inputmode="tel" placeholder="0599123456" dir="ltr"></label>
+        <div class="two"><label class="f">الطلبات من الساعة<input id="sFrom" type="time"></label><label class="f">لحد الساعة<input id="sTo" type="time"></label></div>
+        <label class="f">المواعيد اللي بتظهر للزبون فوق<textarea id="sHours" rows="3" placeholder="كل موعد بسطر"></textarea></label>
+        <label class="f">رابط موقع المطعم (اختياري)<input id="sMap" dir="ltr" placeholder="https://maps.app.goo.gl/…"></label>
+        <label class="f">رسالة لما الطلبات موقوفة (اختياري)<input id="sPause" maxlength="120" placeholder="مثال: عنا ضغط هلأ — ارجعلنا بعد ساعة"></label>
+        <button class="btn solid" type="button" id="sSave" data-testid="settings-save" style="width:100%">احفظي الإعدادات</button>
+        <p class="help">هاي الإعدادات بتنحفظ عالمينيو مباشرة (بدها نت).</p>
+      </details>
+    </section>
     <p style="text-align:center"><button class="btn" type="button" id="reload">حدّث الصفحة</button></p>
     <p style="text-align:center"><button class="btn danger" type="button" id="logout" style="min-height:40px">امسحي المفتاح من هذا الجوال</button></p>
   </div>
@@ -224,7 +252,7 @@
     a = normAvail(a); const p = [];
     if (a.dateFrom) p.push(a.dateFrom === a.dateTo ? dm(a.dateFrom) + " بس" : "من " + dm(a.dateFrom) + " لـ " + dm(a.dateTo));
     if (a.days) { const n = WEEK.filter(d => a.days.includes(d)).map(d => DAY[d]); p.push(n.length <= 1 ? n.join("") : n.slice(0, -1).join("، ") + " و" + n[n.length - 1]); }
-    if (a.from) p.push(a.from + "–" + a.to);
+    if (a.from) p.push("\u2066" + a.from + "–" + a.to + "\u2069");   // [V22.C] عزل يسار←يمين: بلاه بتنقلب «11:00–07:00»
     return p.join(" · ");
   }
   const ended = i => !!(i.avail && i.avail.dateTo && i.avail.dateTo < today());
@@ -232,17 +260,20 @@
 
   /** الكتالوج من جُمان + التعديلات اللي لسّا ما دخلت (ومنها اللي على الجوال بلا نت) ⇒ شو بتشوف بسمة هلأ. */
   function build() {
-    const cats = (catalog.cats || []).map(c => ({ id: String(c.id), name: c.name, sort: c.sort || 0 }));
+    const cats = (catalog.cats || []).map(c => ({ id: String(c.id), name: c.name, sort: c.sort || 0, avail: c.avail ? normAvail(c.avail) : null, hidden: !!c.hidden }));
     const items = (catalog.items || []).map(x => ({ id: String(x.id), cid: String(x.cid), name: x.name, price: Number(x.price) || 0, desc: x.desc || "",
       visible: !!x.visible, archived: !!x.archived, combo: !!x.combo, photo: null, wait: false,
-      parts: Array.isArray(x.parts) ? x.parts.map(p => ({ ref: String(p.id), qty: Number(p.qty) || 1 })) : [], avail: x.avail ? normAvail(x.avail) : null }));
+      parts: Array.isArray(x.parts) ? x.parts.map(p => ({ ref: String(p.id), qty: Number(p.qty) || 1 })) : [], avail: x.avail ? normAvail(x.avail) : null,
+      off: !!x.off, offWhy: x.offWhy || "", offDirect: !!x.offDirect }));   // [V22.C] «خلص» من جُمان
     const fc = r => cats.find(c => c.id === String(r)), fi = r => items.find(i => i.id === String(r));
     const queued = new Set(queue.map(q => q.op.id));
     for (const o of ops.concat(queue.map(q => q.op).filter(o => !ops.some(x => x.id === o.id)))) {
       const a = applied[o.id]; if (a) continue;    // دخل جُمان (أو انرفض) ⇒ الكتالوج هو الحقيقة
       const wait = queued.has(o.id) ? "phone" : true;
       if (o.t === "cat-add") { if (!cats.some(c => c.name === o.name)) cats.push({ id: "n:" + o.id, name: o.name, sort: 9999, wait }); }
+      else if (o.t === "item-off") { const i = fi(o.ref); if (!i) continue; i.wait = wait; i.off = !!o.off; i.offDirect = !!o.off; i.offWhy = o.off ? "من صفحة الشيف" : ""; }
       else if (o.t === "cat-edit") { const c = fc(o.ref); if (!c) continue; if (o.name) c.name = o.name; c.wait = wait;
+        if (o.avail) c.avail = Object.keys(normAvail(o.avail)).length ? normAvail(o.avail) : null;
         if (o.visible != null) items.filter(i => i.cid === c.id && !i.archived).forEach(i => { i.visible = o.visible; i.wait = wait; }); }
       else if (o.t === "item-add") items.push({ id: "n:" + o.id, cid: String(o.cid), name: o.name, price: Number(o.price) || 0, desc: o.desc || "",
         visible: o.visible !== false, archived: false, combo: Array.isArray(o.combo) && o.combo.length > 0, photo: o.photo || null, wait,
@@ -273,6 +304,7 @@
       saveCache(); online(true);
       build(); $("msg").hidden = true; $("app").hidden = false; render(); fails();
       if (queue.length) flush();
+      loadSettings();
     } catch (e) {
       const c = e.status === 0 ? loadCache() : null;
       if (c && c.catalog) {   // [V21.40] بلا نت: آخر نسخة على الجوال — والتعديلات بتنحفظ وبتترفع لحالها
@@ -319,7 +351,8 @@
       const d = document.createElement("details"); d.className = "cat"; d.open = !!q || render.open?.has(c.id);
       d.ontoggle = () => { render.open ??= new Set(); d.open ? render.open.add(c.id) : render.open.delete(c.id); };
       const hidden = list.filter(i => !i.visible).length;
-      d.innerHTML = `<summary><span>${esc(c.name)}${c.wait ? '<span class="tag wait">⏳</span>' : ""}</span><span class="n">${list.length} صنف${hidden ? " · " + hidden + " مخفي" : ""}</span><button type="button" class="cat-edit" aria-label="عدّلي التصنيف">✎</button></summary>`;
+      const offN = list.filter(i => i.off).length;
+      d.innerHTML = `<summary><span>${esc(c.name)}${c.wait ? '<span class="tag wait">⏳</span>' : ""}${c.avail ? `<span class="tag time">⏰ ${esc(availText(c.avail))}</span>` : ""}${c.hidden ? '<span class="tag hid">مخفي الآن بجُمان</span>' : ""}${offN ? `<span class="tag so">${offN} خلص</span>` : ""}</span><span class="n">${list.length} صنف${hidden ? " · " + hidden + " مخفي" : ""}</span><button type="button" class="cat-edit" aria-label="عدّلي التصنيف">✎</button></summary>`;
       d.querySelector(".cat-edit").onclick = e => { e.preventDefault(); e.stopPropagation(); catSheet(c); };
       list.forEach(i => d.appendChild(row(i)));
       const add = document.createElement("div"); add.className = "it"; add.innerHTML = `<span class="noimg">+</span><div class="t"><div class="nm">صنف جديد بـ«${esc(c.name)}»</div></div>`;
@@ -338,15 +371,33 @@
     const el = document.createElement("div"); el.className = "it" + (!i.visible || i.archived || ended(i) || notYet(i) ? " hid" : "");
     const ph = photoOf(i);
     const tm = i.avail ? availText(i.avail) : "";
+    const cat = view.cats.find(c => c.id === i.cid), ctm = !tm && cat && cat.avail ? availText(cat.avail) : "";
     el.innerHTML = (ph ? `<img alt="" loading="lazy">` : `<span class="noimg">${i.combo ? "🎁" : "🍽"}</span>`)
       + `<div class="t"><div class="nm">${esc(i.name)}${i.combo ? '<span class="tag combo">باقة</span>' : ""}${i.archived ? '<span class="tag arc">مؤرشف</span>' : !i.visible ? '<span class="tag hid">مخفي</span>' : ""}`
       + (i.wait === "phone" ? '<span class="tag wait">📴 على الجوال</span>' : i.wait ? '<span class="tag wait">⏳ بانتظار جُمان</span>' : "")
-      + (tm ? `<span class="tag ${ended(i) ? "end" : notYet(i) ? "off" : "time"}">⏰ ${esc(tm)}</span>` : "") + `</div>`
-      + (i.combo && i.parts.length ? `<div class="muted">${esc(partsText(i.parts))}</div>` : i.desc ? `<div class="muted">${esc(i.desc)}</div>` : "") + `</div><div class="pr">${money(i.price)}</div>`;
+      + (tm ? `<span class="tag ${ended(i) ? "end" : notYet(i) ? "off" : "time"}">⏰ ${esc(tm)}</span>` : "")
+      + (ctm ? `<span class="tag cat">⏰ ${esc(ctm)} (التصنيف)</span>` : "")
+      + (i.off && !i.offDirect && i.offWhy ? `<span class="tag so">${esc(i.offWhy)}</span>` : "") + `</div>`
+      + (i.combo && i.parts.length ? `<div class="muted">${esc(partsText(i.parts))}</div>` : i.desc ? `<div class="muted">${esc(i.desc)}</div>` : "") + `</div><div class="pr">${wasOf(i) ? `<s class="was">${money(wasOf(i))}</s>` : ""}${money(i.price)}</div>`;
     if (ph) el.querySelector("img").src = ph;
     el.onclick = () => itemSheet(i);
+    // [V22.C] «متوفر ✓ / خلص» — نفس «نفد» بجُمان. خلص بسبب مادة بالوصفة/مكوّن ⇒ بيرجع لحاله لما ترجع المادة بجُمان.
+    if (!i.archived && !ended(i)) {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.testid = "avail-" + i.id;
+      b.className = "avail" + (i.off ? (i.offDirect ? " no" : " lock") : "");
+      b.textContent = i.off ? "خلص" : "متوفر ✓";
+      b.setAttribute("aria-pressed", i.off ? "true" : "false");
+      b.onclick = e => {
+        e.stopPropagation();
+        if (i.off && !i.offDirect) { toast(`خلص من جُمان: ${i.offWhy || "مادة بالوصفة خلصت"} — بيرجع لحاله لما ترجع بجُمان.`, "wait", 6000); return; }
+        send({ t: "item-off", ref: i.id, off: !i.off });
+      };
+      el.appendChild(b);
+    }
     return el;
   }
+  /** [V21.42] الباقة أرخص من مكوّناتها مفردة ⇒ «~~105~~ 100» بالتشطيب الأحمر الخفيف (زي المينيو). */
+  const wasOf = i => { if (!i.combo || !i.parts || !i.parts.length) return 0; const w = partsSum(i.parts); return w > i.price ? w : 0; };
   const partsText = parts => parts.map(p => { const x = itemById(p.ref); return (x ? x.name : "صنف") + (p.qty > 1 ? " ×" + p.qty : ""); }).join(" + ");
   const partsSum = parts => parts.reduce((a, p) => { const x = itemById(p.ref); return a + (x ? x.price * p.qty : 0); }, 0);
   $("q").oninput = render;
@@ -528,7 +579,10 @@
       <label class="f">اسم التصنيف<input id="cName" maxlength="50" value="${esc(c ? c.name : "")}"></label>
       <div class="row" style="margin-top:12px"><button type="button" class="btn solid" id="cSave">${isNew ? "أضيفي التصنيف" : "احفظي الاسم"}</button><button type="button" class="btn" id="cCancel">رجوع</button></div>
       ${isNew ? "" : `<div class="row" style="margin-top:10px"><button type="button" class="btn" id="cShow">أظهري كل أصنافه</button><button type="button" class="btn" id="cHide">أخفي كل أصنافه</button></div>
-      <p class="help">الإخفاء للمينيو بس — الأصناف بتضل بتنباع بالمطعم.</p>`}`;
+      <p class="help">الإخفاء للمينيو بس — الأصناف بتضل بتنباع بالمطعم.</p>
+      ${availHtml(c.avail)}
+      <button type="button" class="btn solid" id="cAvail" style="width:100%">احفظي «متى يُعرض» للتصنيف كله</button>
+      <p class="help">مثل «الفطور 9–11»: كل أصناف التصنيف بتتبعه — بالمينيو وبالكاشير بجُمان. وإذا الصنف إله وقت لحاله، الاثنين مع بعض.</p>`}`;
     $("cCancel").onclick = close;
     $("cSave").onclick = () => {
       const name = $("cName").value.trim();
@@ -536,7 +590,10 @@
       if (view.cats.some(x => x.name === name && (!c || x.id !== c.id))) { toast("في تصنيف بنفس الاسم.", "err"); return; }
       if (isNew) send({ t: "cat-add", name }); else if (name !== c.name) send({ t: "cat-edit", ref: c.id, name }); else close();
     };
-    if (!isNew) { $("cShow").onclick = () => send({ t: "cat-edit", ref: c.id, visible: true }); $("cHide").onclick = () => send({ t: "cat-edit", ref: c.id, visible: false }); }
+    if (!isNew) { $("cShow").onclick = () => send({ t: "cat-edit", ref: c.id, visible: true }); $("cHide").onclick = () => send({ t: "cat-edit", ref: c.id, visible: false });
+      wireAvail();
+      $("cAvail").onclick = () => { const r = readAvail(); if (r.error) { toast(r.error, "err"); return; }
+        if (sameAvail(r.avail, c.avail)) { close(); return; } send({ t: "cat-edit", ref: c.id, avail: r.avail }); }; }
     $("ov").hidden = false; $("cName").focus();
   }
   const confirmBox = t => window.confirm(t);
@@ -607,6 +664,61 @@
       if (!queue.length) online(true);
     }
   }
+
+  // ---------- [V22.C] الطلبات وواتساب والمواعيد (كانت بصفحة التحكّم ig/admin) ----------
+  const SETTINGS = "ig/settings.json";
+  let settings = null, settingsSha = "";
+  const DEF = { ordering: false, whatsapp: "", place: "النصيرات", mapsUrl: "", hours: [], note: "", ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "" };
+  async function loadSettings() {
+    try {
+      const f = await getOr(SETTINGS, "{}");
+      settings = Object.assign({}, DEF, JSON.parse(f.text || "{}")); settingsSha = f.sha || "";
+      $("sOrdering").checked = settings.ordering === true; $("sWa").value = settings.whatsapp || "";
+      $("sFrom").value = settings.orderFrom || ""; $("sTo").value = settings.orderTo || "";
+      $("sHours").value = (settings.hours || []).join("\n"); $("sMap").value = settings.mapsUrl || ""; $("sPause").value = settings.pauseNote || "";
+      renderOrders();
+    } catch { $("ordersState").textContent = "📴 الإعدادات بدها نت — افتحيها لما يرجع."; }
+  }
+  function renderOrders() {
+    const on = settings.ordersOpen !== false, wa = settings.ordering === true;
+    $("toggleOrders").hidden = !wa;
+    $("toggleOrders").className = "big" + (on ? "" : " paused");
+    $("toggleOrders").textContent = on ? "الطلبات مفتوحة ✓ (اضغطي للإيقاف)" : "الطلبات موقوفة (اضغطي للفتح)";
+    $("ordersState").textContent = !wa ? "الطلب عبر واتساب موقوف — المينيو للتصفّح بس (بلا زرّ طلب)."
+      : on ? "الزبائن بيقدروا يطلبوا عبر واتساب" + (settings.orderFrom && settings.orderTo ? ` من ${settings.orderFrom} لـ ${settings.orderTo}.` : ".")
+           : "الطلبات موقوفة هلأ" + (settings.pauseNote ? `: «${settings.pauseNote}»` : ".");
+  }
+  async function saveSettings(next, msg) {
+    toast("جارٍ الحفظ…", "wait", 0);
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const cur = await getOr(SETTINGS, "{}");   // آخر نسخة — ما بنمسح حقول ما بنعرضها (place · note)
+        const merged = Object.assign({}, DEF, JSON.parse(cur.text || "{}"), next);
+        await ghPutRaw(SETTINGS, b64encode(JSON.stringify(merged, null, 1) + "\n"), cur.sha || null, msg);
+        settings = merged; renderOrders(); toast("انحفظ ✓ — بيطلع على المينيو خلال دقيقة."); return true;
+      } catch (e) {
+        if (attempt < 2 && (e.status === 409 || e.status === 422)) continue;
+        toast(e.status === 0 ? "📴 بلا نت — الإعدادات بدها نت، جرّبي لما يرجع." : humanError(e), "err", 0); return false;
+      }
+    }
+  }
+  $("toggleOrders").onclick = async () => {
+    if (!settings) return;
+    $("toggleOrders").disabled = true;
+    const next = settings.ordersOpen === false;
+    await saveSettings({ ordersOpen: next }, next ? "فتح الطلبات" : "إيقاف الطلبات مؤقتاً");
+    $("toggleOrders").disabled = false;
+  };
+  $("sSave").onclick = () => {
+    if (!settings) { loadSettings(); return; }
+    const wa = $("sWa").value.replace(/[\s-]/g, "");
+    if ($("sOrdering").checked && !/^\+?\d{9,15}$/.test(wa)) { toast("اكتبي رقم واتساب صحيح (مثل 0599123456).", "err"); return; }
+    const map = $("sMap").value.trim();
+    if (map && !/^https:\/\//.test(map)) { toast("رابط الموقع لازم يبدأ بـ https://", "err"); return; }
+    saveSettings({ ordering: $("sOrdering").checked, whatsapp: wa, orderFrom: $("sFrom").value, orderTo: $("sTo").value,
+      hours: $("sHours").value.split("\n").map(x => x.trim()).filter(Boolean), mapsUrl: map, pauseNote: $("sPause").value.trim() },
+      "إعدادات المينيو من لوحة الشيف");
+  };
 
   start();
   // [V21.40] الصفحة نفسها بتفتح بلا نت (نسخة محفوظة على الجوال)
