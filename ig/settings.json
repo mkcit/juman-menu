@@ -1,4 +1,5 @@
 {
+ "ordering": true,
  "whatsapp": "0599954040",
  "place": "النصيرات",
  "mapsUrl": "",
@@ -10,6 +11,5 @@
  "ordersOpen": true,
  "orderFrom": "09:00",
  "orderTo": "22:00",
- "pauseNote": "",
- "ordering": false
+ "pauseNote": ""
 }
