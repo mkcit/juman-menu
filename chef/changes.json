@@ -101,6 +101,17 @@
    "at": "2026-11-30T21:50:40.328Z",
    "ref": "n:mx3sxz9k1ce0ah",
    "photo": "chef/photos/mx3sxz9k1ce0ah.jpg"
+  },
+  {
+   "t": "cat-edit",
+   "ref": "18",
+   "avail": {
+    "days": [
+     5
+    ]
+   },
+   "id": "mx4afzhy9f68tt",
+   "at": "2026-12-01T06:00:33.910Z"
   }
  ]
 }
