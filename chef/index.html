@@ -58,7 +58,11 @@
   .it.hid .nm, .it.hid .pr { opacity: .5; }
   .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-inline-start: 4px; }
   .tag.hid { background: #EEE; color: #555; } .tag.arc { background: #F3E3D3; color: #7A4B1F; } .tag.wait { background: #FFF4E0; color: var(--warn); } .tag.combo { background: #E9EEDF; color: var(--olive); }
-  .fails li { color: var(--danger); font-size: 14px; }
+  .fails { list-style: none; padding: 0; margin: 10px 0 0; }
+  .fails li { color: var(--danger); font-size: 14px; background: #FBE7E4; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; }
+  .fails li.fh { background: none; padding: 0; color: var(--ink); font-weight: 700; }
+  .fails .why { display: block; color: var(--ink2); font-size: 13px; }
+  .fails .btn { min-height: 40px; font-size: 14px; margin-top: 6px; }
   /* النافذة */
   .ov { position: fixed; inset: 0; background: rgba(30, 18, 10, .45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
   .sheet { background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; border-radius: 20px 20px 0 0; padding: 16px 14px 22px; }
@@ -333,13 +337,52 @@
       cfg = Object.assign(guessCfg(), cfg || {}, { token: t }); saveSaved(cfg); start();
     };
   }
-  /** تعديلات انرفضت بجُمان (آخر 7 أيام) — بسببها. */
+  /** تعديلات انرفضت بجُمان (آخر 7 أيام) — بسببها.
+      [V22.F] بيبيّن اسم الصنف وشو كان التعديل، و«أعيدي الإرسال» لكل تعديل، و«تمام، شفتهم» بيخبّيهم عن هالجوال. */
+  const SEEN = "juman-chef-fails-seen";
+  let seenFails = (() => { try { return JSON.parse(localStorage.getItem(SEEN) || "[]"); } catch { return []; } })();
+  const saveSeen = () => { try { localStorage.setItem(SEEN, JSON.stringify(seenFails.slice(-200))); } catch {} };
+  function opName(o) {
+    if (o.name) return o.name;
+    const ref = String(o.ref ?? ""), c = catalog || {};
+    const x = o.t === "cat-edit" ? (c.cats || []).find(y => String(y.id) === ref) : (c.items || []).find(y => String(y.id) === ref);
+    return x ? x.name : (o.t === "cat-edit" ? "تصنيف" : "صنف");
+  }
+  function opWhat(o) {
+    if (o.t === "item-off") return o.off ? "«خلص»" : "«متوفر ✓»";
+    if (o.t === "item-add") return "صنف جديد";
+    if (o.t === "cat-add") return "تصنيف جديد";
+    const p = [];
+    if (o.name) p.push("الاسم"); if (o.price != null && o.price !== "") p.push("السعر " + o.price + " ₪");
+    if (o.photo) p.push("الصورة"); if (o.avail) p.push("متى يُعرض"); if (o.desc != null) p.push("الوصف");
+    if (o.combo) p.push("مكوّنات الباقة"); if (o.cid != null && o.cid !== "") p.push("التصنيف");
+    if (o.archived === true) p.push("أرشفة"); if (o.archived === false) p.push("رجوع من الأرشيف");
+    if (o.visible === false) p.push("إخفاء"); if (o.visible === true) p.push("إظهار");
+    return p.join(" + ") || "تعديل";
+  }
   function fails() {
     const week = Date.now() - 7 * 864e5;
-    const bad = ops.filter(o => applied[o.id] && applied[o.id].ok === false && Date.parse(applied[o.id].at || 0) > week);
+    const bad = ops.filter(o => applied[o.id] && applied[o.id].ok === false && Date.parse(applied[o.id].at || 0) > week && !seenFails.includes(o.id));
     $("fails").hidden = !bad.length;
-    $("fails").innerHTML = bad.map(o => `<li>✗ ${esc(applied[o.id].text)}</li>`).join("");
+    $("fails").innerHTML = !bad.length ? "" : `<li class="fh">جُمان ما قبِل هالتعديلات:</li>` + bad.map(o => `<li>✗ <b>${esc(opName(o))}</b> — ${esc(opWhat(o))}
+      <span class="why">${esc(applied[o.id].text)}</span>
+      ${o.t === "item-off" ? `<span class="why">«خلص/متوفر» قديم — اضغطي الزر جنب الصنف إذا لزم.</span>` : `<button class="btn" type="button" data-retry="${esc(o.id)}">أعيدي الإرسال</button>`}</li>`).join("")
+      + `<li class="fh"><button class="btn" type="button" data-seen="1">تمام، شفتهم — خبّيهم</button></li>`;
   }
+  $("fails").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.seen) {
+      ops.forEach(o => { if (applied[o.id] && applied[o.id].ok === false && !seenFails.includes(o.id)) seenFails.push(o.id); });
+      saveSeen(); fails(); return;
+    }
+    if (b.dataset.retry) {
+      const o = ops.find(x => x.id === b.dataset.retry); if (!o) return;
+      const op = JSON.parse(JSON.stringify(o)); delete op.id; delete op.at;
+      if (op.t === "item-add" || op.t === "cat-add") delete op.ref;
+      seenFails.push(o.id); saveSeen();
+      send(op);   // نفس التعديل كأنه جديد — الصورة مرفوعة من قبل، فما بتنرفع كمان مرة
+    }
+  });
 
   // ---------- العرض ----------
   function render() {
