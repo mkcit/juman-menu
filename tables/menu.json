@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-02T17:36:49.0011354Z",
+  "exported_at": "2026-12-02T17:40:14.5900809Z",
   "app_build": "V22.T",
   "tables": [
     {
@@ -1275,13 +1275,13 @@
   "partners": [],
   "policy": {
     "enabled": true,
-    "misc_item": false,
-    "by_amount": false,
+    "misc_item": true,
+    "by_amount": true,
     "discount": {
-      "allowed": false,
-      "max_percent": 0
+      "allowed": true,
+      "max_percent": 10
     },
-    "void_invoice": false,
+    "void_invoice": true,
     "payment": {
       "cash": true,
       "transfer": true,
@@ -1289,9 +1289,9 @@
     },
     "credit": true,
     "customer": {
-      "name": "optional",
-      "phone": "optional",
-      "source": "optional"
+      "name": "required",
+      "phone": "required",
+      "source": "required"
     }
   },
   "accounts": [
