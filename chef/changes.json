@@ -140,6 +140,17 @@
    "photo": "chef/photos/mx32gw78p1f0vg.jpg",
    "id": "mx60b0g2vmo72d",
    "at": "2026-12-02T10:52:18.050Z"
+  },
+  {
+   "t": "item-edit",
+   "ref": "94",
+   "avail": {
+    "days": [
+     5
+    ]
+   },
+   "id": "mx60b642wuxdei",
+   "at": "2026-12-02T10:52:25.394Z"
   }
  ]
 }
