@@ -211,6 +211,7 @@
 </dialog>
 
 <script src="../chef/overlay.js"></script>
+<script src="../stats.js"></script><!-- [V22.G] عدّاد الزيارات (كوده بمستودعنا) -->
 <script>
 (() => {
   "use strict";
@@ -314,6 +315,10 @@
     const wa = waNumber(settings.whatsapp);
     if (wa && ordering()) { $("waTop").href = "https://wa.me/" + wa + "?text=" + encodeURIComponent("مرحباً جُمان، عندي سؤال:"); }   // يظهر من showState: بس لما الطلبات مفتوحة
     if (settings.mapsUrl) { $("map").href = settings.mapsUrl; $("map").hidden = false; }
+    if (!window.__jumanStatsHooks) {   // [V22.G] ضغطة واتساب والخريطة — مرة وحدة
+      window.__jumanStatsHooks = true;
+      [["waTop", "واتساب"], ["map", "الموقع على الخريطة"]].forEach(([id, name]) => { const el = $(id); if (el) el.addEventListener("click", () => window.JumanStats && JumanStats.event(name)); });
+    }
   }
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -356,6 +361,7 @@
   const okPh = v => (typeof v === "string" && v.startsWith("data:image/")) ? v : null;
   const photoOf = name => chefPh[name] || okPh(photos[name]) || (chefRn[name] ? okPh(photos[chefRn[name]]) : null);
   function zoom(it) {
+    if (window.JumanStats) JumanStats.event("صنف: " + it.name);   // [V22.G] أي صنف بيلفت النظر
     const z = document.createElement("div"); z.className = "zoom"; z.setAttribute("role", "dialog");
     z.innerHTML = '<img alt=""><b></b><button type="button">رجوع</button>';
     z.querySelector("img").src = photoOf(it.name); z.querySelector("b").innerHTML = escapeHtml(it.name) + " · " + fmt(it.price) + " ₪" + (it.was > it.price ? '<s class="was">' + fmt(it.was) + " ₪</s>" : "");

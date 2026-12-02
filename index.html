@@ -203,6 +203,7 @@ textarea.code{font-family:monospace;font-size:12px;direction:ltr;height:110px}
 </div></div>
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <script src="chef/overlay.js"></script>
+<script src="stats.js"></script><!-- [V22.G] عدّاد الزيارات (كوده بمستودعنا) -->
 <script>
 "use strict";
 // =====================================================================
@@ -306,6 +307,7 @@ function change(k, d) {
 let photoKey = null;
 function openPhoto(k) {
   let i = null; menu.cats.forEach(c => c.items.forEach(x => { if (x.key === k) i = x; })); if (!i) return;
+  if (photoKey !== k && window.JumanStats) JumanStats.event("صنف: " + i.name);   // [V22.G] أي صنف بيلفت النظر
   photoKey = k; const n = pick[k] || 0;
   $("#panel").innerHTML = `<div class="grab"></div><h3>${esc(i.name)} <button class="x" data-act="close" aria-label="إغلاق">✕</button></h3>
     <img class="big" src="${photoOf(i.name)}" alt="${esc(i.name)}">
