@@ -378,6 +378,7 @@
     if (b.dataset.retry) {
       const o = ops.find(x => x.id === b.dataset.retry); if (!o) return;
       const op = JSON.parse(JSON.stringify(o)); delete op.id; delete op.at;
+      delete op.was_name; delete op.was_price;   // [V22.T.4] الإعادة قرار واعي بعد ما شفتي السبب ⇒ بتكتب فوق
       if (op.t === "item-add" || op.t === "cat-add") delete op.ref;
       seenFails.push(o.id); saveSeen();
       send(op);   // نفس التعديل كأنه جديد — الصورة مرفوعة من قبل، فما بتنرفع كمان مرة
@@ -579,14 +580,16 @@
                        : { t: "item-edit", ref: it.id };
       if (isNew) { if (combo) op.combo = combo; if (Object.keys(av.avail).length) op.avail = av.avail; }
       else {
-        if (name !== it.name) op.name = name;
-        if (price !== Number(it.price)) op.price = price;
+        // [V22.T.4] «شو كان» قبل التعديل ⇒ لو انتغيّر بجُمان بالنص، جُمان ما بيكتب فوقه وبيقلك (بدل ما يضيع تعديل محمد)
+        const real = !String(it.id).startsWith("n:");
+        if (name !== it.name) { op.name = name; if (real) op.was_name = it.name; }
+        if (price !== Number(it.price)) { op.price = price; if (real) op.was_price = Number(it.price); }
         if (desc !== (it.desc || "")) op.desc = desc;
         if (c !== it.cid) op.cid = c;
         if (vis !== undefined && vis !== it.visible) op.visible = vis;
         if (combo && JSON.stringify(combo) !== JSON.stringify((it.parts || []).map(p => ({ ref: p.ref, qty: p.qty })))) op.combo = combo;
         if (!sameAvail(av.avail, it.avail)) op.avail = av.avail;
-        if (Object.keys(op).length === 2 && !file) { close(); return; }
+        if (Object.keys(op).filter(k => !k.startsWith("was_")).length === 2 && !file) { close(); return; }
       }
       await send(op, file);
     };
