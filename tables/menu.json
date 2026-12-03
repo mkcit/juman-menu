@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-03T21:48:10.4480000Z",
+  "exported_at": "2026-12-03T21:53:09.4306855Z",
   "app_build": "V22.T.4",
   "tables": [
     {
@@ -660,6 +660,21 @@
       }
     },
     {
+      "id": 102,
+      "category_id": 7,
+      "name": "كبسة فرخة كاملة",
+      "price": 120,
+      "price_minor": 12000,
+      "days": [
+        5
+      ],
+      "by_amount": {
+        "min_minor": 6000,
+        "max_minor": 48000,
+        "presets_minor": []
+      }
+    },
+    {
       "id": 101,
       "category_id": 7,
       "name": "كبسة نصف فرخة",
@@ -667,7 +682,12 @@
       "price_minor": 6000,
       "days": [
         5
-      ]
+      ],
+      "by_amount": {
+        "min_minor": 3000,
+        "max_minor": 24000,
+        "presets_minor": []
+      }
     },
     {
       "id": 27,
