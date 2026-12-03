@@ -148,6 +148,12 @@
    "active": true,
    "id": "mx85o8dpwx8v0q",
    "at": "2026-12-03T22:58:05.293Z"
+  },
+  {
+   "t": "offer-del",
+   "ref": "4",
+   "id": "mx85owdjy0lt6k",
+   "at": "2026-12-03T22:58:36.391Z"
   }
  ]
 }
