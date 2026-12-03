@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-03T12:11:14.7629167Z",
+  "exported_at": "2026-12-03T20:58:12.3826095Z",
   "app_build": "V22.T.4",
   "tables": [
     {
@@ -270,6 +270,18 @@
       "id": 8,
       "category_id": 4,
       "name": "شاي كرك",
+      "price": 10,
+      "price_minor": 1000,
+      "by_amount": {
+        "min_minor": 500,
+        "max_minor": 4000,
+        "presets_minor": []
+      }
+    },
+    {
+      "id": 98,
+      "category_id": 4,
+      "name": "شوكو",
       "price": 10,
       "price_minor": 1000,
       "by_amount": {
