@@ -79,7 +79,7 @@
   .sticky-add .btn { flex: 1; white-space: nowrap; padding: 0 8px; }
   .help { font-size: 14px; color: var(--ink2); }
   /* [V21.40] الباقات · متى يُعرض · عروض خلص وقتها · بلا نت */
-  .tag.time { background: #EAF1F7; color: #2C5A7A; } .tag.end { background: #FBE7E4; color: var(--danger); } .tag.off { background: #EEE; color: #555; }
+  .tag.time { background: #EAF1F7; color: #2C5A7A; } .tag.end { background: #FBE7E4; color: var(--danger); } .tag.off { background: #EEE; color: #555; } .tag.offer { background: #FBE7E4; color: #B3261E; }
   details.box { border: 1.5px solid var(--line); border-radius: 14px; background: #fff; margin: 12px 0; }
   details.box > summary { padding: 12px 14px; font-weight: 800; cursor: pointer; list-style: none; }
   details.box > summary::-webkit-details-marker { display: none; }
@@ -264,11 +264,12 @@
 
   /** الكتالوج من جُمان + التعديلات اللي لسّا ما دخلت (ومنها اللي على الجوال بلا نت) ⇒ شو بتشوف بسمة هلأ. */
   function build() {
-    const cats = (catalog.cats || []).map(c => ({ id: String(c.id), name: c.name, sort: c.sort || 0, avail: c.avail ? normAvail(c.avail) : null, hidden: !!c.hidden }));
+    const cats = (catalog.cats || []).map(c => ({ id: String(c.id), name: c.name, sort: c.sort || 0, avail: c.avail ? normAvail(c.avail) : null, hidden: !!c.hidden, archived: !!c.archived }));
     const items = (catalog.items || []).map(x => ({ id: String(x.id), cid: String(x.cid), name: x.name, price: Number(x.price) || 0, desc: x.desc || "",
       visible: !!x.visible, archived: !!x.archived, combo: !!x.combo, photo: null, wait: false,
       parts: Array.isArray(x.parts) ? x.parts.map(p => ({ ref: String(p.id), qty: Number(p.qty) || 1 })) : [], avail: x.avail ? normAvail(x.avail) : null,
-      off: !!x.off, offWhy: x.offWhy || "", offDirect: !!x.offDirect }));   // [V22.C] «خلص» من جُمان
+      off: !!x.off, offWhy: x.offWhy || "", offDirect: !!x.offDirect,   // [V22.C] «خلص» من جُمان
+      offer: x.offer ? { price: Number(x.offer.price) || 0, active: x.offer.active !== false, avail: normAvail(x.offer.avail) } : null }));   // [V22.W] العرض
     const fc = r => cats.find(c => c.id === String(r)), fi = r => items.find(i => i.id === String(r));
     const queued = new Set(queue.map(q => q.op.id));
     for (const o of ops.concat(queue.map(q => q.op).filter(o => !ops.some(x => x.id === o.id)))) {
@@ -278,7 +279,11 @@
       else if (o.t === "item-off") { const i = fi(o.ref); if (!i) continue; i.wait = wait; i.off = !!o.off; i.offDirect = !!o.off; i.offWhy = o.off ? "من صفحة الشيف" : ""; }
       else if (o.t === "cat-edit") { const c = fc(o.ref); if (!c) continue; if (o.name) c.name = o.name; c.wait = wait;
         if (o.avail) c.avail = Object.keys(normAvail(o.avail)).length ? normAvail(o.avail) : null;
-        if (o.visible != null) items.filter(i => i.cid === c.id && !i.archived).forEach(i => { i.visible = o.visible; i.wait = wait; }); }
+        if (o.visible != null) items.filter(i => i.cid === c.id && !i.archived).forEach(i => { i.visible = o.visible; i.wait = wait; });
+        if (o.archived === true) { c.archived = true; items.filter(i => i.cid === c.id).forEach(i => { i.archived = true; i.visible = false; i.wait = wait; }); }
+        if (o.archived === false) c.archived = false; }
+      else if (o.t === "offer-set") { const i = fi(o.ref); if (!i) continue; i.wait = wait; i.offer = { price: Number(o.price) || 0, active: o.active !== false, avail: normAvail(o.avail) }; }
+      else if (o.t === "offer-del") { const i = fi(o.ref); if (!i) continue; i.wait = wait; i.offer = null; }
       else if (o.t === "item-add") items.push({ id: "n:" + o.id, cid: String(o.cid), name: o.name, price: Number(o.price) || 0, desc: o.desc || "",
         visible: o.visible !== false, archived: false, combo: Array.isArray(o.combo) && o.combo.length > 0, photo: o.photo || null, wait,
         parts: Array.isArray(o.combo) ? o.combo.map(p => ({ ref: String(p.ref), qty: Number(p.qty) || 1 })) : [], avail: o.avail ? normAvail(o.avail) : null });
@@ -352,6 +357,8 @@
     if (o.t === "item-off") return o.off ? "«خلص»" : "«متوفر ✓»";
     if (o.t === "item-add") return "صنف جديد";
     if (o.t === "cat-add") return "تصنيف جديد";
+    if (o.t === "offer-set") return "عرض " + o.price + " ₪";
+    if (o.t === "offer-del") return "شيل العرض";
     const p = [];
     if (o.name) p.push("الاسم"); if (o.price != null && o.price !== "") p.push("السعر " + o.price + " ₪");
     if (o.photo) p.push("الصورة"); if (o.avail) p.push("متى يُعرض"); if (o.desc != null) p.push("الوصف");
@@ -389,7 +396,7 @@
   function render() {
     const q = $("q").value.trim(), box = $("cats"); box.innerHTML = "";
     const match = i => !q || i.name.includes(q);
-    for (const c of view.cats) {
+    for (const c of view.cats.filter(c => !c.archived)) {
       const list = view.items.filter(i => i.cid === c.id && !i.archived && !ended(i) && match(i));
       if (q && !list.length) continue;
       const d = document.createElement("details"); d.className = "cat"; d.open = !!q || render.open?.has(c.id);
@@ -409,7 +416,15 @@
     end.forEach(i => { const r = row(i); const b = document.createElement("button"); b.type = "button"; b.className = "again"; b.textContent = "اعرضه كمان مرة";
       b.dataset.again = i.id; b.onclick = e => { e.stopPropagation(); againSheet(i); }; r.appendChild(b); $("end").appendChild(r); });
     const arc = view.items.filter(i => i.archived && match(i));
-    $("arcBox").hidden = !arc.length; $("arcN").textContent = arc.length + " صنف"; $("arc").innerHTML = ""; arc.forEach(i => $("arc").appendChild(row(i)));
+    const arcCats = view.cats.filter(c => c.archived);   // [V22.W] تصنيفات مؤرشفة — «رجّعيه» بضغطة
+    $("arcBox").hidden = !arc.length && !arcCats.length;
+    $("arcN").textContent = (arcCats.length ? arcCats.length + " تصنيف · " : "") + arc.length + " صنف"; $("arc").innerHTML = "";
+    arcCats.forEach(c => { const r = document.createElement("div"); r.className = "it hid";
+      r.innerHTML = `<span class="noimg">📁</span><div class="t"><div class="nm">${esc(c.name)}<span class="tag arc">تصنيف مؤرشف</span>${c.wait ? '<span class="tag wait">⏳</span>' : ""}</div><div class="muted">${view.items.filter(i => i.cid === c.id).length} صنف فيه</div></div>`;
+      const b = document.createElement("button"); b.type = "button"; b.className = "again"; b.textContent = "رجّعي التصنيف"; b.dataset.testid = "cat-unarc-" + c.id;
+      b.onclick = e => { e.stopPropagation(); send({ t: "cat-edit", ref: c.id, archived: false }); };
+      r.appendChild(b); $("arc").appendChild(r); });
+    arc.forEach(i => $("arc").appendChild(row(i)));
   }
   function row(i) {
     const el = document.createElement("div"); el.className = "it" + (!i.visible || i.archived || ended(i) || notYet(i) ? " hid" : "");
@@ -422,7 +437,8 @@
       + (tm ? `<span class="tag ${ended(i) ? "end" : notYet(i) ? "off" : "time"}">⏰ ${esc(tm)}</span>` : "")
       + (ctm ? `<span class="tag cat">⏰ ${esc(ctm)} (التصنيف)</span>` : "")
       + (i.off && !i.offDirect && i.offWhy ? `<span class="tag so">${esc(i.offWhy)}</span>` : "") + `</div>`
-      + (i.combo && i.parts.length ? `<div class="muted">${esc(partsText(i.parts))}</div>` : i.desc ? `<div class="muted">${esc(i.desc)}</div>` : "") + `</div><div class="pr">${wasOf(i) ? `<s class="was">${money(wasOf(i))}</s>` : ""}${money(i.price)}</div>`;
+      + (i.combo && i.parts.length ? `<div class="muted">${esc(partsText(i.parts))}</div>` : i.desc ? `<div class="muted">${esc(i.desc)}</div>` : "") + (i.offer ? `<span class="tag ${offerNow(i) ? "offer" : "off"}">🏷️ عرض ${money(i.offer.price)}${offerNow(i) ? "" : i.offer.active ? " (مش وقته)" : " (موقوف)"}</span>` : "")
+      + `</div><div class="pr">${offerNow(i) ? `<s class="was">${money(i.price)}</s>${money(i.offer.price)}` : (wasOf(i) ? `<s class="was">${money(wasOf(i))}</s>` : "") + money(i.price)}</div>`;
     if (ph) el.querySelector("img").src = ph;
     el.onclick = () => itemSheet(i);
     // [V22.C] «متوفر ✓ / خلص» — نفس «نفد» بجُمان. خلص بسبب مادة بالوصفة/مكوّن ⇒ بيرجع لحاله لما ترجع المادة بجُمان.
@@ -440,6 +456,16 @@
     }
     return el;
   }
+  /** [V22.W] العرض شغّال هلّق؟ (نفس قاعدة جُمان: التاريخ ∩ الأيام ∩ الساعات · وسعره أقل من سعر الصنف) */
+  function offerNow(i) {
+    const o = i.offer; if (!o || !o.active || !(o.price > 0 && o.price < i.price)) return false;
+    const a = o.avail || {}, d = new Date(), t = today();
+    if (a.dateFrom && (t < a.dateFrom || t > (a.dateTo || a.dateFrom))) return false;
+    if (a.days && !a.days.includes(d.getDay())) return false;
+    if (a.from && a.to) { const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      if (a.from < a.to ? !(hm >= a.from && hm < a.to) : !(hm >= a.from || hm < a.to)) return false; }
+    return true;
+  }
   /** [V21.42] الباقة أرخص من مكوّناتها مفردة ⇒ «~~105~~ 100» بالتشطيب الأحمر الخفيف (زي المينيو). */
   const wasOf = i => { if (!i.combo || !i.parts || !i.parts.length) return 0; const w = partsSum(i.parts); return w > i.price ? w : 0; };
   const partsText = parts => parts.map(p => { const x = itemById(p.ref); return (x ? x.name : "صنف") + (p.qty > 1 ? " ×" + p.qty : ""); }).join(" + ");
@@ -449,7 +475,7 @@
   // ---------- النوافذ ----------
   const close = () => { $("ov").hidden = true; $("sheet").innerHTML = ""; };
   $("ov").onclick = e => { if (e.target === $("ov")) close(); };
-  const catOptions = sel => view.cats.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+  const catOptions = sel => view.cats.filter(c => !c.archived || c.id === sel).map(c => `<option value="${esc(c.id)}" ${c.id === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
 
   /** «متى يُعرض؟» — نفس اللي بجُمان (تاريخ · أيام · ساعات). */
   function availHtml(a) {
@@ -537,7 +563,7 @@
 
   function itemSheet(i, cid, asCombo) {
     const isNew = !i; let file = null;
-    const it = i || { id: null, cid: cid || (view.cats[0] && view.cats[0].id), name: "", price: "", desc: "", visible: true, archived: false, combo: !!asCombo, parts: [], avail: null };
+    const it = i || { id: null, cid: cid || ((view.cats.find(c => !c.archived) || {}).id), name: "", price: "", desc: "", visible: true, archived: false, combo: !!asCombo, parts: [], avail: null };
     const picked = (it.parts || []).map(p => ({ ref: p.ref, qty: p.qty }));
     const s = $("sheet");
     s.innerHTML = `<h3>${isNew ? (it.combo ? "باقة / عرض جديد" : "صنف جديد") : "تعديل «" + esc(it.name) + "»"}</h3>
@@ -554,6 +580,7 @@
         <button type="button" class="btn solid" id="fSave">${isNew ? (it.combo ? "أضيفي الباقة" : "أضيفي الصنف") : "احفظي"}</button>
         <button type="button" class="btn" id="fCancel">رجوع</button>
       </div>
+      ${isNew || it.archived ? "" : `<button type="button" class="btn" id="fOffer" style="width:100%;margin-top:10px">🏷️ ${it.offer ? "العرض: " + money(it.offer.price) + " بدل " + money(it.price) + " — عدّليه" : "اعملي عرض على الصنف (سعر أقل)"}</button>`}
       ${isNew ? "" : `<div class="row" style="margin-top:10px">${it.archived
         ? '<button type="button" class="btn" id="fUnarc">رجّعيه من الأرشيف</button>'
         : '<button type="button" class="btn danger" id="fArc">أرشفي الصنف</button>'}</div>
@@ -594,8 +621,42 @@
       await send(op, file);
     };
     if ($("fArc")) $("fArc").onclick = () => { if (confirmBox("أرشفة «" + it.name + "»؟")) send({ t: "item-edit", ref: it.id, archived: true }); };
-    if ($("fUnarc")) $("fUnarc").onclick = () => send({ t: "item-edit", ref: it.id, archived: false });
+    if ($("fUnarc")) $("fUnarc").onclick = () => {
+      const c = view.cats.find(x => x.id === it.cid);
+      if (c && c.archived) { toast(`تصنيفه «${c.name}» مؤرشف — رجّعي التصنيف أوّل (تحت «المؤرشف»).`, "err", 6000); return; }
+      send({ t: "item-edit", ref: it.id, archived: false }); };
+    if ($("fOffer")) $("fOffer").onclick = () => offerSheet(it);
     $("ov").hidden = false; $("fName").focus();
+  }
+
+  /** [V22.W] عرض على صنف: سعر أقل لكل الزباين (80 بدل 120) — دايماً أو بوقت (نفس «متى يُعرض»). بيدخل جُمان زي أي تعديل. */
+  function offerSheet(i) {
+    const o = i.offer || { price: "", active: true, avail: {} };
+    const s = $("sheet");
+    s.innerHTML = `<h3>🏷️ عرض على «${esc(i.name)}»</h3>
+      <p class="help">سعره العادي ${money(i.price)}. العرض بيظهر بالمينيو مشطوب (~~${money(i.price)}~~ وسعر العرض)، وبينباع فيه بجُمان — وبعد وقته بيرجع السعر العادي لحاله.</p>
+      <label class="f">سعر العرض ₪<input id="oPrice" inputmode="decimal" value="${esc(o.price)}" placeholder="مثل 80"></label>
+      <p class="help" id="oPrev"></p>
+      ${availHtml(o.avail)}
+      <label class="chk"><input type="checkbox" id="oActive" ${o.active ? "checked" : ""}> العرض شغّال</label>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn solid" id="oSave">احفظي العرض</button><button type="button" class="btn" id="oCancel">رجوع</button></div>
+      ${i.offer ? '<div class="row" style="margin-top:10px"><button type="button" class="btn danger" id="oDel">شيلي العرض (يرجع السعر العادي)</button></div>' : ""}`;
+    $("avBox").querySelector("summary").firstChild.textContent = "⏰ متى العرض؟ ";
+    const help = $("avBox").querySelector(".help"); if (help) help.textContent = "فاضي = العرض دايماً لحد ما توقفيه. وبرّا الوقت بيرجع السعر العادي لحاله (الصنف ما بيختفي).";
+    wireAvail();
+    const prev = () => { const p = parsePrice($("oPrice").value);
+      $("oPrev").textContent = p && p < i.price ? `${money(p)} بدل ${money(i.price)} — توفير ${money(i.price - p)}` : p ? "سعر العرض لازم يكون أقل من " + money(i.price) : ""; };
+    $("oPrice").addEventListener("input", prev); prev();
+    $("oCancel").onclick = close;
+    $("oSave").onclick = () => {
+      const price = parsePrice($("oPrice").value);
+      if (price === null || price <= 0) { toast("اكتبي سعر العرض رقم، مثل 80", "err"); return; }
+      if (price >= i.price) { toast("سعر العرض لازم يكون أقل من " + money(i.price), "err"); return; }
+      const r = readAvail(); if (r.error) { toast(r.error, "err"); return; }
+      send({ t: "offer-set", ref: i.id, price, avail: r.avail, active: $("oActive").checked });
+    };
+    if ($("oDel")) $("oDel").onclick = () => { if (confirmBox("نشيل عرض «" + i.name + "»؟")) send({ t: "offer-del", ref: i.id }); };
+    $("ov").hidden = false; $("oPrice").focus();
   }
 
   /** «اعرضه كمان مرة» لعرض خلص وقته: تاريخ جديد (الأيام والساعات بيضلّوا متل ما هم). */
@@ -628,7 +689,9 @@
       <p class="help">الإخفاء للمينيو بس — الأصناف بتضل بتنباع بالمطعم.</p>
       ${availHtml(c.avail)}
       <button type="button" class="btn solid" id="cAvail" style="width:100%">احفظي «متى يُعرض» للتصنيف كله</button>
-      <p class="help">مثل «الفطور 9–11»: كل أصناف التصنيف بتتبعه — بالمينيو وبالكاشير بجُمان. وإذا الصنف إله وقت لحاله، الاثنين مع بعض.</p>`}`;
+      <p class="help">مثل «الفطور 9–11»: كل أصناف التصنيف بتتبعه — بالمينيو وبالكاشير بجُمان. وإذا الصنف إله وقت لحاله، الاثنين مع بعض.</p>
+      <button type="button" class="btn danger" id="cArc" style="width:100%;margin-top:12px">أرشفي التصنيف</button>
+      <p class="help">الأرشفة (بدل الحذف): التصنيف وكل أصنافه بينشالوا من المينيو ومن البيع، وبيضلّوا بالسجلات. بترجّعيه من «المؤرشف» تحت.</p>`}`;
     $("cCancel").onclick = close;
     $("cSave").onclick = () => {
       const name = $("cName").value.trim();
@@ -638,6 +701,8 @@
     };
     if (!isNew) { $("cShow").onclick = () => send({ t: "cat-edit", ref: c.id, visible: true }); $("cHide").onclick = () => send({ t: "cat-edit", ref: c.id, visible: false });
       wireAvail();
+      $("cArc").onclick = () => { const n = view.items.filter(i => i.cid === c.id && !i.archived).length;
+        if (confirmBox(`أرشفة التصنيف «${c.name}»${n ? ` مع أصنافه (${n} صنف)` : ""}؟`)) send({ t: "cat-edit", ref: c.id, archived: true }); };
       $("cAvail").onclick = () => { const r = readAvail(); if (r.error) { toast(r.error, "err"); return; }
         if (sameAvail(r.avail, c.avail)) { close(); return; } send({ t: "cat-edit", ref: c.id, avail: r.avail }); }; }
     $("ov").hidden = false; $("cName").focus();
