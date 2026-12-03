@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-03T20:58:12.3826095Z",
+  "exported_at": "2026-12-03T21:48:10.4480000Z",
   "app_build": "V22.T.4",
   "tables": [
     {
@@ -567,11 +567,23 @@
       }
     },
     {
+      "id": 99,
+      "category_id": 6,
+      "name": "مسخن فلسطيني فرخة كاملة",
+      "price": 120,
+      "price_minor": 12000,
+      "by_amount": {
+        "min_minor": 6000,
+        "max_minor": 48000,
+        "presets_minor": []
+      }
+    },
+    {
       "id": 23,
       "category_id": 6,
       "name": "مسخن فلسطيني نصف فرخة",
-      "price": 50,
-      "price_minor": 5000,
+      "price": 60,
+      "price_minor": 6000,
       "by_amount": {
         "min_minor": 2500,
         "max_minor": 20000,
@@ -606,8 +618,8 @@
       "id": 25,
       "category_id": 7,
       "name": "فتة غزاوية ربع فرخة",
-      "price": 25,
-      "price_minor": 2500,
+      "price": 30,
+      "price_minor": 3000,
       "days": [
         5
       ],
@@ -618,11 +630,26 @@
       }
     },
     {
+      "id": 100,
+      "category_id": 7,
+      "name": "فتة غزاوية فرخة كاملة",
+      "price": 120,
+      "price_minor": 12000,
+      "days": [
+        5
+      ],
+      "by_amount": {
+        "min_minor": 6000,
+        "max_minor": 48000,
+        "presets_minor": []
+      }
+    },
+    {
       "id": 26,
       "category_id": 7,
       "name": "فتة غزاوية نصف فرخة",
-      "price": 50,
-      "price_minor": 5000,
+      "price": 60,
+      "price_minor": 6000,
       "days": [
         5
       ],
@@ -631,6 +658,16 @@
         "max_minor": 20000,
         "presets_minor": []
       }
+    },
+    {
+      "id": 101,
+      "category_id": 7,
+      "name": "كبسة نصف فرخة",
+      "price": 60,
+      "price_minor": 6000,
+      "days": [
+        5
+      ]
     },
     {
       "id": 27,
