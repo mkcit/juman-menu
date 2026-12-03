@@ -3,8 +3,8 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-02T17:59:44.7626544Z",
-  "app_build": "V22.T.1",
+  "exported_at": "2026-12-03T12:11:14.7629167Z",
+  "app_build": "V22.T.4",
   "tables": [
     {
       "id": 1,
@@ -1310,5 +1310,6 @@
       "name": "محفظة بسمة",
       "is_default": false
     }
-  ]
+  ],
+  "app_sha256": "f9c6e70f5f1cfea62947c567f93babf4f2f78595ca18eea719e0b214b9d87b73"
 }
