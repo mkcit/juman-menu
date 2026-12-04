@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-03T21:53:09.4306855Z",
+  "exported_at": "2026-12-04T19:39:08.3313512Z",
   "app_build": "V22.T.4",
   "tables": [
     {
@@ -399,6 +399,18 @@
       }
     },
     {
+      "id": 103,
+      "category_id": 5,
+      "name": "سموذي أفوكادو",
+      "price": 25,
+      "price_minor": 2500,
+      "by_amount": {
+        "min_minor": 1250,
+        "max_minor": 10000,
+        "presets_minor": []
+      }
+    },
+    {
       "id": 13,
       "category_id": 5,
       "name": "سموذي جمان رويال",
@@ -708,8 +720,9 @@
       "id": 30,
       "category_id": 8,
       "name": "تشكن برجر",
-      "price": 35,
-      "price_minor": 3500,
+      "price": 33,
+      "price_minor": 3300,
+      "was_minor": 3500,
       "by_amount": {
         "min_minor": 1750,
         "max_minor": 14000,
@@ -797,6 +810,18 @@
       "by_amount": {
         "min_minor": 2750,
         "max_minor": 22000,
+        "presets_minor": []
+      }
+    },
+    {
+      "id": 104,
+      "category_id": 9,
+      "name": "بطاطا",
+      "price": 10,
+      "price_minor": 1000,
+      "by_amount": {
+        "min_minor": 500,
+        "max_minor": 4000,
         "presets_minor": []
       }
     },
@@ -905,6 +930,18 @@
       "by_amount": {
         "min_minor": 1000,
         "max_minor": 8000,
+        "presets_minor": []
+      }
+    },
+    {
+      "id": 105,
+      "category_id": 9,
+      "name": "كلو سلو",
+      "price": 12,
+      "price_minor": 1200,
+      "by_amount": {
+        "min_minor": 600,
+        "max_minor": 4800,
         "presets_minor": []
       }
     },
