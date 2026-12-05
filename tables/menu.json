@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-04T19:39:08.3313512Z",
+  "exported_at": "2026-12-05T14:54:40.1799672Z",
   "app_build": "V22.T.4",
   "tables": [
     {
@@ -720,9 +720,8 @@
       "id": 30,
       "category_id": 8,
       "name": "تشكن برجر",
-      "price": 33,
-      "price_minor": 3300,
-      "was_minor": 3500,
+      "price": 35,
+      "price_minor": 3500,
       "by_amount": {
         "min_minor": 1750,
         "max_minor": 14000,
