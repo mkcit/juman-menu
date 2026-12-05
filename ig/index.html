@@ -147,6 +147,20 @@
   .sent { background: #EAF5EE; border: 1.5px solid #9FD0B1; color: #1F6B3E; border-radius: 14px; padding: 12px; font-weight: 700; text-align: center; margin: 10px 0 0; }
   .sent button { margin-top: 8px; border: 0; background: #1F8A4C; color: #fff; border-radius: 12px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
   .clear { border: 0; background: none; color: var(--danger); font-weight: 600; cursor: pointer; padding: 6px 0; }
+  /* [V22.Z.4] طلب الشيف: «كل معاملاتي إنستغرام» ⇒ زرّ تاني تحت واتساب: بينسخ الطلب وبيفتح محادثة جُمان (إنستغرام ما بيقبل رسالة جاهزة) */
+  .send-ig { width: 100%; min-height: 48px; margin-top: 10px; border: 2px solid #C13584; border-radius: 16px; background: #fff; color: #9B1C6C;
+             font: inherit; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+  .send-ig[disabled] { border-color: #c9c2c6; color: #9a9396; cursor: not-allowed; }
+  .send-ig svg { width: 20px; height: 20px; }
+  .igsteps { margin: 10px 0 0; border: 2px solid #C13584; border-radius: 16px; padding: 12px 14px; background: #FFF6FB; }
+  .igsteps .ok { display: block; font-size: 17px; color: #1F6B3E; margin-bottom: 6px; }
+  .igsteps .ok.bad { color: #8A4A12; }
+  .igsteps ol { margin: 4px 0 10px; padding-inline-start: 22px; font-size: 15.5px; line-height: 1.9; }
+  .igsteps ol b { color: #9B1C6C; }
+  .ig-go { width: 100%; min-height: 52px; border: 0; border-radius: 14px; color: #fff; font: inherit; font-weight: 800; font-size: 17px; cursor: pointer;
+           background: linear-gradient(90deg, #F58529, #DD2A7B 55%, #8134AF); }
+  .igtext { white-space: pre-wrap; direction: rtl; text-align: right; font: inherit; font-size: 14px; background: #fff; border: 1px dashed #d8b6c9;
+            border-radius: 12px; padding: 10px; margin: 8px 0 0; user-select: all; -webkit-user-select: all; }
 </style>
 </head>
 <body>
@@ -165,7 +179,7 @@
     </div>
   </header>
 
-  <p class="how" id="how"><b>كيف تطلب؟</b> اختار أصنافك، بيطلعلك المجموع، وابعت الطلب على واتساب — <b>وطلبك بيتأكّد لما المطعم يرد عليك.</b></p>
+  <p class="how" id="how"><b>كيف تطلب؟</b> اختار أصنافك، بيطلعلك المجموع، وابعت الطلب على واتساب أو إنستغرام — <b>وطلبك بيتأكّد لما المطعم يرد عليك.</b></p>
   <p class="closed" id="closed" role="status" hidden></p>
 
   <div class="bar">
@@ -204,7 +218,21 @@
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>
       <span id="sendTxt">أرسل الطلب على واتساب</span></button>
     <p class="hint" id="sendHint">بتنفتح رسالة واتساب جاهزة فيها طلبك — اضغط «إرسال» فيها.</p>
-    <div class="sent" id="sent" role="status" hidden>✓ انفتحت رسالة واتساب بطلبك.<br>طلبك مش مؤكد إلا لما نرد عليك على واتساب.
+    <button class="send-ig" type="button" id="sendIg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      <span id="sendIgTxt">أو اطلب على إنستغرام</span></button>
+    <div class="igsteps" id="igSteps" hidden>
+      <span class="ok" id="igCopied">✓ طلبك انْسخ</span>
+      <ol>
+        <li>اضغط الزر الملوّن تحت — بتنفتح محادثة <b>جُمان</b> على إنستغرام</li>
+        <li>اضغط <b>مطوّلاً</b> بمكان الكتابة واختار <b>«لصق»</b></li>
+        <li>اضغط <b>إرسال</b> ✓</li>
+      </ol>
+      <button class="ig-go" type="button" id="igGo">فهمت — افتح إنستغرام</button>
+      <p class="hint">ما زبط اللصق؟ <b>صوّر هالشاشة</b> وابعت الصورة بالمحادثة — طلبك مكتوب هون:</p>
+      <pre class="igtext" id="igText"></pre>
+    </div>
+    <div class="sent" id="sent" role="status" hidden><span id="sentTxt">✓ انفتحت رسالة واتساب بطلبك.<br>طلبك مش مؤكد إلا لما نرد عليك على واتساب.</span>
       <br><button type="button" id="sentDone">تمام — امسح الطلب</button></div>
     <p class="hint"><button class="clear" type="button" id="clear">امسح الطلب وابدأ من جديد</button></p>
   </div>
@@ -225,7 +253,8 @@
   };
 
   // ordersOpen: مفتاح الشيف (موقوفة مؤقتاً) · orderFrom/orderTo: ساعات استقبال الطلبات بتوقيت غزة («09:00» · «21:00»)
-  let settings = { whatsapp: "", place: "", mapsUrl: "", hours: [], note: "", ordering: false, ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "" };
+  let settings = { whatsapp: "", place: "", mapsUrl: "", hours: [], note: "", ordering: false, ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "",
+                   instagram: "juman.olive", instagramOrders: true };   // [V22.Z.4] حساب إنستغرام للطلبات (بلا @) · false ⇒ بيختفي زرّه
   /** [V21.24 · V21.28] الطلب (السلّة + واتساب) **مجمَّد افتراضاً** — طلب المالك: «لا أريد التواصل على واتساب ولا الإضافة للسلّة الآن».
       يرجع فقط إن كُتب صراحةً ordering:true (من صفحة التحكّم ← «الطلب عبر واتساب شغّال»). ملف إعداداتٍ قديم بلا المفتاح ⇒ مجمَّد. */
   const ordering = () => settings.ordering === true;
@@ -438,7 +467,25 @@
     $("sendTxt").textContent = !wa ? "رقم الطلبات لم يُضف بعد" : !st.open ? "الطلبات مسكّرة هلأ" : "أرسل الطلب على واتساب";
     $("sendHint").textContent = !wa ? "صاحب الصفحة: أضف رقم واتساب من صفحة التحكّم." : !st.open ? st.why
       : "بتنفتح رسالة واتساب جاهزة فيها طلبك — اضغط «إرسال» فيها. وطلبك بيتأكّد لما نرد عليك.";
+    // [V22.Z.4] إنستغرام: بيشتغل حتى لو ما في رقم واتساب — بس الطلبات لازم تكون مفتوحة
+    $("sendIg").hidden = settings.instagramOrders === false || !igUser();
+    $("sendIg").disabled = !st.open;
   }
+
+  /** [V22.Z.4] اسم حساب إنستغرام للطلبات — حروف وأرقام ونقطة وشحطة بس (بلا @ ولا رابط). */
+  function igUser() { return String(settings.instagram || "").replace(/^@+/, "").replace(/[^\w.]/g, "").slice(0, 30); }
+
+  /** نسخ النص — بالطريقة الحديثة، وإلا بالقديمة (متصفح إنستغرام الداخلي أحياناً بيمنع الحديثة). */
+  async function copyText(text) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) { }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy"); ta.remove(); return ok;
+    } catch (e) { return false; }
+  }
+  const stat = name => { try { window.JumanStats && window.JumanStats.event(name); } catch (e) { } };
 
   function message() {
     const lines = picked().map(({ it, q }) => "• " + q + " × " + it.name + " = " + fmt(it.price * q) + " ₪");
@@ -448,8 +495,8 @@
       .concat(note ? ["ملاحظة: " + note] : []).join("\n");
   }
 
-  $("openCart").onclick = () => { sheet(); $("err").textContent = ""; $("sent").hidden = true; $("dlg").showModal(); };
-  $("sentDone").onclick = () => { cart = {}; store.set(cart); render(); bar(); $("sent").hidden = true; $("dlg").close(); };
+  $("openCart").onclick = () => { sheet(); $("err").textContent = ""; $("sent").hidden = true; $("igSteps").hidden = true; $("dlg").showModal(); };
+  $("sentDone").onclick = () => { cart = {}; store.set(cart); render(); bar(); $("sent").hidden = true; $("igSteps").hidden = true; $("dlg").close(); };
   $("close").onclick = () => $("dlg").close();
   $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
   $("clear").onclick = () => { cart = {}; store.set(cart); render(); bar(); $("dlg").close(); };
@@ -460,7 +507,32 @@
     if (!$("name").value.trim()) { $("err").textContent = "اكتب اسمك عشان المطعم يعرف طلب مين."; $("name").focus(); return; }
     $("err").textContent = "";
     window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(message()), "_blank", "noopener");
+    $("igSteps").hidden = true;
+    $("sentTxt").innerHTML = "✓ انفتحت رسالة واتساب بطلبك.<br>طلبك مش مؤكد إلا لما نرد عليك على واتساب.";
     $("sent").hidden = false;
+    stat("طلب: واتساب");
+  };
+  // [V22.Z.4] إنستغرام ما بيقبل رسالة جاهزة ⇒ (١) ننسخ الطلب (٢) نوريه الخطوات والطلب مكتوب (للتصوير) (٣) زرّ بيفتح المحادثة
+  $("sendIg").onclick = async () => {
+    if (!ordersState().open) { sheet(); return; }
+    if (!$("name").value.trim()) { $("err").textContent = "اكتب اسمك عشان المطعم يعرف طلب مين."; $("name").focus(); return; }
+    $("err").textContent = ""; $("sent").hidden = true;
+    const text = message();
+    const ok = await copyText(text);
+    $("igCopied").textContent = ok ? "✓ طلبك انْسخ" : "ما قدرنا ننسخه لحاله — صوّر الشاشة وابعت الصورة، أو اضغط مطوّلاً على الطلب تحت وانسخه.";
+    $("igCopied").classList.toggle("bad", !ok);
+    $("igText").textContent = text;
+    $("igSteps").hidden = false;
+    $("igSteps").scrollIntoView({ block: "start", behavior: "smooth" });
+    stat("طلب: إنستغرام (نسخ)");
+  };
+  $("igGo").onclick = () => {
+    const u = igUser(); if (!u) return;
+    copyText(message());   // مرّة تانية بلحظة الضغط — لو الزبون نسخ إشي تاني بالنص
+    window.open("https://ig.me/m/" + encodeURIComponent(u), "_blank", "noopener");
+    $("sentTxt").innerHTML = "✓ انفتحت محادثة جُمان على إنستغرام — الصق الطلب واضغط إرسال.<br>طلبك مش مؤكد إلا لما نرد عليك.";
+    $("sent").hidden = false;
+    stat("طلب: إنستغرام (فتح)");
   };
   window.jumanMessage = message;   // للفحص الآلي فقط
   load();
