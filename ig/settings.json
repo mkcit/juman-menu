@@ -8,7 +8,7 @@
   "الوجبات حتى 10 ليلاً"
  ],
  "note": "",
- "ordersOpen": false,
+ "ordersOpen": true,
  "orderFrom": "09:00",
  "orderTo": "22:00",
  "pauseNote": "النظام قيد التطوير - نسعد دائما بخدمتكم"
