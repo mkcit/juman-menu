@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-05T19:56:33.3262259Z",
+  "exported_at": "2026-12-05T20:11:42.6093844Z",
   "app_build": "V22.T.4",
   "tables": [
     {
@@ -186,8 +186,9 @@
       "id": 4,
       "category_id": 3,
       "name": "تركي بيستو",
-      "price": 15,
-      "price_minor": 1500,
+      "price": 10,
+      "price_minor": 1000,
+      "was_minor": 1500,
       "hours": [
         {
           "from": 540,
@@ -732,8 +733,9 @@
       "id": 32,
       "category_id": 8,
       "name": "تشكن بيتزا",
-      "price": 35,
-      "price_minor": 3500,
+      "price": 28,
+      "price_minor": 2800,
+      "was_minor": 3500,
       "by_amount": {
         "min_minor": 1750,
         "max_minor": 14000,
