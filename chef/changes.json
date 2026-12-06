@@ -231,6 +231,18 @@
    "id": "mxchdwyniospul",
    "at": "2026-12-06T23:37:04.031Z",
    "ref": "n:mxchdwyniospul"
+  },
+  {
+   "t": "item-add",
+   "cid": "n:mxchdwyniospul",
+   "name": "حماتي حياتي 1",
+   "price": 45,
+   "desc": "دجاج - جبنة",
+   "visible": true,
+   "id": "mxchesivqxqacb",
+   "at": "2026-12-06T23:37:44.935Z",
+   "ref": "n:mxchesivqxqacb",
+   "photo": "chef/photos/mxchesivqxqacb.jpg"
   }
  ]
 }
