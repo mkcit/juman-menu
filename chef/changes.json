@@ -243,6 +243,18 @@
    "at": "2026-12-06T23:37:44.935Z",
    "ref": "n:mxchesivqxqacb",
    "photo": "chef/photos/mxchesivqxqacb.jpg"
+  },
+  {
+   "t": "item-add",
+   "cid": "n:mxchdwyniospul",
+   "name": "حماتي حياتي 2",
+   "price": 55,
+   "desc": "مححم هتت هتهشتسي",
+   "visible": true,
+   "id": "mxchfejjm04rmf",
+   "at": "2026-12-06T23:38:13.471Z",
+   "ref": "n:mxchfejjm04rmf",
+   "photo": "chef/photos/mxchfejjm04rmf.jpg"
   }
  ]
 }
