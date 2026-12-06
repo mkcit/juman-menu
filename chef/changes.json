@@ -91,6 +91,28 @@
    "active": false,
    "id": "mxbvaq33we6un5",
    "at": "2026-12-06T13:18:43.599Z"
+  },
+  {
+   "t": "item-add",
+   "cid": "2",
+   "name": "تجربة",
+   "price": 40,
+   "desc": "",
+   "visible": false,
+   "combo": [
+    {
+     "ref": "55",
+     "qty": 1
+    },
+    {
+     "ref": "11",
+     "qty": 1
+    }
+   ],
+   "id": "mxbvcyt306bxck",
+   "at": "2026-12-06T13:20:28.215Z",
+   "ref": "n:mxbvcyt306bxck",
+   "photo": "chef/photos/mxbvcyt306bxck.jpg"
   }
  ]
 }
