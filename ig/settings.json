@@ -2,7 +2,7 @@
  "ordering": true,
  "whatsapp": "00972599954040",
  "place": "النصيرات",
- "mapsUrl": "",
+ "mapsUrl": "https://maps.app.goo.gl/FgvAk3xmm5kzuaJh7",
  "hours": [
   "الإفطار 9 – 11 صباحاً",
   "الوجبات حتى 10 ليلاً"
@@ -11,5 +11,6 @@
  "ordersOpen": true,
  "orderFrom": "09:00",
  "orderTo": "09:00",
- "pauseNote": "النظام قيد التطوير - نسعد دائما بخدمتكم"
+ "pauseNote": "النظام قيد التطوير - نسعد دائما بخدمتكم",
+ "instagram": "juman.olive"
 }
