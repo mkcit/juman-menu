@@ -1,27 +1,6 @@
 {
  "ops": [
   {
-   "t": "item-off",
-   "ref": "94",
-   "off": true,
-   "id": "mx83lmtl355qne",
-   "at": "2026-12-03T22:00:04.809Z"
-  },
-  {
-   "t": "item-off",
-   "ref": "95",
-   "off": true,
-   "id": "mx83lni1n1y83r",
-   "at": "2026-12-03T22:00:05.689Z"
-  },
-  {
-   "t": "cat-edit",
-   "ref": "18",
-   "visible": true,
-   "id": "mx84p0akowwdu7",
-   "at": "2026-12-03T22:30:41.852Z"
-  },
-  {
    "t": "offer-set",
    "ref": "30",
    "price": 33,
@@ -160,6 +139,13 @@
    "desc": "1.5 كيلو جرام من الدجاج\n0.5 كيلو جرام من الأرز\nلشخصين",
    "id": "mxccuf1c6hptkb",
    "at": "2026-12-06T21:29:55.872Z"
+  },
+  {
+   "t": "item-edit",
+   "ref": "25",
+   "visible": false,
+   "id": "mxch0hhteaxn2m",
+   "at": "2026-12-06T23:26:37.457Z"
   }
  ]
 }
