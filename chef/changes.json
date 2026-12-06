@@ -255,6 +255,25 @@
    "at": "2026-12-06T23:38:13.471Z",
    "ref": "n:mxchfejjm04rmf",
    "photo": "chef/photos/mxchfejjm04rmf.jpg"
+  },
+  {
+   "t": "item-add",
+   "cid": "n:mxchdwyniospul",
+   "name": "حماتي حياتي 3",
+   "price": 25,
+   "desc": "555 666 999 777 888",
+   "visible": true,
+   "avail": {
+    "days": [
+     0,
+     1,
+     2
+    ]
+   },
+   "id": "mxchg21bdf1ul5",
+   "at": "2026-12-06T23:38:43.919Z",
+   "ref": "n:mxchg21bdf1ul5",
+   "photo": "chef/photos/mxchg21bdf1ul5.jpg"
   }
  ]
 }
