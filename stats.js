@@ -37,7 +37,10 @@
   }
   window.JumanStats = {
     /** حدث: «صنف: تشكن برجر» · «واتساب» · «الموقع على الخريطة». */
-    event: function (name) { name = String(name || '').trim().slice(0, 80); if (name) send({ p: name, t: name, e: 'true' }); }
+    event: function (name) { name = String(name || '').trim().slice(0, 80); if (name) send({ p: name, t: name, e: 'true' }); },
+    /** [V22.Z.4] طلب من المينيو (لتحليله بجُمان): المسار بيحمل الطلب بلا اسم ولا جوال ولا ملاحظة —
+        «طلب/واتساب/K7Q2/165/بالمطعم/96x2@30~تشكن بيتزا,12x1@12~سيزر». */
+    order: function (path, title) { path = String(path || '').trim().slice(0, 1800); if (path) send({ p: path, t: String(title || path).slice(0, 200), e: 'true' }); }
   };
   if (document.visibilityState === 'prerender') document.addEventListener('visibilitychange', page, { once: true });
   else page();

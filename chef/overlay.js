@@ -78,6 +78,21 @@ window.JumanChef = (() => {
         if (o.avail) setAvail(it, o.avail);
         c.items.push(it);
         if (o.photo) photos[it.name] = base + o.photo;
+      } else if (o.t === "offer-set" || o.t === "offer-del") {
+        // [V22.Z.4] عرض من صفحة الشيف ⇒ على المينيو فوراً (بمواعيده) — قبل ما يدخل جُمان
+        const f = findItem(o.ref); if (!f) continue;
+        const it = f.it, base = baseOf(it);
+        it.price = base.list; if (base.was) it.was = base.was; else delete it.was;
+        delete it.offer;
+        const price = Number(o.price) || 0;
+        if (o.t === "offer-set" && o.active !== false && price > 0 && price < base.list) {
+          const a = o.avail || {}, of = { price, list: base.list };
+          if (base.was) of.listWas = base.was;
+          if (Array.isArray(a.days) && a.days.length && a.days.length < 7) of.days = a.days.map(Number);
+          if (a.from && a.to) { of.from = a.from; of.to = a.to; }
+          if (a.dateFrom) { of.dateFrom = a.dateFrom; of.dateTo = a.dateTo || a.dateFrom; }
+          it.offer = of;
+        }
       } else if (o.t === "item-edit") {
         let f = findItem(o.ref);
         if (!f) {   // صنف مخفي أو مؤرشف بجمان ⇒ مش بـ menu.json ⇒ من الكتالوج
@@ -88,7 +103,10 @@ window.JumanChef = (() => {
         }
         const it = f.it;
         if (o.name && o.name !== it.name) { renames[o.name] = renames[it.name] || it.name; if (photos[it.name]) photos[o.name] = photos[it.name]; it.name = o.name; }
-        if (o.price != null && o.price !== "") it.price = Number(o.price) || it.price;
+        if (o.price != null && o.price !== "") {
+          it.price = Number(o.price) || it.price;
+          if (it.offer) it.offer.list = it.price;   // [V22.Z.4] السعر العادي انتغيّر ⇒ «بدل كم» بالعرض كمان
+        }
         if (o.desc != null) it.sub = o.desc;
         if (Array.isArray(o.combo) && o.combo.length) setCombo(it, o.combo);
         if (o.avail) setAvail(it, o.avail);
@@ -103,6 +121,52 @@ window.JumanChef = (() => {
     }
     m.cats = cats.map(c => Object.assign({}, c, { items: c.items.filter(i => !i._hide) })).filter(c => c.items.length);
     return { menu: m, photos, renames };
+  }
+
+  /** [V22.Z.4] السعر العادي و«بدل كم» للباقة — بلا أثر عرض نزل مع menu.json لحظة النشر. */
+  function baseOf(it) {
+    if (it.offer && Number(it.offer.list) > 0) return { list: Number(it.offer.list), was: Number(it.offer.listWas) || 0 };
+    return { list: Number(it.price) || 0, was: it.parts ? Number(it.was) || 0 : 0 };
+  }
+
+  /* [V22.Z.4] العروض بمواعيدها — طلب المالك: «يظهر ويتوقف حسب المواعيد».
+     الحساب بتوقيت غزة (مش ساعة جوال الزبون لو كان مسافر)، نفس قاعدة جُمان: التاريخ ∩ الأيام ∩ الساعات. */
+  function gazaNow(d = new Date()) {
+    try {
+      const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Gaza", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(d);
+      const g = t => (f.find(x => x.type === t) || {}).value || "";
+      const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday"));
+      return { ymd: g("year") + "-" + g("month") + "-" + g("day"), day: wd, hm: g("hour") + ":" + g("minute") };
+    } catch (e) {
+      return { ymd: ymd(d), day: d.getDay(), hm: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
+    }
+  }
+  function offerOn(of, now = gazaNow()) {
+    if (!of || !(Number(of.price) > 0) || !(Number(of.price) < Number(of.list))) return false;
+    if (of.dateFrom && (now.ymd < of.dateFrom || now.ymd > (of.dateTo || of.dateFrom))) return false;
+    if (Array.isArray(of.days) && of.days.length && !of.days.map(Number).includes(now.day)) return false;
+    if (of.from && of.to) { const a = of.from, b = of.to; if (a < b ? !(now.hm >= a && now.hm < b) : !(now.hm >= a || now.hm < b)) return false; }
+    return true;
+  }
+  const DAYN = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  /** «عرض الجمعة 12:00–16:00» — نص قصير للزبون عن وقت العرض. */
+  function offerText(of) {
+    if (!of) return "";
+    const p = [];
+    if (Array.isArray(of.days) && of.days.length) p.push(WEEK.filter(d => of.days.map(Number).includes(d)).map(d => DAYN[d]).join(" و"));
+    if (of.from && of.to) p.push("\u2066" + of.from + "–" + of.to + "\u2069");
+    if (of.dateFrom) p.push(of.dateFrom === (of.dateTo || of.dateFrom) ? dm(of.dateFrom) + " بس" : "لغاية " + dm(of.dateTo));
+    return p.join(" · ");
+  }
+  /** سعر الصنف هلّق: {price, was, on, text} — on = العرض شغّال. بلا عرض ⇒ نفس سعره و«بدل كم» الباقة. */
+  function priceNow(it, now) {
+    if (it && it.offer && Number(it.offer.list) > 0) {
+      const on = offerOn(it.offer, now || gazaNow());
+      return on ? { price: Number(it.offer.price), was: Number(it.offer.list), on: true, text: offerText(it.offer) }
+                : { price: Number(it.offer.list), was: Number(it.offer.listWas) || 0, on: false, text: offerText(it.offer) };
+    }
+    return { price: Number(it && it.price) || 0, was: Number(it && it.was) || 0, on: false, text: "" };
   }
 
   /* [V21.40] متى يُعرض: تاريخ العرض بيتحسب على تاريخ جوال الزبون — فالعرض بيختفي لحاله بعد آخر يوم
@@ -127,5 +191,5 @@ window.JumanChef = (() => {
       .map(i => Object.assign({}, i, { whenText: when(i).text })) })).filter(c => c.items.length) });
   }
 
-  return { load, apply, when, live, ymd };
+  return { load, apply, when, live, ymd, gazaNow, offerOn, priceNow, offerText };
 })();

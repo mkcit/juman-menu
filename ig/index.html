@@ -77,6 +77,7 @@
   .item .days { color: #4E5A24; font-size: 12.5px; font-weight: 700; }
   .item.notday { opacity: .55; }
   .item.notday .days { color: #B5442A; }
+  .item .days.offer { color: #B5442A; font-weight: 800; }
   /* [V21.38] التشطيب الأحمر الخفيف: إيحاء الخصم بكل مكان */
   s.was { color: #8a7f6c; font-weight: 600; text-decoration: line-through; text-decoration-color: rgba(181,68,42,.8); text-decoration-thickness: 2px; }
   .item .pr .was { font-size: 13.5px; margin-inline-start: 6px; }
@@ -291,6 +292,18 @@
     if ($("dlg").open) sheet();
   }
   let items = [];          // [{id, cat, name, sub, price, off}]
+  /** [V22.Z.4] العروض بمواعيدها (بتوقيت غزة): السعر بيتبدّل لحاله لما يبلّش العرض أو يخلص. true = في تغيير. */
+  function offers() {
+    if (!window.JumanChef || !JumanChef.priceNow) return false;
+    const now = JumanChef.gazaNow(); let changed = false;
+    for (const x of items) {
+      if (!x.offer) continue;
+      const p = JumanChef.priceNow(x, now);
+      if (p.price !== x.price || p.on !== !!x.offerOn) changed = true;
+      x.price = p.price; x.was = p.was; x.offerOn = p.on; x.offerText = p.text;
+    }
+    return changed;
+  }
   let cart = store.get();  // id → qty
 
   /** رقم واتساب دولي بلا رموز: 0599… ⇐ 970599… · 00970… ⇐ 970… */
@@ -320,12 +333,16 @@
           items.push({ id: c.name + "|" + it.name, cat: c.name, name: it.name, sub: it.sub || "", price: Number(it.price) || 0, off: !!it.off,
                        was: Number(it.was) || 0, parts: typeof it.parts === "string" ? it.parts : "",
                        days: Array.isArray(it.days) ? it.days : null, daysText: typeof it.daysText === "string" ? it.daysText : "",
-                       whenText: typeof it.whenText === "string" ? it.whenText : "" });   // [V21.37] الباقة: «بدل كم» ومكوّناتها
+                       whenText: typeof it.whenText === "string" ? it.whenText : "",   // [V21.37] الباقة: «بدل كم» ومكوّناتها
+                       jid: it.id != null ? String(it.id) : "",                          // [V22.Z.4] رقم الصنف بجُمان (لتحليل الطلبات)
+                       offer: it.offer && typeof it.offer === "object" ? it.offer : null }); // [V22.Z.4] العرض بمواعيده
+      offers();
       // سلةٌ قديمة فيها صنفٌ اختفى أو صار غير متوفر ⇒ تُنظَّف
       for (const id of Object.keys(cart)) { const it = items.find(x => x.id === id); if (!ordering() || !it || it.off || !(cart[id] > 0)) delete cart[id]; }
       if (!ordering()) { $("how").hidden = true; store.set(cart); }
       header(); cats(m.cats || []); dishes(); render(); bar(); showState();
       setInterval(showState, 60000);   // تُفتح وتُسكّر الطلبات مع الساعة دون إعادة تحميل
+      setInterval(() => { if (offers()) { render(); bar(); if ($("dlg").open) sheet(); } }, 60000);   // [V22.Z.4] العرض بيبلّش ويخلص لحاله
     } catch (e) {
       $("menu").innerHTML = '<p class="empty">تعذّر تحميل المينيو — حدّث الصفحة.</p>';
     }
@@ -415,6 +432,7 @@
     const ph = photoOf(it.name);
     d.innerHTML = (ph ? '<img class="ph" alt="" loading="lazy">' : "") + '<div class="txt"><div class="nm">' + escapeHtml(it.name) + "</div>" + ((it.sub || it.parts) ? '<div class="sub">' + escapeHtml(it.sub || it.parts) + "</div>" : "")
       + ((it.whenText || it.daysText) ? '<div class="days">' + escapeHtml(it.whenText || it.daysText) + (notDay ? " · مش اليوم" : "") + "</div>" : "")
+      + (it.offerOn ? '<div class="days offer">🏷️ عرض' + (it.offerText ? " · " + escapeHtml(it.offerText) : "") + "</div>" : "")
       + '<div class="pr">' + fmt(it.price) + " ₪" + (it.was > it.price ? '<s class="was">' + fmt(it.was) + ' ₪</s><span class="save">وفّر ' + fmt(it.was - it.price) + " ₪</span>" : "") + "</div></div>";
     if (ph) { const im = d.querySelector(".ph"); im.src = ph; im.onclick = () => zoom(it); }
     if (!it.off && ordering()) d.appendChild(ctrl(it));
@@ -487,19 +505,36 @@
   }
   const stat = name => { try { window.JumanStats && window.JumanStats.event(name); } catch (e) { } };
 
+  /* [V22.Z.4] رقم الطلب (4 حروف) — بيبيّن بالرسالة وبيتسجّل مع الطلب ⇒ المطعم بيعرفه، وجُمان بيعدّه مرّة وحدة. */
+  const CODE = "juman-ig-code", ABC = "ACDEFHJKMNPQRTWXY3479";
+  const newCode = () => { let c = ""; const r = crypto.getRandomValues(new Uint8Array(4)); for (const b of r) c += ABC[b % ABC.length]; try { localStorage.setItem(CODE, c); } catch (e) { } return c; };
+  let orderCode = (() => { try { const c = localStorage.getItem(CODE); return /^[A-Z0-9]{4}$/.test(c || "") ? c : newCode(); } catch (e) { return newCode(); } })();
+  const logged = new Set();
+  /** [V22.Z.4] طلب المالك: «سجّل كل طلب من المينيو لأحلّله بعدين» ⇒ عدّاد GoatCounter (بلا اسم ولا جوال ولا ملاحظة). */
+  function logOrder(channel) {
+    const kind = ((document.querySelector('input[name="kind"]:checked') || {}).value || "").includes("استلام") ? "استلام" : "بالمطعم";
+    const clean = t => String(t || "").replace(/[\/,~@|#?%]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+    const p = picked().slice(0, 30);
+    const path = ["طلب", channel, orderCode, fmt(total()).replace(/,/g, ""), kind,
+      p.map(({ it, q }) => (it.jid || "0") + "x" + q + "@" + fmt(it.price).replace(/,/g, "") + "~" + clean(it.name)).join(",")].join("/");
+    if (logged.has(path)) return; logged.add(path);   // نفس الطلب مرتين ⇒ مرّة · انتغيّر ⇒ بينسجّل كمان (جُمان بياخد آخر نسخة لنفس الرقم)
+    const title = "طلب " + channel + " · " + fmt(total()) + "₪ · " + p.map(({ it, q }) => q + "× " + clean(it.name)).join(" + ");
+    try { window.JumanStats && JumanStats.order && JumanStats.order(path, title); } catch (e) { }
+  }
+
   function message() {
-    const lines = picked().map(({ it, q }) => "• " + q + " × " + it.name + " = " + fmt(it.price * q) + " ₪");
+    const lines = picked().map(({ it, q }) => "• " + q + " × " + it.name + " = " + fmt(it.price * q) + " ₪" + (it.offerOn ? " (عرض)" : ""));
     const kind = (document.querySelector('input[name="kind"]:checked') || {}).value || "";
     const when = $("when").value.trim(), note = $("note").value.trim(), name = $("name").value.trim();
-    return ["طلب جديد (بانتظار تأكيدكم):", ...lines, "المجموع: " + fmt(total()) + " ₪", "الاسم: " + name, "الطلب: " + kind + (when ? " · " + when : "")]
+    return ["طلب جديد #" + orderCode + " (بانتظار تأكيدكم):", ...lines, "المجموع: " + fmt(total()) + " ₪", "الاسم: " + name, "الطلب: " + kind + (when ? " · " + when : "")]
       .concat(note ? ["ملاحظة: " + note] : []).join("\n");
   }
 
   $("openCart").onclick = () => { sheet(); $("err").textContent = ""; $("sent").hidden = true; $("igSteps").hidden = true; $("dlg").showModal(); };
-  $("sentDone").onclick = () => { cart = {}; store.set(cart); render(); bar(); $("sent").hidden = true; $("igSteps").hidden = true; $("dlg").close(); };
+  $("sentDone").onclick = () => { cart = {}; store.set(cart); orderCode = newCode(); render(); bar(); $("sent").hidden = true; $("igSteps").hidden = true; $("dlg").close(); };
   $("close").onclick = () => $("dlg").close();
   $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
-  $("clear").onclick = () => { cart = {}; store.set(cart); render(); bar(); $("dlg").close(); };
+  $("clear").onclick = () => { cart = {}; store.set(cart); orderCode = newCode(); render(); bar(); $("dlg").close(); };
   $("q").addEventListener("input", () => { render(); mark(document.querySelector(".cat")); });
   $("send").onclick = () => {
     const wa = waNumber(settings.whatsapp);
@@ -510,7 +545,7 @@
     $("igSteps").hidden = true;
     $("sentTxt").innerHTML = "✓ انفتحت رسالة واتساب بطلبك.<br>طلبك مش مؤكد إلا لما نرد عليك على واتساب.";
     $("sent").hidden = false;
-    stat("طلب: واتساب");
+    logOrder("واتساب");
   };
   // [V22.Z.4] إنستغرام ما بيقبل رسالة جاهزة ⇒ (١) ننسخ الطلب (٢) نوريه الخطوات والطلب مكتوب (للتصوير) (٣) زرّ بيفتح المحادثة
   $("sendIg").onclick = async () => {
@@ -524,7 +559,7 @@
     $("igText").textContent = text;
     $("igSteps").hidden = false;
     $("igSteps").scrollIntoView({ block: "start", behavior: "smooth" });
-    stat("طلب: إنستغرام (نسخ)");
+    logOrder("إنستغرام");
   };
   $("igGo").onclick = () => {
     const u = igUser(); if (!u) return;
@@ -532,7 +567,7 @@
     window.open("https://ig.me/m/" + encodeURIComponent(u), "_blank", "noopener");
     $("sentTxt").innerHTML = "✓ انفتحت محادثة جُمان على إنستغرام — الصق الطلب واضغط إرسال.<br>طلبك مش مؤكد إلا لما نرد عليك.";
     $("sent").hidden = false;
-    stat("طلب: إنستغرام (فتح)");
+    stat("إنستغرام: فتح المحادثة");
   };
   window.jumanMessage = message;   // للفحص الآلي فقط
   load();

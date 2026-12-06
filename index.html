@@ -64,6 +64,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 s.was{color:#8a7f6c;font-weight:600;text-decoration:line-through;text-decoration-color:rgba(181,68,42,.8);text-decoration-thickness:2px}
 .card .price .was{font-size:13px;margin-inline-start:6px}
 .meta s.was,.big-meta s.was{font-size:.85em;margin-inline-start:6px}
+.card .days.offer{color:#B5442A;font-weight:800}
 .card .price .save,.big-meta .save,.big-meta .i span.save{display:inline-block;margin-inline-start:6px;font-size:11.5px;font-weight:800;color:#fff;background:#B5442A;border-radius:999px;padding:1px 8px;vertical-align:2px}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:40px;height:40px;border-radius:12px;border:0;display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1}
@@ -252,8 +253,21 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const money = n => (Math.round(n * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ₪";
 const norm = s => String(s).replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
 const key = (c, i) => c.name + "|" + i.name;   // بلا أرقام داخلية — الاسم يكفي
-function prepare() { if (window.JumanChef) menu = JumanChef.live(menu); menu.cats.forEach(c => c.items.forEach(i => { i.sub = typeof i.sub === "string" ? i.sub : ""; i.off = !!i.off; i.key = key(c, i); })); }
+function prepare() { if (window.JumanChef) menu = JumanChef.live(menu); menu.cats.forEach(c => c.items.forEach(i => { i.sub = typeof i.sub === "string" ? i.sub : ""; i.off = !!i.off; i.key = key(c, i); })); offers(); }
+/** [V22.Z.4] العروض بمواعيدها: السعر بيتبدّل لحاله لما يبلّش العرض أو يخلص (بتوقيت غزة) — بلا تحديث للصفحة. true = في تغيير. */
+function offers() {
+  if (!window.JumanChef || !JumanChef.priceNow) return false;
+  const now = JumanChef.gazaNow(); let changed = false;
+  menu.cats.forEach(c => c.items.forEach(i => {
+    if (!i.offer) return;
+    const p = JumanChef.priceNow(i, now);
+    if (p.price !== i.price || p.on !== !!i.offerOn) changed = true;
+    i.price = p.price; i.was = p.was; i.offerOn = p.on; i.offerText = p.text;
+  }));
+  return changed;
+}
 prepare();
+setInterval(() => { if (offers()) render(); }, 60000);
 
 function render() {
   $("#chips").innerHTML = `<button class="chip ${catFilter === "all" ? "on" : ""}" data-cat="all">الكل</button>` +
@@ -282,7 +296,7 @@ function renderList() {
       const notDay = Array.isArray(i.days) && !i.days.includes(new Date().getDay());
       html += `<div class="card ${n ? "picked" : ""} ${notDay ? "notday" : ""}" data-add="${esc(i.key)}">
         ${ph ? `<img class="thumb" src="${ph}" alt="" data-photo="${esc(i.key)}" loading="lazy">` : ""}
-        <div class="info"><div class="name">${esc(i.name)}</div>${(i.sub || i.parts) ? `<div class="sub">${esc(i.sub || i.parts)}</div>` : ""}${(i.whenText || i.daysText) ? `<div class="days">${esc(i.whenText || i.daysText)}${notDay ? " · مش اليوم" : ""}</div>` : ""}<div class="price">${money(i.price)}${i.was > i.price ? `<s class="was">${money(i.was)}</s><span class="save">وفّر ${money(i.was - i.price)}</span>` : ""}</div></div>
+        <div class="info"><div class="name">${esc(i.name)}</div>${(i.sub || i.parts) ? `<div class="sub">${esc(i.sub || i.parts)}</div>` : ""}${(i.whenText || i.daysText) ? `<div class="days">${esc(i.whenText || i.daysText)}${notDay ? " · مش اليوم" : ""}</div>` : ""}${i.offerOn ? `<div class="days offer">🏷️ عرض${i.offerText ? " · " + esc(i.offerText) : ""}</div>` : ""}<div class="price">${money(i.price)}${i.was > i.price ? `<s class="was">${money(i.was)}</s><span class="save">وفّر ${money(i.was - i.price)}</span>` : ""}</div></div>
         <div class="stepper">${n ? `<button class="minus" data-minus="${esc(i.key)}" aria-label="أنقص">−</button><span class="n">${n}</span>` : ""}
           <button class="plus" data-add="${esc(i.key)}" aria-label="أضف">+</button></div></div>`;
     }
@@ -356,7 +370,8 @@ fetch("menu.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.jso
   if (window.JumanChef) { try { const r = JumanChef.apply(m0, await JumanChef.load(""), ""); m = Object.assign({}, m0, r.menu); CHEF_PH = r.photos; CHEF_RN = r.renames; } catch (e) { m = m0; } }
   menu = { updatedAt: m.updatedAt || null, cats: m.cats.map(c => ({ id: c.id, name: c.name, items: c.items.map(i => ({ id: i.id, name: i.name, price: i.price, sub: i.sub || "", off: !!i.off, was: Number(i.was) || 0, parts: typeof i.parts === "string" ? i.parts : "",
       days: Array.isArray(i.days) ? i.days : null, daysText: typeof i.daysText === "string" ? i.daysText : "",
-      from: typeof i.from === "string" ? i.from : "", to: typeof i.to === "string" ? i.to : "", hoursText: typeof i.hoursText === "string" ? i.hoursText : "" })) })) };
+      from: typeof i.from === "string" ? i.from : "", to: typeof i.to === "string" ? i.to : "", hoursText: typeof i.hoursText === "string" ? i.hoursText : "",
+      offer: i.offer && typeof i.offer === "object" ? i.offer : null })) })) };   // [V22.Z.4] العرض بمواعيده
   store(K_CACHE, menu); prepare(); render();   // [V21.40] المخزَّن كامل (بتاريخه) — والعرض بيفلتر على تاريخ اليوم
   // [V21.28] سعر ساعة مساحة العمل من نظام جمان (menu.json ← space) — بلا رقم ثابت بالصفحة.
   const st = document.getElementById("spaceTag"), sp = m.space;

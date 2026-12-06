@@ -105,6 +105,35 @@
   .tag.so { background: #F3E3D3; color: #7A4B1F; } .tag.cat { background: #EAF1F7; color: #2C5A7A; }
   .big { width: 100%; min-height: 56px; border-radius: 14px; border: 0; font-weight: 800; color: #fff; background: var(--ok); cursor: pointer; }
   .big.paused { background: var(--danger); }
+  /* [V22.Z.4] تبويبات تحت (زي تطبيقات الجوال) · العروض · المنشور */
+  body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .tabs { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff;
+          border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px rgba(58, 34, 20, .08); }
+  .tabs button { position: relative; border: 0; background: none; min-height: 58px; border-radius: 12px; font-weight: 800; font-size: 13px; color: var(--ink2);
+                 display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+  .tabs button span { font-size: 22px; line-height: 1; }
+  .tabs button.on { background: #FBF3E6; color: var(--brown); }
+  .tabs .badge { position: absolute; top: 4px; inset-inline-end: 18%; background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; min-width: 18px; padding: 0 5px; line-height: 18px; }
+  @media (min-width: 700px) { .tabs { max-width: 640px; margin: 0 auto; border-radius: 16px 16px 0 0; } }
+  .btn.wide { width: 100%; }
+  .of { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
+  .of img, .of .noimg { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; background: #F1E8DA; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .of .t { flex: 1; min-width: 0; }
+  .of .nm { font-weight: 800; overflow-wrap: anywhere; }
+  .of .pr { font-weight: 800; color: var(--danger); }
+  .of .pr s { color: var(--ink2); font-weight: 600; font-size: 13px; margin-inline-start: 6px; }
+  .of .st { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 1px 9px; margin-top: 2px; }
+  .of .st.on { background: #E6F4EA; color: var(--ok); } .of .st.wait { background: #EAF1F7; color: #2C5A7A; } .of .st.off { background: #EEE; color: #555; }
+  .of .acts { display: flex; flex-direction: column; gap: 6px; flex: none; }
+  .of .acts button { min-height: 40px; min-width: 76px; border-radius: 10px; border: 1.5px solid var(--gold2); background: #fff; font-weight: 800; cursor: pointer; font-size: 14px; }
+  .of .acts button.stop { border-color: var(--danger); color: var(--danger); }
+  .of .acts button.go { border-color: var(--ok); color: var(--ok); }
+  .oh { margin: 14px 4px 4px; font-weight: 800; color: var(--ink2); font-size: 15px; }
+  .step { margin: 14px 0 4px; font-weight: 800; color: var(--brown); }
+  .preview { margin: 10px 0; background: #EFE6D8; border-radius: 16px; padding: 10px; display: flex; justify-content: center; }
+  .preview canvas { width: 100%; max-width: 420px; height: auto; border-radius: 10px; box-shadow: 0 8px 24px rgba(58, 34, 20, .18); }
+  #pShare { flex-basis: 100%; min-height: 54px; font-size: 18px; }
+  .fj-img { width: 100%; max-width: 360px; display: block; margin: 6px auto; border-radius: 12px; }
   .end .again { flex-basis: 100%; min-height: 44px; border-radius: 10px; border: 1.5px solid var(--ok); color: var(--ok); background: #fff; font-weight: 800; padding: 0 10px; }
 </style>
 </head>
@@ -125,9 +154,11 @@
   </section>
 
   <div id="app" hidden>
+   <!-- [V22.Z.4] طلب المالك: «صفحة الشيف أسهل بقدر الإمكان» ⇒ 4 تبويبات تحت: الأصناف · العروض · منشور · الإعدادات -->
+   <div class="tab" id="tabItems">
     <section class="card">
-      <h2>شو بتعدّلي؟</h2>
-      <p class="help">اضغطي على أي صنف لتغيّري سعره أو اسمه أو صورته أو <b>متى يُعرض</b>، أو تخفيه أو تأرشفيه. وزرّ <b>«متوفر ✓ / خلص»</b> جنب كل صنف — بيوقف بيعه بالكاشير كمان. التعديل <b>بيطلع على المينيو خلال دقيقة</b>، وبيدخل نظام جُمان لحاله. بلا نت كمان: بينحفظ على الجوال وبيترفع لحاله.</p>
+      <h2>الأصناف</h2>
+      <p class="help">اضغطي على الصنف لتعدّليه. زرّ <b>«متوفر ✓ / خلص»</b> جنبه بيوقف بيعه فوراً. كل تعديل بيطلع على المينيو خلال دقيقة — وبلا نت بينحفظ وبيترفع لحاله.</p>
       <div class="sticky-add">
         <button class="btn solid" type="button" id="addItem">+ صنف</button>
         <button class="btn solid" type="button" id="addCombo">+ باقة/عرض</button>
@@ -141,14 +172,63 @@
     <details class="cat end" id="endBox" hidden><summary>عروض خلص وقتها <span class="n" id="endN"></span></summary>
       <p class="help" style="padding:0 14px">اختفت لحالها من المينيو ومن البيع بعد آخر يوم (مش مؤرشفة). «اعرضه كمان مرة» بترجّعه بتاريخ جديد.</p><div id="end"></div></details>
     <details class="cat" id="arcBox" hidden><summary>المؤرشف <span class="n" id="arcN"></span></summary><div id="arc"></div></details>
+   </div>
+
+   <!-- [V22.Z.4] العروض: كلها بمكان واحد — شغّال هلّق؟ وقّفي/شغّلي بضغطة · عرض جديد بخطوتين -->
+   <div class="tab" id="tabOffers" hidden>
+    <section class="card">
+      <h2>🏷️ العروض</h2>
+      <p class="help">سعر أقل لصنف — دايماً أو بوقت محدّد (يوم · ساعات · تاريخ). <b>المينيو بيشغّل العرض ويوقّفه لحاله</b> حسب الوقت، والكاشير بجُمان كمان.</p>
+      <button class="btn solid wide" type="button" id="offerNew" data-testid="offer-new">+ عرض جديد</button>
+      <div id="offerPick" hidden>
+        <input class="search" id="offerQ" type="search" placeholder="🔍 على أي صنف العرض؟ اكتبي اسمه…" autocomplete="off" style="margin-top:10px">
+        <div class="res" id="offerRes"></div>
+      </div>
+    </section>
+    <div id="offerList"></div>
+   </div>
+
+   <!-- [V22.Z.4] منشور جاهز للسوشال: صورة حلوة + نص بالأسعار الصح — «شاركي» بضغطة -->
+   <div class="tab" id="tabPost" hidden>
+    <section class="card" id="fromJuman" hidden>
+      <h2>📩 منشور جاهز من جُمان</h2>
+      <img id="fjImg" alt="" class="fj-img"><p class="help" id="fjAt"></p>
+      <div class="row"><button class="btn solid" type="button" id="fjShare">📤 شاركيه</button><button class="btn" type="button" id="fjHide">خبّيه</button></div>
+    </section>
+    <section class="card">
+      <h2>📣 اعملي منشور</h2>
+      <p class="help">اختاري النوع والأصناف — الصورة والنص بيطلعوا جاهزين بالأسعار الصح. بعدين <b>«شاركي»</b> على إنستغرام أو واتساب.</p>
+      <div class="step">١ · شو المنشور؟</div>
+      <div class="chips" id="pTpl"></div>
+      <div class="two"><label class="f">العنوان<input id="pTitle" maxlength="40"></label><label class="f">سطر تحته<input id="pSub" maxlength="60"></label></div>
+      <div class="step">٢ · الأصناف <small class="muted">(لحد 4)</small></div>
+      <div id="pPicked"></div>
+      <input class="search" id="pQ" type="search" placeholder="🔍 زيدي صنف…" autocomplete="off">
+      <div class="res" id="pRes"></div>
+      <div class="step">٣ · الشكل</div>
+      <div class="chips" id="pLayout"></div>
+      <div class="chips" id="pSize"></div>
+      <div class="preview"><canvas id="pCanvas" width="1080" height="1080" aria-label="معاينة المنشور"></canvas></div>
+      <label class="f">نص المنشور <small class="muted">(بتقدري تعدّليه)</small><textarea id="pCap" rows="8"></textarea></label>
+      <div class="row">
+        <button class="btn solid" type="button" id="pShare" data-testid="post-share">📤 شاركي</button>
+        <button class="btn" type="button" id="pSave">⬇️ نزّلي الصورة</button>
+        <button class="btn" type="button" id="pCopy">📋 انسخي النص</button>
+      </div>
+      <p class="help">إنستغرام بياخد الصورة بس — النص بينسخ لحاله، الصقيه تحت الصورة.</p>
+    </section>
+   </div>
+
+   <div class="tab" id="tabSettings" hidden>
     <!-- [V22.C] كانت بـ ig/admin — صارت هون: لوحة وحدة للشيف -->
     <section class="card" id="ordersCard" data-testid="orders-card">
       <details id="setBox">
-        <summary><h2 style="display:inline">⚙️ الطلبات وواتساب والمواعيد ▾</h2></summary>
+        <summary><h2 style="display:inline">⚙️ الطلبات وواتساب وإنستغرام والمواعيد ▾</h2></summary>
         <p class="muted" id="ordersState"></p>
         <button class="big" type="button" id="toggleOrders" data-testid="toggle-orders" hidden></button>
         <label class="chk"><input type="checkbox" id="sOrdering"> الطلب عبر واتساب شغّال <small>(مش معلّم = المينيو للتصفّح بس)</small></label>
         <label class="f">رقم واتساب الطلبات<input id="sWa" inputmode="tel" placeholder="0599123456" dir="ltr"></label>
+        <label class="f">حساب إنستغرام للطلبات والمنشورات<input id="sIg" placeholder="juman.olive" dir="ltr" autocomplete="off"></label>
         <div class="two"><label class="f">الطلبات من الساعة<input id="sFrom" type="time"></label><label class="f">لحد الساعة<input id="sTo" type="time"></label></div>
         <label class="f">المواعيد اللي بتظهر للزبون فوق<textarea id="sHours" rows="3" placeholder="كل موعد بسطر"></textarea></label>
         <label class="f">رابط موقع المطعم (اختياري)<input id="sMap" dir="ltr" placeholder="https://maps.app.goo.gl/…"></label>
@@ -159,6 +239,13 @@
     </section>
     <p style="text-align:center"><button class="btn" type="button" id="reload">حدّث الصفحة</button></p>
     <p style="text-align:center"><button class="btn danger" type="button" id="logout" style="min-height:40px">امسحي المفتاح من هذا الجوال</button></p>
+   </div>
+   <nav class="tabs" id="tabs" aria-label="أقسام لوحة الشيف">
+     <button type="button" data-tab="tabItems" class="on"><span>🍽</span>الأصناف</button>
+     <button type="button" data-tab="tabOffers"><span>🏷️</span>العروض<b class="badge" id="offerBadge" hidden></b></button>
+     <button type="button" data-tab="tabPost"><span>📣</span>منشور</button>
+     <button type="button" data-tab="tabSettings"><span>⚙️</span>الإعدادات</button>
+   </nav>
   </div>
 </div>
 
@@ -425,6 +512,8 @@
       b.onclick = e => { e.stopPropagation(); send({ t: "cat-edit", ref: c.id, archived: false }); };
       r.appendChild(b); $("arc").appendChild(r); });
     arc.forEach(i => $("arc").appendChild(row(i)));
+    renderOffers();                                   // [V22.Z.4] تبويب العروض وعدّادها
+    if (!$("tabPost").hidden) postInit();             // [V22.Z.4] المنشور بالأسعار الجديدة
   }
   function row(i) {
     const el = document.createElement("div"); el.className = "it" + (!i.visible || i.archived || ended(i) || notYet(i) ? " hid" : "");
@@ -642,6 +731,7 @@
       <div class="row" style="margin-top:12px"><button type="button" class="btn solid" id="oSave">احفظي العرض</button><button type="button" class="btn" id="oCancel">رجوع</button></div>
       ${i.offer ? '<div class="row" style="margin-top:10px"><button type="button" class="btn danger" id="oDel">شيلي العرض (يرجع السعر العادي)</button></div>' : ""}`;
     $("avBox").querySelector("summary").firstChild.textContent = "⏰ متى العرض؟ ";
+    $("avBox").parentNode.insertBefore(offerPresets(), $("avBox"));   // [V22.Z.4] أزرار سريعة
     const help = $("avBox").querySelector(".help"); if (help) help.textContent = "فاضي = العرض دايماً لحد ما توقفيه. وبرّا الوقت بيرجع السعر العادي لحاله (الصنف ما بيختفي).";
     wireAvail();
     const prev = () => { const p = parsePrice($("oPrice").value);
@@ -779,7 +869,8 @@
   // ---------- [V22.C] الطلبات وواتساب والمواعيد (كانت بصفحة التحكّم ig/admin) ----------
   const SETTINGS = "ig/settings.json";
   let settings = null, settingsSha = "";
-  const DEF = { ordering: false, whatsapp: "", place: "النصيرات", mapsUrl: "", hours: [], note: "", ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "" };
+  const DEF = { ordering: false, whatsapp: "", place: "النصيرات", mapsUrl: "", hours: [], note: "", ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "",
+                instagram: "juman.olive" };   // [V22.Z.4] حساب إنستغرام للطلبات والمنشورات
   async function loadSettings() {
     try {
       const f = await getOr(SETTINGS, "{}");
@@ -787,6 +878,8 @@
       $("sOrdering").checked = settings.ordering === true; $("sWa").value = settings.whatsapp || "";
       $("sFrom").value = settings.orderFrom || ""; $("sTo").value = settings.orderTo || "";
       $("sHours").value = (settings.hours || []).join("\n"); $("sMap").value = settings.mapsUrl || ""; $("sPause").value = settings.pauseNote || "";
+      $("sIg").value = settings.instagram || "";
+      if (post.inited && !post.capEdited) $("pCap").value = caption();
       renderOrders();
     } catch { $("ordersState").textContent = "📴 الإعدادات بدها نت — افتحيها لما يرجع."; }
   }
@@ -796,7 +889,7 @@
     $("toggleOrders").className = "big" + (on ? "" : " paused");
     $("toggleOrders").textContent = on ? "الطلبات مفتوحة ✓ (اضغطي للإيقاف)" : "الطلبات موقوفة (اضغطي للفتح)";
     $("ordersState").textContent = !wa ? "الطلب عبر واتساب موقوف — المينيو للتصفّح بس (بلا زرّ طلب)."
-      : on ? "الزبائن بيقدروا يطلبوا عبر واتساب" + (settings.orderFrom && settings.orderTo ? ` من ${settings.orderFrom} لـ ${settings.orderTo}.` : ".")
+      : on ? "الزبائن بيقدروا يطلبوا عبر واتساب وإنستغرام" + (settings.orderFrom && settings.orderTo ? ` من ${settings.orderFrom} لـ ${settings.orderTo}.` : ".")
            : "الطلبات موقوفة هلأ" + (settings.pauseNote ? `: «${settings.pauseNote}»` : ".");
   }
   async function saveSettings(next, msg) {
@@ -826,10 +919,356 @@
     if ($("sOrdering").checked && !/^\+?\d{9,15}$/.test(wa)) { toast("اكتبي رقم واتساب صحيح (مثل 0599123456).", "err"); return; }
     const map = $("sMap").value.trim();
     if (map && !/^https:\/\//.test(map)) { toast("رابط الموقع لازم يبدأ بـ https://", "err"); return; }
-    saveSettings({ ordering: $("sOrdering").checked, whatsapp: wa, orderFrom: $("sFrom").value, orderTo: $("sTo").value,
+    const ig = $("sIg").value.trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
+    if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) { toast("اسم حساب إنستغرام: حروف إنجليزي وأرقام ونقطة بس (مثل juman.olive).", "err"); return; }
+    saveSettings({ ordering: $("sOrdering").checked, whatsapp: wa, orderFrom: $("sFrom").value, orderTo: $("sTo").value, instagram: ig || "juman.olive",
       hours: $("sHours").value.split("\n").map(x => x.trim()).filter(Boolean), mapsUrl: map, pauseNote: $("sPause").value.trim() },
       "إعدادات المينيو من لوحة الشيف");
   };
+
+  // =====================================================================
+  // [V22.Z.4] طلب المالك: «صفحة الشيف أسهل بقدر الإمكان · عروض بأوقات · منشورات أحلى» — كلها على الجوال.
+  // =====================================================================
+
+  // ---------- التبويبات ----------
+  const TAB = "juman-chef-tab";
+  function showTab(id) {
+    document.querySelectorAll(".tab").forEach(t => { t.hidden = t.id !== id; });
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+    try { localStorage.setItem(TAB, id); } catch {}
+    if (id === "tabOffers") renderOffers();
+    if (id === "tabPost") { postInit(); loadFromJuman(); }
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+  // ---------- العروض: كلها بمكان واحد ----------
+  /** حالة العرض: شغّال هلّق · بوقت تاني · موقوف. */
+  const offerState = i => !i.offer.active ? "off" : offerNow(i) ? "on" : "wait";
+  function renderOffers() {
+    const list = view.items.filter(i => i.offer && !i.archived);
+    const live = list.filter(i => offerState(i) === "on").length;
+    $("offerBadge").hidden = !live; $("offerBadge").textContent = live;
+    if ($("tabOffers").hidden) return;
+    const box = $("offerList"); box.innerHTML = "";
+    if (!list.length) { box.innerHTML = '<p class="help" style="text-align:center">لسّا ما في عروض — اضغطي «+ عرض جديد».</p>'; return; }
+    const groups = [["on", "شغّالة هلّق ✓"], ["wait", "بوقت تاني (بتشتغل لحالها)"], ["off", "موقوفة"]];
+    for (const [k, title] of groups) {
+      const g = list.filter(i => offerState(i) === k); if (!g.length) continue;
+      const h = document.createElement("div"); h.className = "oh"; h.textContent = title + " (" + g.length + ")"; box.appendChild(h);
+      for (const i of g) {
+        const o = i.offer, ph = photoOf(i), el = document.createElement("div"); el.className = "of"; el.dataset.testid = "offer-" + i.id;
+        const when = Object.keys(o.avail || {}).length ? availText(o.avail) : "دايماً";
+        el.innerHTML = (ph ? '<img alt="">' : '<span class="noimg">🏷️</span>')
+          + `<div class="t"><div class="nm">${esc(i.name)}${i.wait ? '<span class="tag wait">⏳</span>' : ""}</div>`
+          + `<div class="pr"><bdi>${money(o.price)}</bdi> <s><bdi>${money(i.price)}</bdi></s></div>`
+          + `<div class="muted">⏰ ${esc(when)}</div><span class="st ${k}">${k === "on" ? "شغّال هلّق" : k === "wait" ? "مش وقته هلّق" : "موقوف"}</span></div>`
+          + `<div class="acts"><button type="button" class="${o.active ? "stop" : "go"}" data-act="toggle">${o.active ? "وقّفي" : "شغّلي"}</button><button type="button" data-act="edit">عدّلي</button></div>`;
+        if (ph) el.querySelector("img").src = ph;
+        el.querySelector('[data-act="toggle"]').onclick = () => send({ t: "offer-set", ref: i.id, price: o.price, avail: normAvail(o.avail), active: !o.active });
+        el.querySelector('[data-act="edit"]').onclick = () => offerSheet(i);
+        box.appendChild(el);
+      }
+    }
+  }
+  $("offerNew").onclick = () => { $("offerPick").hidden = !$("offerPick").hidden; if (!$("offerPick").hidden) { $("offerQ").value = ""; $("offerRes").innerHTML = ""; $("offerQ").focus(); } };
+  $("offerQ").oninput = () => {
+    const q = $("offerQ").value.trim(); $("offerRes").innerHTML = ""; if (!q) return;
+    view.items.filter(x => !x.archived && !String(x.id).startsWith("n:") && x.name.includes(q)).slice(0, 8).forEach(x => {
+      const b = document.createElement("button"); b.type = "button";
+      b.innerHTML = `<span>${x.offer ? "✎ " : "+ "}${esc(x.name)}</span><span class="muted">${money(x.price)}${x.offer ? " · عليه عرض" : ""}</span>`;
+      b.onclick = () => { $("offerPick").hidden = true; offerSheet(x); };
+      $("offerRes").appendChild(b);
+    });
+    if (!$("offerRes").children.length) $("offerRes").innerHTML = '<p class="muted">ما في صنف بهالاسم (الصنف الجديد بيصير إله عرض بعد ما يدخل جُمان).</p>';
+  };
+
+  /** أزرار سريعة بنافذة العرض: دايماً · اليوم بس · كل جمعة · الغدا · المسا — بتعبّي «متى العرض؟». */
+  function offerPresets() {
+    const box = document.createElement("div"); box.className = "chips"; box.id = "oPresets";
+    const P = [["دايماً", {}], ["اليوم بس", { date: 0 }], ["كل جمعة", { days: [5] }], ["الغدا 12–4", { from: "12:00", to: "16:00" }], ["المسا 6–10", { from: "18:00", to: "22:00" }]];
+    for (const [label, p] of P) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = label;
+      b.onclick = () => {
+        $("avBox").open = true;
+        $("avDate").checked = p.date != null; if (p.date != null) { $("avFrom").value = today(); $("avTo").value = ""; }
+        $("avDays").checked = !!p.days; $("avBox").querySelectorAll("[data-day]").forEach(x => { const on = !!p.days && p.days.includes(Number(x.dataset.day)); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+        $("avHours").checked = !!p.from; if (p.from) { $("avH1").value = p.from; $("avH2").value = p.to; }
+        $("avDate").dispatchEvent(new Event("change"));
+        box.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+      };
+      box.appendChild(b);
+    }
+    return box;
+  }
+
+  // ---------- منشور جاهز ----------
+  const TPL = [
+    { k: "offers", label: "🏷️ عروض اليوم", title: "عروض اليوم", sub: "لفترة محدودة" },
+    { k: "day", label: "🍽 طبق اليوم", title: "طبق اليوم", sub: "طازة من مطبخنا اليوم" },
+    { k: "friday", label: "🕌 عروض الجمعة", title: "عروض الجمعة", sub: "الحجوزات مفتوحة من هلأ" },
+    { k: "new", label: "✨ جديد عنا", title: "جديد بجُمان", sub: "جرّبوه هالأسبوع" }];
+  const LAYOUT = [["auto", "تلقائي"], ["hero", "صورة كبيرة"], ["grid", "شبكة صور"], ["list", "قائمة"]];
+  const SIZE = [["sq", "بوست مربّع"], ["story", "ستوري / حالة"]];
+  const post = { tpl: "offers", ids: [], layout: "auto", size: "sq", inited: false, capEdited: false };
+  const C = { bg: "#F7F1E8", card: "#FFFBF4", brown: "#3A2214", brown2: "#55331F", gold: "#E2B887", gold2: "#B4844D", ink: "#2E1B10", mute: "#6B5443", red: "#B5442A", olive: "#4E5A24" };
+  let fontReady = null, logoImg = null;
+  const imgCache = new Map();
+  const loadImg = src => {
+    if (!src) return Promise.resolve(null);
+    if (!imgCache.has(src)) imgCache.set(src, new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }));
+    return imgCache.get(src);
+  };
+
+  /** سعر الصنف بالمنشور: منشور عروض ⇒ سعر العرض (لو العرض شغّال بأي وقت) · غيره ⇒ العرض بس لو شغّال هلّق. */
+  function postPrice(i) {
+    const o = i.offer, offerTpl = post.tpl === "offers" || post.tpl === "friday";
+    if (o && o.active && o.price > 0 && o.price < i.price && (offerTpl || offerNow(i))) return { price: o.price, was: i.price, when: Object.keys(o.avail || {}).length ? availText(o.avail) : "" };
+    const w = wasOf(i); return { price: i.price, was: w, when: "" };
+  }
+  function autoPick() {
+    const ok = i => !i.archived && i.visible && !i.off && !ended(i);
+    let list = [];
+    if (post.tpl === "offers") list = view.items.filter(i => ok(i) && i.offer && i.offer.active && i.offer.price < i.price)
+      .sort((a, b) => (offerNow(b) - offerNow(a)) || ((b.price - b.offer.price) - (a.price - a.offer.price)));
+    else if (post.tpl === "friday") list = view.items.filter(i => ok(i) && i.offer && i.offer.active && (!i.offer.avail || !i.offer.avail.days || i.offer.avail.days.includes(5)));
+    else if (post.tpl === "new") list = view.items.filter(i => ok(i) && String(i.id).startsWith("n:"));
+    post.ids = list.slice(0, 4).map(i => i.id);
+  }
+  function chips(boxId, opts, cur, onPick) {
+    const box = $(boxId); box.innerHTML = "";
+    for (const [k, label] of opts) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (k === cur ? " on" : ""); b.textContent = label;
+      b.onclick = () => onPick(k); box.appendChild(b);
+    }
+  }
+  function postInit() {
+    if (!view.items.length) return;
+    if (!post.inited) {
+      post.inited = true;
+      $("pTitle").oninput = () => drawPost(); $("pSub").oninput = () => drawPost();
+      $("pCap").oninput = () => { post.capEdited = true; };
+      $("pQ").oninput = postSearch;
+      $("pShare").onclick = sharePost; $("pSave").onclick = savePost; $("pCopy").onclick = async () => { toast(await copyText($("pCap").value) ? "النص انسخ ✓ — الصقيه تحت الصورة." : "ما زبط النسخ — علّمي النص وانسخيه.", "ok"); };
+      pickTpl("offers");
+      return;
+    }
+    postUi();
+  }
+  function pickTpl(k) {
+    const t = TPL.find(x => x.k === k) || TPL[0];
+    post.tpl = t.k; $("pTitle").value = t.title; $("pSub").value = t.sub; post.capEdited = false;
+    autoPick(); postUi();
+  }
+  function postUi() {
+    chips("pTpl", TPL.map(t => [t.k, t.label]), post.tpl, pickTpl);
+    chips("pLayout", LAYOUT, post.layout, k => { post.layout = k; postUi(); });
+    chips("pSize", SIZE, post.size, k => { post.size = k; postUi(); });
+    const box = $("pPicked"); box.innerHTML = "";
+    post.ids = post.ids.filter(id => itemById(id));
+    if (!post.ids.length) box.innerHTML = '<p class="muted">لسّا ما اخترتي أصناف — دوّري تحت وزيدي.</p>';
+    post.ids.forEach((id, k) => {
+      const i = itemById(id), pp = postPrice(i), r = document.createElement("div"); r.className = "pk";
+      r.innerHTML = `<span class="nm">${esc(i.name)} <span class="muted">${money(pp.price)}${pp.was > pp.price ? " بدل " + money(pp.was) : ""}${photoOf(i) ? "" : " · بلا صورة"}</span></span>`
+        + `<button type="button" data-up aria-label="لفوق" ${k ? "" : "disabled"}>▲</button><button type="button" data-x aria-label="شيليه">✕</button>`;
+      r.querySelector("[data-x]").onclick = () => { post.ids.splice(k, 1); postUi(); };
+      r.querySelector("[data-up]").onclick = () => { if (k) { post.ids.splice(k - 1, 0, post.ids.splice(k, 1)[0]); postUi(); } };
+      box.appendChild(r);
+    });
+    $("pQ").hidden = post.ids.length >= 4;
+    if (!post.capEdited) $("pCap").value = caption();
+    drawPost();
+  }
+  function postSearch() {
+    const q = $("pQ").value.trim(); $("pRes").innerHTML = ""; if (!q) return;
+    view.items.filter(x => !x.archived && x.name.includes(q) && !post.ids.includes(x.id)).slice(0, 8).forEach(x => {
+      const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<span>+ ${esc(x.name)}</span><span class="muted">${money(postPrice(x).price)}</span>`;
+      b.onclick = () => { if (post.ids.length < 4) post.ids.push(x.id); $("pQ").value = ""; $("pRes").innerHTML = ""; post.capEdited = false; postUi(); };
+      $("pRes").appendChild(b);
+    });
+  }
+  const sv = () => settings || DEF;
+  const igHandle = () => "@" + String(sv().instagram || "juman.olive").replace(/^@+/, "");
+  /** 00972599954040 ⇒ 0599954040 (للزبون) */
+  const phoneText = () => { let d = String(sv().whatsapp || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("970") || d.startsWith("972")) d = "0" + d.slice(3); return d.length >= 9 ? d : ""; };
+  const menuLink = () => new URL("../ig/?src=post", location.href).href;
+  const struck = t => [...String(t)].map(ch => ch + "̶").join("");
+  function caption() {
+    const t = $("pTitle").value.trim() || "جُمان", sub = $("pSub").value.trim(), lines = [];
+    lines.push("🍽️ " + t + " — مطعم جُمان"); if (sub) lines.push(sub); lines.push("");
+    for (const id of post.ids) {
+      const i = itemById(id); if (!i) continue; const pp = postPrice(i);
+      lines.push("• " + i.name + ": " + money(pp.price) + (pp.was > pp.price ? " بدل " + struck(String(Math.round(pp.was * 100) / 100)) + " (وفّر " + money(Math.round((pp.was - pp.price) * 100) / 100) + ")" : "") + (pp.when ? " — " + pp.when.replace(/[⁦⁩]/g, "") : ""));
+    }
+    lines.push("", "📋 المينيو كامل والطلب: " + menuLink());
+    if (sv().place) lines.push("📍 " + sv().place);
+    if (phoneText()) lines.push("📲 للحجز والطلب: " + phoneText());
+    lines.push("📷 " + igHandle(), "#جُمان #مطعم_جمان #النصيرات #غزة");
+    return lines.join("\n");
+  }
+
+  // ---------- الرسم ----------
+  const F = (w, s) => `${w} ${s}px JumanSans, "Noto Sans Arabic", Tahoma, sans-serif`;
+  function rr(x, cx, cy, w, h, r) { x.beginPath(); x.moveTo(cx + r, cy); x.arcTo(cx + w, cy, cx + w, cy + h, r); x.arcTo(cx + w, cy + h, cx, cy + h, r); x.arcTo(cx, cy + h, cx, cy, r); x.arcTo(cx, cy, cx + w, cy, r); x.closePath(); }
+  function fit(x, text, max, w, size, min = 22) { let s = size; x.font = F(w, s); while (s > min && x.measureText(text).width > max) { s -= 2; x.font = F(w, s); }
+    if (x.measureText(text).width <= max) return text; let t = text; while (t.length > 1 && x.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; }
+  function cover(x, img, cx, cy, w, h, r) {
+    x.save(); rr(x, cx, cy, w, h, r); x.clip();
+    if (img) { const k = Math.max(w / img.width, h / img.height), iw = img.width * k, ih = img.height * k; x.drawImage(img, cx + (w - iw) / 2, cy + (h - ih) / 2, iw, ih); }
+    else { const g = x.createLinearGradient(cx, cy, cx + w, cy + h); g.addColorStop(0, "#EAD9BF"); g.addColorStop(1, "#D9BE95"); x.fillStyle = g; x.fillRect(cx, cy, w, h);
+      x.fillStyle = "rgba(58,34,20,.35)"; x.font = F(400, Math.min(w, h) * 0.32); x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("🍽", cx + w / 2, cy + h / 2); }
+    x.restore();
+  }
+  /** شارة السعر: «28 ₪» على أحمر + «35» مشطوب فوقها + «وفّر 7». بترجّع عرضها. */
+  function priceTag(x, pp, rightX, cy, size, dark) {
+    x.textBaseline = "middle"; x.direction = "rtl";
+    const t = money(pp.price); x.font = F(900, size); const tw = x.measureText(t).width, ph = size * 1.5, pw = tw + size * 1.1;
+    x.fillStyle = C.red; rr(x, rightX - pw, cy - ph / 2, pw, ph, ph / 2); x.fill();
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(t, rightX - pw / 2, cy + size * 0.06);
+    let used = pw;
+    if (pp.was > pp.price) {
+      const w = money(pp.was); x.font = F(700, size * 0.62); const ww = x.measureText(w).width;
+      const wx = rightX - pw - 14 - ww; x.fillStyle = dark ? "rgba(255,255,255,.85)" : C.mute; x.textAlign = "left"; x.fillText(w, wx, cy);
+      x.strokeStyle = dark ? "#FFB4A6" : C.red; x.lineWidth = Math.max(3, size * 0.07); x.beginPath(); x.moveTo(wx - 4, cy + 1); x.lineTo(wx + ww + 4, cy - 2); x.stroke();
+      used += 14 + ww;
+    }
+    return used;
+  }
+  async function drawPost() {
+    const ticket = (drawPost.n = (drawPost.n || 0) + 1);   // آخر طلب رسم بيفوز (الكتابة السريعة بالعنوان)
+    const cv = $("pCanvas"), W = 1080, H = post.size === "story" ? 1920 : 1080;
+    fontReady ??= (document.fonts && document.fonts.load ? Promise.all([document.fonts.load(F(800, 40)), document.fonts.load(F(400, 40))]).catch(() => {}) : Promise.resolve());
+    await fontReady; logoImg ??= await loadImg("../ig/logo.png");
+    const items = post.ids.map(itemById).filter(Boolean);
+    const imgs = await Promise.all(items.map(i => loadImg(photoOf(i))));
+    if (ticket !== drawPost.n) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const x = cv.getContext("2d"); x.direction = "rtl";
+    const title = $("pTitle").value.trim() || "جُمان", sub = $("pSub").value.trim();
+    let layout = post.layout;
+    if (layout === "auto") layout = items.length === 1 && imgs[0] ? "hero" : items.length > 1 && imgs.filter(Boolean).length >= Math.ceil(items.length / 2) ? "grid" : "list";
+    x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+    const P = 56, footH = post.size === "story" ? 150 : 118;
+    // تذييل: بني · الحساب والرقم والمينيو
+    const footer = () => {
+      x.fillStyle = C.brown; x.fillRect(0, H - footH, W, footH);
+      x.fillStyle = C.gold; x.fillRect(0, H - footH, W, 6);
+      x.textBaseline = "middle"; x.direction = "rtl"; x.textAlign = "right"; x.fillStyle = "#F7E9D2";
+      x.font = F(800, 34); x.fillText(sv().place ? "مطعم جُمان · " + sv().place : "مطعم جُمان", W - P, H - footH / 2 - 20);
+      x.font = F(600, 26); x.fillStyle = C.gold; x.fillText("اطلب من المينيو — الرابط بالبايو", W - P, H - footH / 2 + 24);
+      x.direction = "ltr"; x.textAlign = "left"; x.fillStyle = "#F7E9D2"; x.font = F(800, 30);
+      x.fillText(igHandle(), P, H - footH / 2 - 18); if (phoneText()) { x.font = F(600, 28); x.fillStyle = C.gold; x.fillText(phoneText(), P, H - footH / 2 + 24); }
+      x.direction = "rtl";
+    };
+    const logo = (cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = C.brown; x.fill(); x.lineWidth = 5; x.strokeStyle = C.gold; x.stroke(); x.clip();
+      if (logoImg) { const k = (r * 1.6) / Math.max(logoImg.width, logoImg.height); x.drawImage(logoImg, cx - logoImg.width * k / 2, cy - logoImg.height * k / 2, logoImg.width * k, logoImg.height * k); } x.restore(); };
+    const header = (top) => {   // شعار + العنوان + السطر تحته — بترجّع أسفلها
+      logo(W - P - 56, top + 56, 56);
+      x.textAlign = "right"; x.textBaseline = "alphabetic"; x.fillStyle = C.brown;
+      x.font = F(900, 74); x.fillText(fit(x, title, W - 2 * P - 150, 900, 74, 40), W - P - 140, top + 72);
+      if (sub) { x.fillStyle = C.mute; x.font = F(600, 36); x.fillText(fit(x, sub, W - 2 * P - 150, 600, 36), W - P - 140, top + 122); }
+      return top + (sub ? 150 : 120);
+    };
+    if (!items.length) {
+      const y = header(P); x.textAlign = "center"; x.fillStyle = C.mute; x.font = F(600, 40); x.fillText("زيدي صنف أو أكتر للمنشور", W / 2, (y + H - footH) / 2); footer(); return;
+    }
+    if (layout === "hero") {
+      const i = items[0], im = imgs[0], pp = postPrice(i), photoH = Math.round(H * (post.size === "story" ? 0.62 : 0.6));
+      cover(x, im, 0, 0, W, photoH, 0);
+      const g = x.createLinearGradient(0, photoH * 0.45, 0, photoH); g.addColorStop(0, "rgba(30,16,8,0)"); g.addColorStop(1, "rgba(30,16,8,.78)"); x.fillStyle = g; x.fillRect(0, 0, W, photoH);
+      const g2 = x.createLinearGradient(0, 0, 0, 220); g2.addColorStop(0, "rgba(30,16,8,.55)"); g2.addColorStop(1, "rgba(30,16,8,0)"); x.fillStyle = g2; x.fillRect(0, 0, W, 220);
+      logo(W - P - 52, P + 52, 52);
+      x.font = F(800, 38); const tw = x.measureText(title).width; x.fillStyle = C.gold; rr(x, P, P + 22, tw + 56, 64, 32); x.fill();
+      x.fillStyle = C.brown; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(title, P + (tw + 56) / 2, P + 56);
+      x.textAlign = "right"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.font = F(900, 84);
+      x.fillText(fit(x, i.name, W - 2 * P, 900, 84, 44), W - P, photoH - 56);
+      // اللوحة تحت الصورة
+      const top = photoH, bottom = H - footH, mid = (top + bottom) / 2;
+      x.fillStyle = C.bg; x.fillRect(0, top, W, bottom - top);
+      priceTag(x, pp, W - P, top + 90, 64, false);
+      if (pp.was > pp.price) { x.textAlign = "left"; x.textBaseline = "middle"; x.fillStyle = C.olive; x.font = F(800, 38); x.fillText("وفّر " + money(Math.round((pp.was - pp.price) * 100) / 100), P, top + 90); }
+      const desc = i.combo && i.parts.length ? partsText(i.parts) : (i.desc || sub);
+      if (desc) { x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = C.mute; x.font = F(600, 34); x.fillText(fit(x, desc, W - 2 * P, 600, 34, 24), W - P, top + 190); }
+      if (pp.when) { x.textAlign = "right"; x.fillStyle = C.red; x.font = F(800, 32); x.fillText("⏰ " + pp.when, W - P, Math.min(bottom - 50, top + 260)); }
+      void mid; footer(); return;
+    }
+    const top0 = header(P), bottom = H - footH - P / 2;
+    if (layout === "grid") {
+      const n = items.length, gap = 24, cols = n === 1 ? 1 : 2, rows = Math.ceil(n / cols);
+      const areaW = W - 2 * P, areaH = bottom - top0 - 10, cellH = (areaH - gap * (rows - 1)) / rows;
+      items.forEach((i, k) => {
+        const r = Math.floor(k / cols), c = k % cols, lastAlone = n % 2 === 1 && k === n - 1 && cols === 2;
+        const cw = lastAlone ? areaW : (areaW - gap * (cols - 1)) / cols, cx = lastAlone ? P : W - P - (c + 1) * cw - c * gap, cy = top0 + 10 + r * (cellH + gap);
+        cover(x, imgs[k], cx, cy, cw, cellH, 28);
+        x.save(); rr(x, cx, cy, cw, cellH, 28); x.clip();
+        const g = x.createLinearGradient(0, cy + cellH * 0.45, 0, cy + cellH); g.addColorStop(0, "rgba(30,16,8,0)"); g.addColorStop(1, "rgba(30,16,8,.85)"); x.fillStyle = g; x.fillRect(cx, cy, cw, cellH); x.restore();
+        const pp = postPrice(i), fs = Math.max(30, Math.min(48, cw / 11));
+        x.textAlign = "right"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.font = F(900, fs);
+        x.fillText(fit(x, i.name, cw - 40, 900, fs, 26), cx + cw - 20, cy + cellH - fs * 1.9);
+        priceTag(x, pp, cx + cw - 20, cy + cellH - fs * 0.95, fs * 0.82, true);
+        if (pp.was > pp.price) { const sv2 = "وفّر " + money(Math.round((pp.was - pp.price) * 100) / 100); x.font = F(800, 26); const sw = x.measureText(sv2).width + 28;
+          x.fillStyle = C.gold; rr(x, cx + 16, cy + 16, sw, 46, 23); x.fill(); x.fillStyle = C.brown; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(sv2, cx + 16 + sw / 2, cy + 40); }
+      });
+      footer(); return;
+    }
+    // قائمة: كل صنف بطاقة (صورة صغيرة · الاسم · السعر)
+    const n = items.length, gap = 22, avail = bottom - top0 - 10;
+    const rowH = Math.min(post.size === "story" ? (n <= 2 ? 460 : 340) : n <= 2 ? 270 : 190, (avail - gap * (n - 1)) / n);
+    const y0 = top0 + 10 + Math.max(0, (avail - (n * rowH + gap * (n - 1))) / 2);   // قليلين ⇒ بالنص مش لفوق
+    items.forEach((i, k) => {
+      const cy = y0 + k * (rowH + gap), pp = postPrice(i);
+      x.fillStyle = C.card; rr(x, P, cy, W - 2 * P, rowH, 26); x.fill(); x.strokeStyle = "#E6D6BC"; x.lineWidth = 2; x.stroke();
+      const s = rowH - 28; cover(x, imgs[k], W - P - 14 - s, cy + 14, s, s, 20);
+      const tx = W - P - 14 - s - 24, fs = Math.min(52, rowH * 0.27);
+      x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = C.ink; x.font = F(900, fs);
+      x.fillText(fit(x, i.name, tx - P - 40, 900, fs, 26), tx, cy + rowH * 0.34);
+      priceTag(x, pp, tx, cy + rowH * 0.7, fs * 0.78, false);
+      if (pp.was > pp.price) { x.textAlign = "left"; x.fillStyle = C.olive; x.font = F(800, fs * 0.6); x.fillText("وفّر " + money(Math.round((pp.was - pp.price) * 100) / 100), P + 26, cy + rowH * 0.7); }
+      if (pp.when) { x.textAlign = "left"; x.fillStyle = C.red; x.font = F(800, fs * 0.5); x.fillText("⏰ " + pp.when, P + 26, cy + rowH * 0.34); }
+    });
+    footer();
+  }
+  const postBlob = () => new Promise(res => $("pCanvas").toBlob(b => res(b), "image/jpeg", 0.92));
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch {}
+    try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
+  }
+  async function sharePost() {
+    if (!post.ids.length) { toast("زيدي صنف واحد على الأقل.", "err"); return; }
+    await drawPost(); const blob = await postBlob(); if (!blob) { toast("ما زبطت الصورة — جرّبي كمان مرة.", "err"); return; }
+    const cap = $("pCap").value; await copyText(cap);
+    const file = new File([blob], "juman-post.jpg", { type: "image/jpeg" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: cap, title: $("pTitle").value }); toast("✓ النص منسوخ كمان — الصقيه تحت الصورة لو ما طلع."); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    download(blob); toast("الصورة نزلت والنص انسخ ✓ — افتحي إنستغرام وزيدي الصورة والصقي النص.", "ok", 6000);
+  }
+  function download(blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "juman-post-" + today() + ".jpg"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  async function savePost() { if (!post.ids.length) { toast("زيدي صنف واحد على الأقل.", "err"); return; } await drawPost(); const b = await postBlob(); if (b) { download(b); toast("الصورة نزلت ✓"); } }
+
+  // أول فتحة: آخر تبويب كانت عليه
+  (() => { let t = "tabItems"; try { t = localStorage.getItem(TAB) || t; } catch {} if (!$(t)) t = "tabItems"; showTab(t); })();
+
+  /** [V22.S] منشور بعته محمد من جُمان («ابعته لبسمة») — بيبيّن فوق لو عمره أقل من 3 أيام. */
+  const FJ = "juman-chef-fj-hidden";
+  async function loadFromJuman() {
+    try {
+      const j = await fetch("post.json?t=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : null));
+      let hid = ""; try { hid = localStorage.getItem(FJ) || ""; } catch {}
+      if (!j || !j.id || hid === j.id || Date.now() - Date.parse(j.at || 0) > 3 * 864e5) { $("fromJuman").hidden = true; return; }
+      $("fromJuman").hidden = false; $("fjImg").src = "post.jpg?v=" + encodeURIComponent(j.id);
+      $("fjAt").textContent = "«" + (j.title || "منشور") + "» — من جُمان";
+      $("fjHide").onclick = () => { try { localStorage.setItem(FJ, j.id); } catch {} $("fromJuman").hidden = true; };
+      $("fjShare").onclick = async () => {
+        const blob = await fetch("post.jpg?v=" + encodeURIComponent(j.id)).then(r => r.blob()).catch(() => null);
+        await copyText(j.caption || "");
+        const file = blob ? new File([blob], "juman-post.jpg", { type: "image/jpeg" }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: j.caption || "" }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+        if (blob) download(blob); toast("الصورة نزلت والنص انسخ ✓", "ok", 5000);
+      };
+    } catch { $("fromJuman").hidden = true; }
+  }
 
   start();
   // [V21.40] الصفحة نفسها بتفتح بلا نت (نسخة محفوظة على الجوال)
