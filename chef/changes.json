@@ -113,6 +113,15 @@
    "at": "2026-12-06T13:20:28.215Z",
    "ref": "n:mxbvcyt306bxck",
    "photo": "chef/photos/mxbvcyt306bxck.jpg"
+  },
+  {
+   "t": "offer-set",
+   "ref": "n:mxbvcyt306bxck",
+   "price": 35,
+   "avail": {},
+   "active": true,
+   "id": "mxbvdlo6i4rhrh",
+   "at": "2026-12-06T13:20:57.846Z"
   }
  ]
 }
