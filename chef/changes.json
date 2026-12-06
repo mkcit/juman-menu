@@ -1,116 +1,6 @@
 {
  "ops": [
   {
-   "t": "cat-edit",
-   "ref": "18",
-   "avail": {
-    "days": [
-     5
-    ]
-   },
-   "id": "mx4afzhy9f68tt",
-   "at": "2026-12-01T06:00:33.910Z"
-  },
-  {
-   "t": "item-edit",
-   "ref": "28",
-   "id": "mx5zgufcmyp6xs",
-   "at": "2026-12-02T10:28:50.568Z",
-   "photo": "chef/photos/mx5zgufcmyp6xs.jpg"
-  },
-  {
-   "t": "item-edit",
-   "ref": "94",
-   "photo": "chef/photos/mx32gw78p1f0vg.jpg",
-   "id": "mx60ayuyc4v2u3",
-   "at": "2026-12-02T10:52:15.994Z"
-  },
-  {
-   "t": "item-edit",
-   "ref": "94",
-   "photo": "chef/photos/mx32gw78p1f0vg.jpg",
-   "id": "mx60azmqvue94z",
-   "at": "2026-12-02T10:52:16.994Z"
-  },
-  {
-   "t": "item-edit",
-   "ref": "94",
-   "photo": "chef/photos/mx32gw78p1f0vg.jpg",
-   "id": "mx60b0g2vmo72d",
-   "at": "2026-12-02T10:52:18.050Z"
-  },
-  {
-   "t": "item-edit",
-   "ref": "94",
-   "avail": {
-    "days": [
-     5
-    ]
-   },
-   "id": "mx60b642wuxdei",
-   "at": "2026-12-02T10:52:25.394Z"
-  },
-  {
-   "t": "item-off",
-   "ref": "94",
-   "off": true,
-   "id": "mx66hks8l7gzj3",
-   "at": "2026-12-02T13:45:22.040Z"
-  },
-  {
-   "t": "item-off",
-   "ref": "95",
-   "off": true,
-   "id": "mx66hlr4dyxdw0",
-   "at": "2026-12-02T13:45:23.296Z"
-  },
-  {
-   "t": "item-off",
-   "ref": "94",
-   "off": false,
-   "id": "mx66hnigljcwdw",
-   "at": "2026-12-02T13:45:25.576Z"
-  },
-  {
-   "t": "item-off",
-   "ref": "94",
-   "off": true,
-   "id": "mx66ho74h57621",
-   "at": "2026-12-02T13:45:26.464Z"
-  },
-  {
-   "t": "item-off",
-   "ref": "94",
-   "off": false,
-   "id": "mx66sa4fhmxb5c",
-   "at": "2026-12-02T13:53:41.439Z"
-  },
-  {
-   "t": "item-off",
-   "ref": "95",
-   "off": false,
-   "id": "mx66sajqbv34r4",
-   "at": "2026-12-02T13:53:41.990Z"
-  },
-  {
-   "t": "cat-edit",
-   "ref": "18",
-   "avail": {
-    "days": [
-     5
-    ]
-   },
-   "id": "mx6dx6bf3ja10d",
-   "at": "2026-12-02T17:13:27.099Z"
-  },
-  {
-   "t": "item-edit",
-   "ref": "79",
-   "id": "mx6dyobn4y34qz",
-   "at": "2026-12-02T17:14:37.091Z",
-   "photo": "chef/photos/mx6dyobn4y34qz.jpg"
-  },
-  {
    "t": "item-off",
    "ref": "94",
    "off": true,
@@ -154,6 +44,17 @@
    "ref": "4",
    "id": "mx85owdjy0lt6k",
    "at": "2026-12-03T22:58:36.391Z"
+  },
+  {
+   "t": "item-add",
+   "cid": "8",
+   "name": "جوومان",
+   "price": 35,
+   "desc": "",
+   "visible": true,
+   "id": "mxbp1d9ng1fnpl",
+   "at": "2026-12-06T10:23:29.387Z",
+   "ref": "n:mxbp1d9ng1fnpl"
   }
  ]
 }
