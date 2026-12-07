@@ -174,7 +174,7 @@
     <details class="cat" id="arcBox" hidden><summary>المؤرشف <span class="n" id="arcN"></span></summary><div id="arc"></div></details>
    </div>
 
-   <!-- [V22.Z.4] العروض: كلها بمكان واحد — شغّال هلّق؟ وقّفي/شغّلي بضغطة · عرض جديد بخطوتين -->
+   <!-- [V22.Z.4] العروض: كلها بمكان واحد — شغّال الآن؟ وقّفي/شغّلي بضغطة · عرض جديد بخطوتين -->
    <div class="tab" id="tabOffers" hidden>
     <section class="card">
       <h2>🏷️ العروض</h2>
@@ -232,7 +232,7 @@
         <div class="two"><label class="f">الطلبات من الساعة<input id="sFrom" type="time"></label><label class="f">لحد الساعة<input id="sTo" type="time"></label></div>
         <label class="f">المواعيد اللي بتظهر للزبون فوق<textarea id="sHours" rows="3" placeholder="كل موعد بسطر"></textarea></label>
         <label class="f">رابط موقع المطعم (اختياري)<input id="sMap" dir="ltr" placeholder="https://maps.app.goo.gl/…"></label>
-        <label class="f">رسالة لما الطلبات موقوفة (اختياري)<input id="sPause" maxlength="120" placeholder="مثال: عنا ضغط هلأ — ارجعلنا بعد ساعة"></label>
+        <label class="f">رسالة لما الطلبات موقوفة (اختياري)<input id="sPause" maxlength="120" placeholder="مثال: عنا ضغط الآن — ارجعلنا بعد ساعة"></label>
         <button class="btn solid" type="button" id="sSave" data-testid="settings-save" style="width:100%">احفظي الإعدادات</button>
         <p class="help">هاي الإعدادات بتنحفظ عالمينيو مباشرة (بدها نت).</p>
       </details>
@@ -349,7 +349,7 @@
   const ended = i => !!(i.avail && i.avail.dateTo && i.avail.dateTo < today());
   const notYet = i => !!(i.avail && i.avail.dateFrom && i.avail.dateFrom > today());
 
-  /** الكتالوج من جُمان + التعديلات اللي لسّا ما دخلت (ومنها اللي على الجوال بلا نت) ⇒ شو بتشوف بسمة هلأ. */
+  /** الكتالوج من جُمان + التعديلات اللي لسّا ما دخلت (ومنها اللي على الجوال بلا نت) ⇒ شو بتشوف بسمة الآن. */
   function build() {
     const cats = (catalog.cats || []).map(c => ({ id: String(c.id), name: c.name, sort: c.sort || 0, avail: c.avail ? normAvail(c.avail) : null, hidden: !!c.hidden, archived: !!c.archived }));
     const items = (catalog.items || []).map(x => ({ id: String(x.id), cid: String(x.cid), name: x.name, price: Number(x.price) || 0, desc: x.desc || "",
@@ -407,7 +407,7 @@
         catalog = c.catalog; ops = c.ops || []; applied = c.applied || {};
         online(false); build(); $("msg").hidden = true; $("app").hidden = false; render(); fails(); return;
       }
-      if (e.status === 404) { toast("جُمان لسّا ما بعت قائمة الأصناف — خلّي محمد يحدّث جُمان ويضغط «اسحب تعديلات الشيف هلأ» مرّة.", "err", 0); return; }
+      if (e.status === 404) { toast("جُمان لسّا ما بعت قائمة الأصناف — خلّي محمد يحدّث جُمان ويضغط «اسحب تعديلات الشيف الآن» مرّة.", "err", 0); return; }
       toast(humanError(e), "err", 0);
       if (e.status === 401 || e.status === 403) showSetup();
     }
@@ -545,7 +545,7 @@
     }
     return el;
   }
-  /** [V22.W] العرض شغّال هلّق؟ (نفس قاعدة جُمان: التاريخ ∩ الأيام ∩ الساعات · وسعره أقل من سعر الصنف) */
+  /** [V22.W] العرض شغّال الآن؟ (نفس قاعدة جُمان: التاريخ ∩ الأيام ∩ الساعات · وسعره أقل من سعر الصنف) */
   function offerNow(i) {
     const o = i.offer; if (!o || !o.active || !(o.price > 0 && o.price < i.price)) return false;
     const a = o.avail || {}, d = new Date(), t = today();
@@ -890,7 +890,7 @@
     $("toggleOrders").textContent = on ? "الطلبات مفتوحة ✓ (اضغطي للإيقاف)" : "الطلبات موقوفة (اضغطي للفتح)";
     $("ordersState").textContent = !wa ? "الطلب عبر واتساب موقوف — المينيو للتصفّح بس (بلا زرّ طلب)."
       : on ? "الزبائن بيقدروا يطلبوا عبر واتساب وإنستغرام" + (settings.orderFrom && settings.orderTo ? ` من ${settings.orderFrom} لـ ${settings.orderTo}.` : ".")
-           : "الطلبات موقوفة هلأ" + (settings.pauseNote ? `: «${settings.pauseNote}»` : ".");
+           : "الطلبات موقوفة الآن" + (settings.pauseNote ? `: «${settings.pauseNote}»` : ".");
   }
   async function saveSettings(next, msg) {
     toast("جارٍ الحفظ…", "wait", 0);
@@ -943,7 +943,7 @@
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
   // ---------- العروض: كلها بمكان واحد ----------
-  /** حالة العرض: شغّال هلّق · بوقت تاني · موقوف. */
+  /** حالة العرض: شغّال الآن · بوقت تاني · موقوف. */
   const offerState = i => !i.offer.active ? "off" : offerNow(i) ? "on" : "wait";
   function renderOffers() {
     const list = view.items.filter(i => i.offer && !i.archived);
@@ -952,7 +952,7 @@
     if ($("tabOffers").hidden) return;
     const box = $("offerList"); box.innerHTML = "";
     if (!list.length) { box.innerHTML = '<p class="help" style="text-align:center">لسّا ما في عروض — اضغطي «+ عرض جديد».</p>'; return; }
-    const groups = [["on", "شغّالة هلّق ✓"], ["wait", "بوقت تاني (بتشتغل لحالها)"], ["off", "موقوفة"]];
+    const groups = [["on", "شغّالة الآن ✓"], ["wait", "بوقت تاني (بتشتغل لحالها)"], ["off", "موقوفة"]];
     for (const [k, title] of groups) {
       const g = list.filter(i => offerState(i) === k); if (!g.length) continue;
       const h = document.createElement("div"); h.className = "oh"; h.textContent = title + " (" + g.length + ")"; box.appendChild(h);
@@ -962,7 +962,7 @@
         el.innerHTML = (ph ? '<img alt="">' : '<span class="noimg">🏷️</span>')
           + `<div class="t"><div class="nm">${esc(i.name)}${i.wait ? '<span class="tag wait">⏳</span>' : ""}</div>`
           + `<div class="pr"><bdi>${money(o.price)}</bdi> <s><bdi>${money(i.price)}</bdi></s></div>`
-          + `<div class="muted">⏰ ${esc(when)}</div><span class="st ${k}">${k === "on" ? "شغّال هلّق" : k === "wait" ? "مش وقته هلّق" : "موقوف"}</span></div>`
+          + `<div class="muted">⏰ ${esc(when)}</div><span class="st ${k}">${k === "on" ? "شغّال الآن" : k === "wait" ? "مش وقته الآن" : "موقوف"}</span></div>`
           + `<div class="acts"><button type="button" class="${o.active ? "stop" : "go"}" data-act="toggle">${o.active ? "وقّفي" : "شغّلي"}</button><button type="button" data-act="edit">عدّلي</button></div>`;
         if (ph) el.querySelector("img").src = ph;
         el.querySelector('[data-act="toggle"]').onclick = () => send({ t: "offer-set", ref: i.id, price: o.price, avail: normAvail(o.avail), active: !o.active });
@@ -1006,7 +1006,7 @@
   const TPL = [
     { k: "offers", label: "🏷️ عروض اليوم", title: "عروض اليوم", sub: "لفترة محدودة" },
     { k: "day", label: "🍽 طبق اليوم", title: "طبق اليوم", sub: "طازة من مطبخنا اليوم" },
-    { k: "friday", label: "🕌 عروض الجمعة", title: "عروض الجمعة", sub: "الحجوزات مفتوحة من هلأ" },
+    { k: "friday", label: "🕌 عروض الجمعة", title: "عروض الجمعة", sub: "الحجوزات مفتوحة من الآن" },
     { k: "new", label: "✨ جديد عنا", title: "جديد بجُمان", sub: "جرّبوه هالأسبوع" }];
   const LAYOUT = [["auto", "تلقائي"], ["hero", "صورة كبيرة"], ["grid", "شبكة صور"], ["list", "قائمة"]];
   const SIZE = [["sq", "بوست مربّع"], ["story", "ستوري / حالة"]];
@@ -1020,7 +1020,7 @@
     return imgCache.get(src);
   };
 
-  /** سعر الصنف بالمنشور: منشور عروض ⇒ سعر العرض (لو العرض شغّال بأي وقت) · غيره ⇒ العرض بس لو شغّال هلّق. */
+  /** سعر الصنف بالمنشور: منشور عروض ⇒ سعر العرض (لو العرض شغّال بأي وقت) · غيره ⇒ العرض بس لو شغّال الآن. */
   function postPrice(i) {
     const o = i.offer, offerTpl = post.tpl === "offers" || post.tpl === "friday";
     if (o && o.active && o.price > 0 && o.price < i.price && (offerTpl || offerNow(i))) return { price: o.price, was: i.price, when: Object.keys(o.avail || {}).length ? availText(o.avail) : "" };
