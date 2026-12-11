@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-05T20:46:39.8930086Z",
+  "exported_at": "2026-12-11T21:47:55.6622259Z",
   "app_build": "V22.T.4",
   "tables": [
     {
@@ -58,99 +58,61 @@
   "categories": [
     {
       "id": 1,
-      "name": "عروض الجمعة"
-    },
-    {
-      "id": 2,
       "name": "باقات"
     },
     {
-      "id": 3,
+      "id": 2,
       "name": "وجبات الإفطار"
     },
     {
-      "id": 4,
+      "id": 3,
       "name": "مشروبات ساخنة"
     },
     {
-      "id": 5,
+      "id": 4,
       "name": "مشروبات باردة"
     },
     {
-      "id": 6,
+      "id": 5,
       "name": "وجبات شرقية"
     },
     {
-      "id": 7,
+      "id": 6,
       "name": "وجبات الجمعة"
     },
     {
-      "id": 8,
+      "id": 7,
       "name": "وجبات غربية"
     },
     {
-      "id": 9,
+      "id": 8,
       "name": "مقبلات"
     },
     {
-      "id": 10,
+      "id": 9,
       "name": "حلويات"
     },
     {
-      "id": 11,
+      "id": 10,
       "name": "عصائر طبيعية"
     },
     {
-      "id": 12,
+      "id": 11,
       "name": "سينابون"
     },
     {
-      "id": 13,
+      "id": 12,
       "name": "بامبوليني"
     },
     {
-      "id": 14,
+      "id": 13,
       "name": "كريب"
-    },
-    {
-      "id": 15,
-      "name": "مشروبات تبغ"
     }
   ],
   "items": [
     {
-      "id": 94,
-      "category_id": 1,
-      "name": "دجاجة كاملة مع أرز",
-      "price": 55,
-      "price_minor": 5500,
-      "days": [
-        5
-      ],
-      "by_amount": {
-        "min_minor": 2750,
-        "max_minor": 22000,
-        "presets_minor": []
-      }
-    },
-    {
-      "id": 95,
-      "category_id": 1,
-      "name": "نصف دجاج مع أرز",
-      "price": 30,
-      "price_minor": 3000,
-      "days": [
-        5
-      ],
-      "by_amount": {
-        "min_minor": 1500,
-        "max_minor": 12000,
-        "presets_minor": []
-      }
-    },
-    {
       "id": 96,
-      "category_id": 2,
+      "category_id": 1,
       "name": "باكيج الأصدقاء 3 أشخاص",
       "price": 100,
       "price_minor": 10000,
@@ -167,7 +129,7 @@
     },
     {
       "id": 90,
-      "category_id": 2,
+      "category_id": 1,
       "name": "عرض الأصدقاء شخصين",
       "price": 65,
       "price_minor": 6500,
@@ -184,7 +146,7 @@
     },
     {
       "id": 4,
-      "category_id": 3,
+      "category_id": 2,
       "name": "تركي بيستو",
       "price": 15,
       "price_minor": 1500,
@@ -202,7 +164,7 @@
     },
     {
       "id": 5,
-      "category_id": 3,
+      "category_id": 2,
       "name": "جرين تركي كريم",
       "price": 15,
       "price_minor": 1500,
@@ -220,7 +182,7 @@
     },
     {
       "id": 3,
-      "category_id": 3,
+      "category_id": 2,
       "name": "جمان بيستو",
       "price": 15,
       "price_minor": 1500,
@@ -238,7 +200,7 @@
     },
     {
       "id": 6,
-      "category_id": 3,
+      "category_id": 2,
       "name": "كورن كريمي",
       "price": 15,
       "price_minor": 1500,
@@ -256,7 +218,7 @@
     },
     {
       "id": 80,
-      "category_id": 4,
+      "category_id": 3,
       "name": "شاي",
       "price": 6,
       "price_minor": 600,
@@ -268,7 +230,7 @@
     },
     {
       "id": 8,
-      "category_id": 4,
+      "category_id": 3,
       "name": "شاي كرك",
       "price": 10,
       "price_minor": 1000,
@@ -280,7 +242,7 @@
     },
     {
       "id": 98,
-      "category_id": 4,
+      "category_id": 3,
       "name": "شوكو",
       "price": 10,
       "price_minor": 1000,
@@ -292,7 +254,7 @@
     },
     {
       "id": 7,
-      "category_id": 4,
+      "category_id": 3,
       "name": "قهوة تركية",
       "price": 10,
       "price_minor": 1000,
@@ -304,7 +266,7 @@
     },
     {
       "id": 52,
-      "category_id": 4,
+      "category_id": 3,
       "name": "قهوة دبل",
       "price": 10,
       "price_minor": 1000,
@@ -316,7 +278,7 @@
     },
     {
       "id": 51,
-      "category_id": 4,
+      "category_id": 3,
       "name": "قهوة عادي",
       "price": 7,
       "price_minor": 700,
@@ -328,7 +290,7 @@
     },
     {
       "id": 54,
-      "category_id": 4,
+      "category_id": 3,
       "name": "كابتشينو",
       "price": 10,
       "price_minor": 1000,
@@ -340,7 +302,7 @@
     },
     {
       "id": 9,
-      "category_id": 4,
+      "category_id": 3,
       "name": "موكا",
       "price": 15,
       "price_minor": 1500,
@@ -352,7 +314,7 @@
     },
     {
       "id": 53,
-      "category_id": 4,
+      "category_id": 3,
       "name": "نسكافيه",
       "price": 10,
       "price_minor": 1000,
@@ -364,7 +326,7 @@
     },
     {
       "id": 10,
-      "category_id": 4,
+      "category_id": 3,
       "name": "هوت شوكلت",
       "price": 15,
       "price_minor": 1500,
@@ -376,7 +338,7 @@
     },
     {
       "id": 55,
-      "category_id": 5,
+      "category_id": 4,
       "name": "آيس كوفي ماكياتو كراميل",
       "price": 25,
       "price_minor": 2500,
@@ -388,7 +350,7 @@
     },
     {
       "id": 11,
-      "category_id": 5,
+      "category_id": 4,
       "name": "ايس كوفي",
       "price": 20,
       "price_minor": 2000,
@@ -400,7 +362,7 @@
     },
     {
       "id": 103,
-      "category_id": 5,
+      "category_id": 4,
       "name": "سموذي أفوكادو",
       "price": 25,
       "price_minor": 2500,
@@ -412,7 +374,7 @@
     },
     {
       "id": 13,
-      "category_id": 5,
+      "category_id": 4,
       "name": "سموذي جمان رويال",
       "price": 25,
       "price_minor": 2500,
@@ -424,7 +386,7 @@
     },
     {
       "id": 14,
-      "category_id": 5,
+      "category_id": 4,
       "name": "سموذي فينيسيا",
       "price": 25,
       "price_minor": 2500,
@@ -436,7 +398,7 @@
     },
     {
       "id": 12,
-      "category_id": 5,
+      "category_id": 4,
       "name": "فرابتشينو كراميل",
       "price": 25,
       "price_minor": 2500,
@@ -448,7 +410,7 @@
     },
     {
       "id": 57,
-      "category_id": 5,
+      "category_id": 4,
       "name": "ماء بارد",
       "price": 4,
       "price_minor": 400,
@@ -460,7 +422,7 @@
     },
     {
       "id": 56,
-      "category_id": 5,
+      "category_id": 4,
       "name": "مشروب غازي",
       "price": 8,
       "price_minor": 800,
@@ -472,7 +434,7 @@
     },
     {
       "id": 16,
-      "category_id": 5,
+      "category_id": 4,
       "name": "ميلك شيك اوريو",
       "price": 25,
       "price_minor": 2500,
@@ -484,7 +446,7 @@
     },
     {
       "id": 18,
-      "category_id": 5,
+      "category_id": 4,
       "name": "ميلك شيك بستاشيو",
       "price": 25,
       "price_minor": 2500,
@@ -496,7 +458,7 @@
     },
     {
       "id": 19,
-      "category_id": 5,
+      "category_id": 4,
       "name": "ميلك شيك بلوبيري",
       "price": 25,
       "price_minor": 2500,
@@ -508,7 +470,7 @@
     },
     {
       "id": 17,
-      "category_id": 5,
+      "category_id": 4,
       "name": "ميلك شيك لوتس",
       "price": 25,
       "price_minor": 2500,
@@ -520,7 +482,7 @@
     },
     {
       "id": 15,
-      "category_id": 5,
+      "category_id": 4,
       "name": "ميلك شيك نوتيلا",
       "price": 20,
       "price_minor": 2000,
@@ -532,7 +494,7 @@
     },
     {
       "id": 20,
-      "category_id": 6,
+      "category_id": 5,
       "name": "الباشا وعساكره مع أرز ابيض",
       "price": 50,
       "price_minor": 5000,
@@ -544,7 +506,7 @@
     },
     {
       "id": 21,
-      "category_id": 6,
+      "category_id": 5,
       "name": "شيشبرك مع ارز ابيض",
       "price": 50,
       "price_minor": 5000,
@@ -556,7 +518,7 @@
     },
     {
       "id": 22,
-      "category_id": 6,
+      "category_id": 5,
       "name": "كبة لبنية مع ارز ابيض",
       "price": 50,
       "price_minor": 5000,
@@ -568,7 +530,7 @@
     },
     {
       "id": 88,
-      "category_id": 6,
+      "category_id": 5,
       "name": "مسخن فلسطيني ربع فرخة — فردية",
       "price": 25,
       "price_minor": 2500,
@@ -580,7 +542,7 @@
     },
     {
       "id": 99,
-      "category_id": 6,
+      "category_id": 5,
       "name": "مسخن فلسطيني فرخة كاملة",
       "price": 120,
       "price_minor": 12000,
@@ -592,7 +554,7 @@
     },
     {
       "id": 23,
-      "category_id": 6,
+      "category_id": 5,
       "name": "مسخن فلسطيني نصف فرخة",
       "price": 60,
       "price_minor": 6000,
@@ -604,7 +566,7 @@
     },
     {
       "id": 24,
-      "category_id": 6,
+      "category_id": 5,
       "name": "وجبة فردية ربع دجاجة",
       "price": 25,
       "price_minor": 2500,
@@ -616,7 +578,7 @@
     },
     {
       "id": 85,
-      "category_id": 6,
+      "category_id": 5,
       "name": "وجبة كبة",
       "price": 25,
       "price_minor": 2500,
@@ -628,7 +590,7 @@
     },
     {
       "id": 25,
-      "category_id": 7,
+      "category_id": 6,
       "name": "فتة غزاوية ربع فرخة",
       "price": 30,
       "price_minor": 3000,
@@ -643,7 +605,7 @@
     },
     {
       "id": 100,
-      "category_id": 7,
+      "category_id": 6,
       "name": "فتة غزاوية فرخة كاملة",
       "price": 120,
       "price_minor": 12000,
@@ -658,7 +620,7 @@
     },
     {
       "id": 26,
-      "category_id": 7,
+      "category_id": 6,
       "name": "فتة غزاوية نصف فرخة",
       "price": 60,
       "price_minor": 6000,
@@ -673,7 +635,7 @@
     },
     {
       "id": 102,
-      "category_id": 7,
+      "category_id": 6,
       "name": "كبسة فرخة كاملة",
       "price": 120,
       "price_minor": 12000,
@@ -688,7 +650,7 @@
     },
     {
       "id": 101,
-      "category_id": 7,
+      "category_id": 6,
       "name": "كبسة نصف فرخة",
       "price": 60,
       "price_minor": 6000,
@@ -703,7 +665,7 @@
     },
     {
       "id": 27,
-      "category_id": 7,
+      "category_id": 6,
       "name": "مفتول وجبة لشخصين",
       "price": 60,
       "price_minor": 6000,
@@ -718,7 +680,7 @@
     },
     {
       "id": 30,
-      "category_id": 8,
+      "category_id": 7,
       "name": "تشكن برجر",
       "price": 35,
       "price_minor": 3500,
@@ -730,7 +692,7 @@
     },
     {
       "id": 32,
-      "category_id": 8,
+      "category_id": 7,
       "name": "تشكن بيتزا",
       "price": 35,
       "price_minor": 3500,
@@ -742,7 +704,7 @@
     },
     {
       "id": 34,
-      "category_id": 8,
+      "category_id": 7,
       "name": "تشكن ستروجانوف",
       "price": 50,
       "price_minor": 5000,
@@ -754,7 +716,7 @@
     },
     {
       "id": 31,
-      "category_id": 8,
+      "category_id": 7,
       "name": "تشكن كرسبي برجر",
       "price": 40,
       "price_minor": 4000,
@@ -766,7 +728,7 @@
     },
     {
       "id": 33,
-      "category_id": 8,
+      "category_id": 7,
       "name": "ستربس",
       "price": 40,
       "price_minor": 4000,
@@ -778,7 +740,7 @@
     },
     {
       "id": 93,
-      "category_id": 8,
+      "category_id": 7,
       "name": "كريسبي سيزر",
       "price": 35,
       "price_minor": 3500,
@@ -790,7 +752,7 @@
     },
     {
       "id": 28,
-      "category_id": 8,
+      "category_id": 7,
       "name": "كساديا",
       "price": 40,
       "price_minor": 4000,
@@ -802,7 +764,7 @@
     },
     {
       "id": 29,
-      "category_id": 8,
+      "category_id": 7,
       "name": "وجبة جُمان",
       "price": 55,
       "price_minor": 5500,
@@ -814,7 +776,7 @@
     },
     {
       "id": 104,
-      "category_id": 9,
+      "category_id": 8,
       "name": "بطاطا",
       "price": 10,
       "price_minor": 1000,
@@ -826,7 +788,7 @@
     },
     {
       "id": 40,
-      "category_id": 9,
+      "category_id": 8,
       "name": "حمص باللحمة",
       "price": 15,
       "price_minor": 1500,
@@ -838,7 +800,7 @@
     },
     {
       "id": 41,
-      "category_id": 9,
+      "category_id": 8,
       "name": "خبز بالثوم",
       "price": 15,
       "price_minor": 1500,
@@ -850,7 +812,7 @@
     },
     {
       "id": 43,
-      "category_id": 9,
+      "category_id": 8,
       "name": "ذرة بالمايونيز",
       "price": 10,
       "price_minor": 1000,
@@ -862,7 +824,7 @@
     },
     {
       "id": 91,
-      "category_id": 9,
+      "category_id": 8,
       "name": "زبدية ذرة",
       "price": 17,
       "price_minor": 1700,
@@ -874,7 +836,7 @@
     },
     {
       "id": 35,
-      "category_id": 9,
+      "category_id": 8,
       "name": "سلطة سيزر",
       "price": 25,
       "price_minor": 2500,
@@ -886,7 +848,7 @@
     },
     {
       "id": 36,
-      "category_id": 9,
+      "category_id": 8,
       "name": "سلطة مقدوس",
       "price": 25,
       "price_minor": 2500,
@@ -898,7 +860,7 @@
     },
     {
       "id": 37,
-      "category_id": 9,
+      "category_id": 8,
       "name": "سلطة يوناني",
       "price": 20,
       "price_minor": 2000,
@@ -910,7 +872,7 @@
     },
     {
       "id": 64,
-      "category_id": 9,
+      "category_id": 8,
       "name": "فتة يالانجي",
       "price": 25,
       "price_minor": 2500,
@@ -922,7 +884,7 @@
     },
     {
       "id": 38,
-      "category_id": 9,
+      "category_id": 8,
       "name": "فتوش",
       "price": 20,
       "price_minor": 2000,
@@ -934,7 +896,7 @@
     },
     {
       "id": 105,
-      "category_id": 9,
+      "category_id": 8,
       "name": "كلو سلو",
       "price": 12,
       "price_minor": 1200,
@@ -946,7 +908,7 @@
     },
     {
       "id": 42,
-      "category_id": 9,
+      "category_id": 8,
       "name": "كول سلو",
       "price": 12,
       "price_minor": 1200,
@@ -958,7 +920,7 @@
     },
     {
       "id": 44,
-      "category_id": 9,
+      "category_id": 8,
       "name": "مخللات",
       "price": 5,
       "price_minor": 500,
@@ -970,7 +932,7 @@
     },
     {
       "id": 39,
-      "category_id": 9,
+      "category_id": 8,
       "name": "ورق عنب",
       "price": 20,
       "price_minor": 2000,
@@ -982,7 +944,7 @@
     },
     {
       "id": 84,
-      "category_id": 10,
+      "category_id": 9,
       "name": "تراميسو",
       "price": 25,
       "price_minor": 2500,
@@ -994,7 +956,7 @@
     },
     {
       "id": 50,
-      "category_id": 10,
+      "category_id": 9,
       "name": "تشيز كيك",
       "price": 20,
       "price_minor": 2000,
@@ -1006,7 +968,7 @@
     },
     {
       "id": 83,
-      "category_id": 10,
+      "category_id": 9,
       "name": "تشيز كيك بلوبيري",
       "price": 20,
       "price_minor": 2000,
@@ -1018,7 +980,7 @@
     },
     {
       "id": 46,
-      "category_id": 10,
+      "category_id": 9,
       "name": "تيراميسو",
       "price": 25,
       "price_minor": 2500,
@@ -1030,7 +992,7 @@
     },
     {
       "id": 49,
-      "category_id": 10,
+      "category_id": 9,
       "name": "حلا الشمواه",
       "price": 20,
       "price_minor": 2000,
@@ -1042,7 +1004,7 @@
     },
     {
       "id": 45,
-      "category_id": 10,
+      "category_id": 9,
       "name": "حلا جمان",
       "price": 25,
       "price_minor": 2500,
@@ -1054,7 +1016,7 @@
     },
     {
       "id": 47,
-      "category_id": 10,
+      "category_id": 9,
       "name": "حلاوة الجبن",
       "price": 25,
       "price_minor": 2500,
@@ -1065,8 +1027,20 @@
       }
     },
     {
+      "id": 106,
+      "category_id": 9,
+      "name": "رز و حليب",
+      "price": 15,
+      "price_minor": 1500,
+      "by_amount": {
+        "min_minor": 750,
+        "max_minor": 6000,
+        "presets_minor": []
+      }
+    },
+    {
       "id": 48,
-      "category_id": 10,
+      "category_id": 9,
       "name": "ليال لبنان",
       "price": 20,
       "price_minor": 2000,
@@ -1078,7 +1052,7 @@
     },
     {
       "id": 62,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير أناناس",
       "price": 12,
       "price_minor": 1200,
@@ -1090,7 +1064,7 @@
     },
     {
       "id": 86,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير أناناس كبير",
       "price": 15,
       "price_minor": 1500,
@@ -1102,7 +1076,7 @@
     },
     {
       "id": 61,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير برتقال",
       "price": 12,
       "price_minor": 1200,
@@ -1114,7 +1088,7 @@
     },
     {
       "id": 60,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير جوافة",
       "price": 15,
       "price_minor": 1500,
@@ -1126,7 +1100,7 @@
     },
     {
       "id": 82,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير رمان",
       "price": 12,
       "price_minor": 1200,
@@ -1138,7 +1112,7 @@
     },
     {
       "id": 63,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير كوكتيل",
       "price": 15,
       "price_minor": 1500,
@@ -1150,7 +1124,7 @@
     },
     {
       "id": 58,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير ليمون ونعناع",
       "price": 12,
       "price_minor": 1200,
@@ -1162,7 +1136,7 @@
     },
     {
       "id": 59,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير مانجا",
       "price": 12,
       "price_minor": 1200,
@@ -1174,7 +1148,7 @@
     },
     {
       "id": 87,
-      "category_id": 11,
+      "category_id": 10,
       "name": "عصير مانجا كبير",
       "price": 15,
       "price_minor": 1500,
@@ -1186,7 +1160,7 @@
     },
     {
       "id": 67,
-      "category_id": 12,
+      "category_id": 11,
       "name": "سينابون بلوبيري",
       "price": 17,
       "price_minor": 1700,
@@ -1198,7 +1172,7 @@
     },
     {
       "id": 69,
-      "category_id": 12,
+      "category_id": 11,
       "name": "سينابون سيمبل",
       "price": 8,
       "price_minor": 800,
@@ -1210,7 +1184,7 @@
     },
     {
       "id": 68,
-      "category_id": 12,
+      "category_id": 11,
       "name": "سينابون شوكولاته كلاسيك",
       "price": 17,
       "price_minor": 1700,
@@ -1222,7 +1196,7 @@
     },
     {
       "id": 66,
-      "category_id": 12,
+      "category_id": 11,
       "name": "سينابون كراميل",
       "price": 15,
       "price_minor": 1500,
@@ -1234,7 +1208,7 @@
     },
     {
       "id": 65,
-      "category_id": 12,
+      "category_id": 11,
       "name": "سينابون كلاسيك",
       "price": 12,
       "price_minor": 1200,
@@ -1246,7 +1220,7 @@
     },
     {
       "id": 73,
-      "category_id": 13,
+      "category_id": 12,
       "name": "بامبوليني بلوبيري",
       "price": 15,
       "price_minor": 1500,
@@ -1258,7 +1232,7 @@
     },
     {
       "id": 74,
-      "category_id": 13,
+      "category_id": 12,
       "name": "بامبوليني توفي",
       "price": 15,
       "price_minor": 1500,
@@ -1270,7 +1244,7 @@
     },
     {
       "id": 71,
-      "category_id": 13,
+      "category_id": 12,
       "name": "بامبوليني شوكولاته",
       "price": 15,
       "price_minor": 1500,
@@ -1282,7 +1256,7 @@
     },
     {
       "id": 72,
-      "category_id": 13,
+      "category_id": 12,
       "name": "بامبوليني كراميل",
       "price": 20,
       "price_minor": 2000,
@@ -1294,7 +1268,7 @@
     },
     {
       "id": 70,
-      "category_id": 13,
+      "category_id": 12,
       "name": "بامبوليني لوتس",
       "price": 20,
       "price_minor": 2000,
@@ -1306,7 +1280,7 @@
     },
     {
       "id": 78,
-      "category_id": 14,
+      "category_id": 13,
       "name": "كريب بستاشيو",
       "price": 25,
       "price_minor": 2500,
@@ -1318,7 +1292,7 @@
     },
     {
       "id": 79,
-      "category_id": 14,
+      "category_id": 13,
       "name": "كريب دبي",
       "price": 35,
       "price_minor": 3500,
@@ -1330,7 +1304,7 @@
     },
     {
       "id": 76,
-      "category_id": 14,
+      "category_id": 13,
       "name": "كريب لوتس",
       "price": 25,
       "price_minor": 2500,
@@ -1342,7 +1316,7 @@
     },
     {
       "id": 77,
-      "category_id": 14,
+      "category_id": 13,
       "name": "كريب مكس",
       "price": 25,
       "price_minor": 2500,
@@ -1354,25 +1328,13 @@
     },
     {
       "id": 75,
-      "category_id": 14,
+      "category_id": 13,
       "name": "كريب نوتيلا",
       "price": 25,
       "price_minor": 2500,
       "by_amount": {
         "min_minor": 1250,
         "max_minor": 10000,
-        "presets_minor": []
-      }
-    },
-    {
-      "id": 89,
-      "category_id": 15,
-      "name": "شيشة",
-      "price": 75,
-      "price_minor": 7500,
-      "by_amount": {
-        "min_minor": 1000,
-        "max_minor": 30000,
         "presets_minor": []
       }
     }
