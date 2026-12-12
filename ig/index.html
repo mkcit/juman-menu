@@ -145,6 +145,21 @@
   .err { color: var(--danger); font-weight: 700; font-size: 14px; margin: 0 0 8px; min-height: 1em; }
   .closed { margin: 10px 16px 0; background: #FDF0E6; border: 1.5px solid #E2A877; color: #8A4A12; border-radius: 16px; padding: 12px 14px;
             font-weight: 700; text-align: center; }
+  /* [V22.Z.6] حالة اليوم (مسكّرين) والطلب المسبق (اطلب قبل…) */
+  .daybar { margin: 10px 16px 0; border-radius: 16px; padding: 12px 14px; font-weight: 700; text-align: center; line-height: 1.6; }
+  .daybar.shut { background: #FBE9E6; border: 1.5px solid #E2A49A; color: #8E2F1F; }
+  .daybar.pre { background: #FFF6E6; border: 1.5px solid #E7C27F; color: #6B4A12; }
+  .daybar small { display: block; font-weight: 600; opacity: .9; }
+  .pdays { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .pdays label { display: block; }
+  .pdays input { position: absolute; opacity: 0; pointer-events: none; }
+  .pdays span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; border: 1.5px solid var(--line, #E6D9C6);
+                border-radius: 14px; background: #fff; font-weight: 800; text-align: center; padding: 6px; }
+  .pdays span small { font-weight: 600; font-size: 12px; color: var(--ink2, #6B5443); }
+  .pdays input:checked + span { border-color: #1F8A4C; background: #EAF5EE; color: #1F6B3E; }
+  .pdays input:disabled + span { opacity: .45; }
+  .pdays input:focus-visible + span { outline: 3px solid #E7C27F; outline-offset: 2px; }
+  .pwin { margin: 6px 2px 0; font-size: 13px; color: var(--ink2, #6B5443); text-align: center; }
   .sent { background: #EAF5EE; border: 1.5px solid #9FD0B1; color: #1F6B3E; border-radius: 14px; padding: 12px; font-weight: 700; text-align: center; margin: 10px 0 0; }
   .sent button { margin-top: 8px; border: 0; background: #1F8A4C; color: #fff; border-radius: 12px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
   .clear { border: 0; background: none; color: var(--danger); font-weight: 600; cursor: pointer; padding: 6px 0; }
@@ -181,6 +196,7 @@
   </header>
 
   <p class="how" id="how"><b>كيف تطلب؟</b> اختار أصنافك، بيطلعلك المجموع، وابعت الطلب على واتساب أو إنستغرام — <b>وطلبك بيتأكّد لما المطعم يرد عليك.</b></p>
+  <p class="daybar" id="dayBar" role="status" data-testid="day-bar" hidden></p>
   <p class="closed" id="closed" role="status" hidden></p>
 
   <div class="bar">
@@ -212,7 +228,14 @@
         <label><input type="radio" name="kind" value="استلام من المطعم"><span>استلام من المطعم</span></label>
       </div>
     </div>
-    <label class="f">الوقت (اختياري)<input id="when" maxlength="40" placeholder="مثال: اليوم الساعة 8 مساءً"></label>
+    <label class="f" id="whenBox">الوقت (اختياري)<input id="when" maxlength="40" placeholder="مثال: اليوم الساعة 8 مساءً"></label>
+    <div class="f" id="pdBox" hidden data-testid="preorder-days">إيمتى بدك طلبك؟
+      <div class="pdays">
+        <label><input type="radio" name="pday" value="today" id="pdToday"><span id="pdTodayTxt">اليوم</span></label>
+        <label><input type="radio" name="pday" value="tomorrow" id="pdTomorrow"><span id="pdTomorrowTxt">بكرة</span></label>
+      </div>
+      <p class="pwin" id="pdWin"></p>
+    </div>
     <label class="f">ملاحظة (اختياري)<textarea id="note" maxlength="200" placeholder="مثال: بدون بصل · عددنا 5 أشخاص"></textarea></label>
     <p class="err" id="err" role="alert"></p>
     <button class="send" type="button" id="send">
@@ -255,7 +278,9 @@
 
   // ordersOpen: مفتاح الشيف (موقوفة مؤقتاً) · orderFrom/orderTo: ساعات استقبال الطلبات بتوقيت غزة («09:00» · «21:00»)
   let settings = { whatsapp: "", place: "", mapsUrl: "", hours: [], note: "", ordering: false, ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "",
-                   instagram: "juman.olive", instagramOrders: true };   // [V22.Z.4] حساب إنستغرام للطلبات (بلا @) · false ⇒ بيختفي زرّه
+                   instagram: "juman.olive", instagramOrders: true,
+                   closedOn: "", closedNote: "",                          // [V22.Z.6] «مسكّرين اليوم» من لوحة الشيف — بيرجع لحاله تاني يوم
+                   preorder: false, cutoff: "12:00", pickFrom: "", pickTo: "" };   // [V22.Z.6] الطلب المسبق: اطلب قبل… واستلم من…لـ…   // [V22.Z.4] حساب إنستغرام للطلبات (بلا @) · false ⇒ بيختفي زرّه
   /** [V21.24 · V21.28] الطلب (السلّة + واتساب) **مجمَّد افتراضاً** — طلب المالك: «لا أريد التواصل على واتساب ولا الإضافة للسلّة الآن».
       يرجع فقط إن كُتب صراحةً ordering:true (من صفحة التحكّم ← «الطلب عبر واتساب شغّال»). ملف إعداداتٍ قديم بلا المفتاح ⇒ مجمَّد. */
   const ordering = () => settings.ordering === true;
@@ -275,17 +300,68 @@
     const h = Math.floor(v / 60), m = v % 60, h12 = h % 12 || 12;
     return h12 + (m ? ":" + String(m).padStart(2, "0") : "") + " " + (h < 12 ? "صباحاً" : h < 17 ? "ظهراً" : "مساءً");
   }
+  // ---------- [V22.Z.6] خطة الشتا: «مسكّرين اليوم» والطلب المسبق ----------
+  /** تاريخ غزة «2026-12-12» (+أيام). */
+  function gazaDate(plus = 0) {
+    const d = new Date(Date.now() + plus * 864e5);
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Gaza", year: "numeric", month: "2-digit", day: "2-digit" }).format(d); }
+    catch { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  }
+  const WD = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  const dayLabel = iso => { const d = new Date(iso + "T12:00:00Z"); return WD[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); };
+  const closedToday = () => !!settings.closedOn && settings.closedOn === gazaDate();
+  const preorder = () => settings.preorder === true;
+  const pickupText = () => mins(settings.pickFrom) !== null && mins(settings.pickTo) !== null ? "من " + arTime(settings.pickFrom) + " لـ " + arTime(settings.pickTo) : "";
+  /** طلب لليوم مسموح؟ — مش مسكّرين، وقبل آخر موعد. */
+  function todayAllowed() { if (closedToday()) return false; const c = mins(settings.cutoff); return c === null || gazaMinutes() < c; }
+  /** اليوم اللي اختاره الزبون (اليوم/بكرة) — لو اليوم ما عاد مسموح بيصير بكرة لحاله. */
+  function pickDay() { const t = $("pdToday"); return t && t.checked && todayAllowed() ? "today" : "tomorrow"; }
+
   /** هل نستقبل طلبات الآن؟ — المفتاح أولاً، ثم الساعات (ما بعد منتصف الليل مقبول: 18:00 ← 02:00). */
   function ordersState() {
     if (settings.ordersOpen === false)
       return { open: false, why: settings.pauseNote || "الطلبات متوقفة مؤقتاً — تقدر تتصفح المينيو، وبنرجع نستقبل الطلبات قريباً." };
+    // [V22.Z.6] الطلب المسبق: بنستقبل طول الوقت (لليوم قبل آخر موعد، أو لبكرة) · بلاه: مسكّرين اليوم ⇒ ما في طلبات
+    if (preorder()) return { open: true, why: "" };
+    if (closedToday()) return { open: false, why: "مسكّرين اليوم" + (settings.closedNote ? " — " + settings.closedNote : "") + ". بنرجع بكرة إن شاء الله، وتقدر تتصفح المينيو." };
     const a = mins(settings.orderFrom), b = mins(settings.orderTo);
     if (a === null || b === null || a === b) return { open: true, why: "" };
     const now = gazaMinutes(), inside = a < b ? now >= a && now < b : now >= a || now < b;
     return inside ? { open: true, why: "" }
                   : { open: false, why: "الطلبات مسكّرة هلأ — بنستقبل الطلبات من " + arTime(settings.orderFrom) + " لـ " + arTime(settings.orderTo) + ". تقدر تتصفح المينيو." };
   }
+  /** [V22.Z.6] شريط فوق: مسكّرين اليوم (للكل، حتى لو الطلب موقوف) · أو «اطلب قبل…» للطلب المسبق. */
+  function dayBar() {
+    const bar = $("dayBar"), pick = pickupText();
+    if (closedToday()) {
+      bar.className = "daybar shut";
+      bar.innerHTML = "⛔ مسكّرين اليوم" + (settings.closedNote ? " — " + escapeHtml(settings.closedNote) : "")
+        + "<small>" + (ordering() && preorder() && settings.ordersOpen !== false ? "بتقدر تطلب الآن لبكرة (" + dayLabel(gazaDate(1)) + ")" + (pick ? " · الاستلام " + pick : "") + "." : "بنرجع بكرة إن شاء الله 🤍") + "</small>";
+      bar.hidden = false; return;
+    }
+    if (ordering() && preorder() && settings.ordersOpen !== false) {
+      bar.className = "daybar pre";
+      bar.innerHTML = todayAllowed()
+        ? "🕛 اطلب قبل " + escapeHtml(arTime(settings.cutoff)) + " واستلم اليوم" + (pick ? " " + pick : "") + "<small>بنطبخ على قد الطلبات — اطلب بدري 🤍</small>"
+        : "🕛 خلص طلب اليوم — الطلب الآن لبكرة (" + dayLabel(gazaDate(1)) + ")" + (pick ? "<small>الاستلام " + pick + "</small>" : "");
+      bar.hidden = false; return;
+    }
+    bar.hidden = true;
+  }
+  /** [V22.Z.6] بالسلة: «اليوم» أو «بكرة» (اليوم بيتعطّل بعد آخر موعد أو لما مسكّرين). */
+  function preorderBox() {
+    const on = ordering() && preorder();
+    $("pdBox").hidden = !on; $("whenBox").hidden = on;
+    if (!on) return;
+    const okToday = todayAllowed();
+    $("pdToday").disabled = !okToday;
+    if (!okToday || (!$("pdToday").checked && !$("pdTomorrow").checked)) { $("pdToday").checked = okToday; $("pdTomorrow").checked = !okToday; }
+    $("pdTodayTxt").innerHTML = "اليوم<small>" + (closedToday() ? "مسكّرين اليوم" : okToday ? dayLabel(gazaDate()) + " · قبل " + escapeHtml(arTime(settings.cutoff)) : "خلص وقت طلب اليوم") + "</small>";
+    $("pdTomorrowTxt").innerHTML = "بكرة<small>" + dayLabel(gazaDate(1)) + "</small>";
+    $("pdWin").textContent = pickupText() ? "الاستلام " + pickupText() + " — وطلبك بيتأكّد لما نرد عليك." : "";
+  }
   function showState() {
+    dayBar(); preorderBox();
     const st = ordersState();
     $("closed").textContent = st.why; $("closed").hidden = st.open || !ordering();
     $("waTop").hidden = !(ordering() && st.open && waNumber(settings.whatsapp));   // الطلبات موقوفة أو برّا الساعات ⇒ لا «راسلنا على واتساب»
@@ -326,6 +402,7 @@
       if (chef) { try { const r = JumanChef.apply(m0, chef, "../"); m = Object.assign({}, m0, r.menu); chefPh = r.photos; chefRn = r.renames; } catch (e) { m = m0; } }
       if (window.JumanChef) m = JumanChef.live(m);   // [V21.40] برّا تاريخ العرض ⇒ ما بيطلع
       settings = Object.assign(settings, s);
+      if (settings.ordering === true && settings.preorder === true) { const pk = document.querySelector('input[name="kind"][value="استلام من المطعم"]'); if (pk) pk.checked = true; }   // [V22.Z.6]
       space = m && m.space && typeof m.space === "object" ? m.space : null;
       let n = 0;
       for (const c of m.cats || [])
@@ -471,6 +548,7 @@
   }
 
   function sheet() {
+    preorderBox();   // [V22.Z.6]
     const ul = $("lines"); ul.innerHTML = "";
     for (const { it, q } of picked()) {
       const li = document.createElement("li");
@@ -526,6 +604,12 @@
     const lines = picked().map(({ it, q }) => "• " + q + " × " + it.name + " = " + fmt(it.price * q) + " ₪" + (it.offerOn ? " (عرض)" : ""));
     const kind = (document.querySelector('input[name="kind"]:checked') || {}).value || "";
     const when = $("when").value.trim(), note = $("note").value.trim(), name = $("name").value.trim();
+    if (ordering() && preorder()) {   // [V22.Z.6] الطلب المسبق: اليوم أو بكرة ووقت الاستلام بالرسالة
+      const day = pickDay(), iso = gazaDate(day === "today" ? 0 : 1), pick = pickupText();
+      return ["طلب مسبق #" + orderCode + " (بانتظار تأكيدكم):", ...lines, "المجموع: " + fmt(total()) + " ₪", "الاسم: " + name,
+        "الطلب: " + kind + " · " + (day === "today" ? "اليوم" : "بكرة") + " (" + dayLabel(iso) + ")" + (pick ? " " + pick : "")]
+        .concat(note ? ["ملاحظة: " + note] : []).join("\n");
+    }
     return ["طلب جديد #" + orderCode + " (بانتظار تأكيدكم):", ...lines, "المجموع: " + fmt(total()) + " ₪", "الاسم: " + name, "الطلب: " + kind + (when ? " · " + when : "")]
       .concat(note ? ["ملاحظة: " + note] : []).join("\n");
   }

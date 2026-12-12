@@ -109,6 +109,15 @@
   .tag.so { background: #F3E3D3; color: #7A4B1F; } .tag.cat { background: #EAF1F7; color: #2C5A7A; }
   .big { width: 100%; min-height: 56px; border-radius: 14px; border: 0; font-weight: 800; color: #fff; background: var(--ok); cursor: pointer; }
   .big.paused { background: var(--danger); }
+  /* [V22.Z.6] حالة المطعم اليوم */
+  .today { display: flex; flex-direction: column; gap: 8px; }
+  .today .st { font-weight: 900; font-size: 17px; margin: 0; flex: 1; min-width: 0; }
+  .today-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .today-row .btn { min-height: 44px; font-size: 14px; }
+  .today.shut { background: #FBE9E6; border-color: #E2A49A; }
+  .today.shut .st { color: #8E2F1F; }
+  .today .why { display: flex; flex-wrap: wrap; gap: 6px; }
+  .today .why .chip { min-height: 40px; }
   /* [V22.Z.4] تبويبات تحت (زي تطبيقات الجوال) · العروض · المنشور */
   body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   .tabs { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff;
@@ -160,6 +169,16 @@
   <div id="app" hidden>
    <!-- [V22.Z.4] طلب المالك: «صفحة الشيف أسهل بقدر الإمكان» ⇒ 4 تبويبات تحت: الأصناف · العروض · منشور · الإعدادات -->
    <div class="tab" id="tabItems">
+    <!-- [V22.Z.6] خطة الشتا: «مسكّرين اليوم» بضغطة — المينيو بيعرضها للزبون، وبترجع «فاتحين» لحالها تاني يوم -->
+    <section class="card today" id="todayCard" data-testid="today-card" hidden>
+      <div class="today-row"><p class="st" id="todaySt"></p><button class="btn" type="button" id="todayAsk" data-testid="today-ask">⛔ مسكّرين اليوم؟</button></div>
+      <div id="todayClose" hidden>
+        <label class="f">ليش مسكّرين؟ <small class="muted">(اختياري — بيطلع للزبون)</small><input id="todayWhy" maxlength="60" placeholder="مثال: بسبب المطر"></label>
+        <div class="why" id="todayWhyChips"></div>
+        <button class="big paused" type="button" id="todayShut" data-testid="today-shut">⛔ مسكّرين اليوم</button>
+      </div>
+      <button class="big" type="button" id="todayOpen" data-testid="today-open" hidden>✅ رجعنا فاتحين اليوم</button>
+    </section>
     <section class="card">
       <h2>الأصناف</h2>
       <p class="help">اضغطي على الصنف لتعدّليه. زرّ <b>«متوفر ✓ / خلص»</b> جنبه بيوقف بيعه فوراً. كل تعديل بيطلع على المينيو خلال دقيقة — وبلا نت بينحفظ وبيترفع لحاله.</p>
@@ -242,6 +261,10 @@
         <label class="f">المواعيد اللي بتظهر للزبون فوق<textarea id="sHours" rows="3" placeholder="كل موعد بسطر"></textarea></label>
         <label class="f">رابط موقع المطعم (اختياري)<input id="sMap" dir="ltr" placeholder="https://maps.app.goo.gl/…"></label>
         <label class="f">رسالة لما الطلبات موقوفة (اختياري)<input id="sPause" maxlength="120" placeholder="مثال: عنا ضغط الآن — ارجعلنا بعد ساعة"></label>
+        <!-- [V22.Z.6] الطلب المسبق: بنطبخ على قد الطلبات -->
+        <label class="chk"><input type="checkbox" id="sPre" data-testid="settings-preorder"> 🕛 طلبات مسبقة <small>(اطلب قبل موعد · واستلم بوقت محدد · وبعد الموعد بيصير لبكرة)</small></label>
+        <div class="two"><label class="f">آخر موعد لطلب اليوم<input id="sCut" type="time"></label><label class="f">الاستلام من<input id="sPickFrom" type="time"></label></div>
+        <div class="two"><label class="f">الاستلام لحد<input id="sPickTo" type="time"></label><span></span></div>
         <button class="btn solid" type="button" id="sSave" data-testid="settings-save" style="width:100%">احفظي الإعدادات</button>
         <p class="help">هاي الإعدادات بتنحفظ عالمينيو مباشرة (بدها نت).</p>
       </details>
@@ -879,7 +902,8 @@
   const SETTINGS = "ig/settings.json";
   let settings = null, settingsSha = "";
   const DEF = { ordering: false, whatsapp: "", place: "النصيرات", mapsUrl: "", hours: [], note: "", ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "",
-                instagram: "juman.olive" };   // [V22.Z.4] حساب إنستغرام للطلبات والمنشورات
+                instagram: "juman.olive",   // [V22.Z.4] حساب إنستغرام للطلبات والمنشورات
+                closedOn: "", closedNote: "", preorder: false, cutoff: "12:00", pickFrom: "", pickTo: "" };   // [V22.Z.6] حالة اليوم والطلب المسبق
   async function loadSettings() {
     try {
       const f = await getOr(SETTINGS, "{}");
@@ -888,11 +912,42 @@
       $("sFrom").value = settings.orderFrom || ""; $("sTo").value = settings.orderTo || "";
       $("sHours").value = (settings.hours || []).join("\n"); $("sMap").value = settings.mapsUrl || ""; $("sPause").value = settings.pauseNote || "";
       $("sIg").value = settings.instagram || "";
+      $("sPre").checked = settings.preorder === true; $("sCut").value = settings.cutoff || ""; $("sPickFrom").value = settings.pickFrom || ""; $("sPickTo").value = settings.pickTo || "";
       if (post.inited && !post.capEdited) $("pCap").value = caption();
       renderOrders();
     } catch { $("ordersState").textContent = "📴 الإعدادات بدها نت — افتحيها لما يرجع."; }
   }
+  // ---------- [V22.Z.6] حالة المطعم اليوم ----------
+  /** تاريخ غزة (نفس اللي بيحسبه المينيو) — عشان «اليوم» يكون نفس اليوم عند الزبون. */
+  function gazaDate() {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Gaza", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    catch { return today(); }
+  }
+  function renderToday() {
+    if (!settings) return;
+    const shut = !!settings.closedOn && settings.closedOn === gazaDate(), d = gazaDate();
+    $("todayCard").hidden = false; $("todayCard").classList.toggle("shut", shut);
+    $("todaySt").textContent = "اليوم " + DAY[new Date(d + "T12:00:00Z").getUTCDay()] + " " + dm(d) + ": " + (shut ? "⛔ مسكّرين" + (settings.closedNote ? " — " + settings.closedNote : "") : "✅ فاتحين");
+    $("todayAsk").hidden = shut; if (shut) $("todayClose").hidden = true; $("todayOpen").hidden = !shut;
+    const box = $("todayWhyChips"); box.innerHTML = "";
+    for (const w of ["بسبب المطر", "ظروف طارئة", "إجازة"]) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = w;
+      b.onclick = () => { $("todayWhy").value = w; }; box.appendChild(b);
+    }
+  }
+  $("todayAsk").onclick = () => { const c = $("todayClose"); c.hidden = !c.hidden; if (!c.hidden) $("todayWhy").focus(); };
+  $("todayShut").onclick = async () => {
+    $("todayShut").disabled = true;
+    if (await saveSettings({ closedOn: gazaDate(), closedNote: $("todayWhy").value.trim().slice(0, 60) }, "مسكّرين اليوم")) toast("✓ المينيو بيكتب «مسكّرين اليوم» — وبكرة بيرجع «فاتحين» لحاله.", "ok", 6000);
+    $("todayShut").disabled = false;
+  };
+  $("todayOpen").onclick = async () => {
+    $("todayOpen").disabled = true;
+    await saveSettings({ closedOn: "", closedNote: "" }, "رجعنا فاتحين اليوم");
+    $("todayOpen").disabled = false;
+  };
   function renderOrders() {
+    renderToday();
     const on = settings.ordersOpen !== false, wa = settings.ordering === true;
     $("toggleOrders").hidden = !wa;
     $("toggleOrders").className = "big" + (on ? "" : " paused");
@@ -931,7 +986,8 @@
     const ig = $("sIg").value.trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
     if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) { toast("اسم حساب إنستغرام: حروف إنجليزي وأرقام ونقطة بس (مثل juman.olive).", "err"); return; }
     saveSettings({ ordering: $("sOrdering").checked, whatsapp: wa, orderFrom: $("sFrom").value, orderTo: $("sTo").value, instagram: ig || "juman.olive",
-      hours: $("sHours").value.split("\n").map(x => x.trim()).filter(Boolean), mapsUrl: map, pauseNote: $("sPause").value.trim() },
+      hours: $("sHours").value.split("\n").map(x => x.trim()).filter(Boolean), mapsUrl: map, pauseNote: $("sPause").value.trim(),
+      preorder: $("sPre").checked, cutoff: $("sCut").value || "12:00", pickFrom: $("sPickFrom").value, pickTo: $("sPickTo").value },
       "إعدادات المينيو من لوحة الشيف");
   };
 
