@@ -410,6 +410,13 @@
    "id": "mxkq966s8s7syb",
    "at": "2026-12-12T18:07:28.660Z",
    "photo": "chef/photos/mxkq966s8s7syb.jpg"
+  },
+  {
+   "t": "item-edit",
+   "ref": "83",
+   "archived": true,
+   "id": "mxkqe09x594f0p",
+   "at": "2026-12-12T18:11:14.278Z"
   }
  ]
 }
