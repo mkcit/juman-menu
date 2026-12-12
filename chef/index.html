@@ -78,16 +78,10 @@
   .sticky-add { display: flex; gap: 8px; margin: 10px 0; }
   .sticky-add .btn { flex: 1; white-space: nowrap; padding: 0 8px; }
   .help { font-size: 14px; color: var(--ink2); }
-  /* [V22.Z.6] منشور القناة بضغطة: كرت فوق تبويب «منشور» */
-  .qp { background: linear-gradient(160deg, #3A2214, #55331F); color: #FBEFD9; border: 0; }
-  .qp h2 { color: var(--gold); margin: 0 0 4px; }
-  .qp .help { color: #E9D8BE; margin: 0 0 10px; }
-  .qp .btn.big { width: 100%; min-height: 56px; font-size: 18px; font-weight: 900; border-radius: 14px; background: var(--gold); border-color: var(--gold); color: #3A2214; }
-  .qp .btn.big.go { background: #25D366; border-color: #25D366; color: #fff; }
-  .qp .what { margin: 10px 0 0; font-size: 14px; color: #F3E3C8; }
-  .qp img { display: block; width: 100%; max-width: 360px; margin: 10px auto 0; border-radius: 12px; }
-  .qp .row .btn { flex: 1; min-height: 44px; background: transparent; color: #FBEFD9; border-color: rgba(251,239,217,.45); }
-  .qp .steps { margin: 8px 0 0; padding-inline-start: 1.2rem; font-size: 14px; color: #E9D8BE; line-height: 1.8; }
+  /* [V22.Z.6] «منشور اليوم» بضغطة: زر كبير بأول صانع المنشور (بيعبّي النوع والأصناف لحاله) */
+  .qp-go { width: 100%; min-height: 56px; font-size: 18px; font-weight: 900; border-radius: 14px; margin: 4px 0 2px; }
+  .qp-or { text-align: center; color: var(--ink2); font-size: 13px; margin: 8px 0 0; }
+  #pShare.ready { background: #1F8F4E; border-color: #1F8F4E; color: #fff; }
   /* [V21.40] الباقات · متى يُعرض · عروض خلص وقتها · بلا نت */
   .tag.time { background: #EAF1F7; color: #2C5A7A; } .tag.end { background: #FBE7E4; color: var(--danger); } .tag.off { background: #EEE; color: #555; } .tag.offer { background: #FBE7E4; color: #B3261E; }
   details.box { border: 1.5px solid var(--line); border-radius: 14px; background: #fff; margin: 12px 0; }
@@ -200,20 +194,6 @@
 
    <!-- [V22.Z.4] منشور جاهز للسوشال: صورة حلوة + نص بالأسعار الصح — «شاركي» بضغطة -->
    <div class="tab" id="tabPost" hidden>
-    <!-- [V22.Z.6] طلب المالك: منشور القناة كل يوم بأقل ضغطات — جُمان بيختار الأصناف ويرسم ويكتب، وانتِ بتنشري. -->
-    <section class="card qp" id="qpCard" data-testid="qp-card">
-      <h2>📢 منشور اليوم للقناة</h2>
-      <p class="help">ضغطة بتجهّز الصورة والنص لحالهم (عروض اليوم إذا في، وإلا «شو طابخين اليوم؟»)، وضغطة تانية بتنشري.</p>
-      <button class="btn big" type="button" id="qpGo" data-testid="qp-go">✨ جهّزي منشور اليوم</button>
-      <p class="what" id="qpWhat" hidden></p>
-      <img id="qpImg" alt="معاينة منشور اليوم" hidden>
-      <ol class="steps" id="qpSteps" hidden>
-        <li>اضغطي «📤 انشري على القناة» ← اختاري <b>واتساب</b>.</li>
-        <li>اختاري قناة <b>«شو طابخين اليوم؟ | جُمان»</b> ← إرسال.</li>
-        <li>إذا النص ما طلع تحت الصورة: اضغطي مطوّل والصقيه (هو منسوخ).</li>
-      </ol>
-      <div class="row" id="qpMore" hidden><button class="btn" type="button" id="qpEdit">✏️ بدّي أعدّل</button><button class="btn" type="button" id="qpCal" data-testid="qp-cal">⏰ ذكّريني كل يوم</button></div>
-    </section>
     <section class="card" id="fromJuman" hidden>
       <h2>📩 منشور جاهز من جُمان</h2>
       <img id="fjImg" alt="" class="fj-img"><p class="help" id="fjAt"></p>
@@ -221,7 +201,10 @@
     </section>
     <section class="card">
       <h2>📣 اعملي منشور</h2>
-      <p class="help">اختاري النوع والأصناف — الصورة والنص بيطلعوا جاهزين بالأسعار الصح. بعدين <b>«شاركي»</b> على إنستغرام أو واتساب.</p>
+      <!-- [V22.Z.6] منشور اليوم بضغطة: بيعبّي الخطوات تحت لحاله (عروض اليوم إذا في، وإلا «شو طابخين اليوم؟»)، والمعاينة والمشاركة هي نفسها. -->
+      <button class="btn solid qp-go" type="button" id="qpGo" data-testid="qp-go">✨ جهّزي منشور اليوم بضغطة</button>
+      <p class="help" id="qpWhat" hidden></p>
+      <p class="qp-or">أو اختاري بنفسك:</p>
       <div class="step">١ · شو المنشور؟</div>
       <div class="chips" id="pTpl"></div>
       <div class="two"><label class="f">العنوان<input id="pTitle" maxlength="40"></label><label class="f">سطر تحته<input id="pSub" maxlength="60"></label></div>
@@ -238,8 +221,10 @@
         <button class="btn solid" type="button" id="pShare" data-testid="post-share">📤 شاركي</button>
         <button class="btn" type="button" id="pSave">⬇️ نزّلي الصورة</button>
         <button class="btn" type="button" id="pCopy">📋 انسخي النص</button>
+        <button class="btn" type="button" id="qpCal" data-testid="qp-cal">⏰ ذكّريني كل يوم</button>
       </div>
-      <p class="help">إنستغرام بياخد الصورة بس — النص بينسخ لحاله، الصقيه تحت الصورة.</p>
+      <p class="help">إنستغرام بياخد الصورة بس — النص بينسخ لحاله، الصقيه تحت الصورة.
+        <b>للقناة:</b> «شاركي» ← واتساب ← قناة «شو طابخين اليوم؟ | جُمان» ← إرسال.</p>
     </section>
    </div>
 
@@ -1158,7 +1143,17 @@
     }
     return used;
   }
+  /**
+   * [V22.Z.6] بعد كل رسم بنحضّر ملف الصورة مسبقاً (post.file)، فـ«شاركي» بتفتح المشاركة فوراً من الضغطة نفسها.
+   * الآيفون ما بيفتح المشاركة إذا استنّينا الرسم بعد الضغطة.
+   */
   async function drawPost() {
+    post.file = null; $("pShare").classList.remove("ready");
+    await drawPostCore();
+    const n = drawPost.n, blob = await postBlob();
+    if (blob && n === drawPost.n && post.ids.length) { post.file = new File([blob], "juman-" + today() + ".jpg", { type: "image/jpeg" }); $("pShare").classList.add("ready"); }
+  }
+  async function drawPostCore() {
     const ticket = (drawPost.n = (drawPost.n || 0) + 1);   // آخر طلب رسم بيفوز (الكتابة السريعة بالعنوان)
     const cv = $("pCanvas"), W = 1080, H = post.size === "story" ? 1920 : 1080;
     fontReady ??= (document.fonts && document.fonts.load ? Promise.all([document.fonts.load(F(800, 40)), document.fonts.load(F(400, 40))]).catch(() => {}) : Promise.resolve());
@@ -1259,6 +1254,15 @@
   }
   async function sharePost() {
     if (!post.ids.length) { toast("زيدي صنف واحد على الأقل.", "err"); return; }
+    if (post.file) {   // [V22.Z.6] جاهز ⇒ بلا أي انتظار قبل share
+      const file = post.file, cap = $("pCap").value; copyText(cap);
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: cap, title: $("pTitle").value }).then(() => toast("✓ تمام — والنص منسوخ لو احتجتيه."))
+          .catch(e => { if (!e || e.name !== "AbortError") { download(file); toast("الصورة نزلت والنص انسخ ✓ — افتحي واتساب أو إنستغرام وزيديهم.", "ok", 6000); } });
+        return;
+      }
+      download(file); toast("الصورة نزلت والنص انسخ ✓ — افتحي واتساب أو إنستغرام وزيدي الصورة والصقي النص.", "ok", 6000); return;
+    }
     await drawPost(); const blob = await postBlob(); if (!blob) { toast("ما زبطت الصورة — جرّبي كمان مرة.", "err"); return; }
     const cap = $("pCap").value; await copyText(cap);
     const file = new File([blob], "juman-post.jpg", { type: "image/jpeg" });
@@ -1271,10 +1275,7 @@
   function download(blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "juman-post-" + today() + ".jpg"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
   async function savePost() { if (!post.ids.length) { toast("زيدي صنف واحد على الأقل.", "err"); return; } await drawPost(); const b = await postBlob(); if (b) { download(b); toast("الصورة نزلت ✓"); } }
 
-  // ---------- [V22.Z.6] منشور اليوم للقناة: ضغطة بتجهّز، وضغطة بتنشر ----------
-  // ليش ضغطتين؟ الجوال (خصوصاً آيفون) ما بيفتح «مشاركة» إلا مباشرة بعد ضغطة؛ والرسم بياخد ثانية (صور الأكل).
-  // فالأولى بترسم وبتحضّر الملف، والتانية بتفتح المشاركة فوراً بلا انتظار.
-  const qp = { file: null, cap: "", url: null };
+  // ---------- [V22.Z.6] منشور اليوم بضغطة: بيعبّي صانع المنشور نفسه (النوع · الأصناف · العنوان) ----------
   /** العرض شغّال اليوم (بأي ساعة)؟ — للمنشور الصبح، قبل ساعة العرض. */
   function offerToday(i) {
     const o = i.offer; if (!o || !o.active || !(o.price > 0 && o.price < i.price)) return false;
@@ -1303,29 +1304,14 @@
     if (offers.length) { pickTpl(isFri ? "friday" : "offers"); post.ids = offers; if (!isFri) { $("pTitle").value = "عروض اليوم"; $("pSub").value = "بس اليوم بجُمان"; } }
     else { pickTpl("day"); post.ids = dayPick(); $("pTitle").value = "شو طابخين اليوم؟"; $("pSub").value = "طازة من مطبخ جُمان 🤍"; }
     if (!post.ids.length) { toast("ما لقيت أصناف بصور تنفع للمنشور — زيدي صور للأصناف أو اختاري تحت.", "err", 6000); return; }
-    post.size = "sq"; post.layout = "auto"; post.capEdited = false; postUi();
-    await drawPost(); const blob = await postBlob();
-    if (!blob) { toast("ما زبطت الصورة — جرّبي كمان مرة.", "err"); return; }
-    qp.cap = $("pCap").value; qp.file = new File([blob], "juman-" + today() + ".jpg", { type: "image/jpeg" });
-    if (qp.url) URL.revokeObjectURL(qp.url); qp.url = URL.createObjectURL(blob);
-    $("qpImg").src = qp.url; $("qpImg").hidden = false;
-    $("qpWhat").textContent = (offers.length ? "🏷️ " : "🍽 ") + post.ids.map(id => (itemById(id) || {}).name).filter(Boolean).join(" · ");
-    $("qpWhat").hidden = false; $("qpSteps").hidden = false; $("qpMore").hidden = false;
-    const b = $("qpGo"); b.textContent = "📤 انشري على القناة"; b.classList.add("go"); b.dataset.ready = "1";
-    copyText(qp.cap);
+    post.size = "sq"; post.layout = "auto"; post.capEdited = false;
+    postUi();   // بيرسم وبيحضّر الملف — والمعاينة هي نفسها تحت
+    $("qpWhat").textContent = (offers.length ? "🏷️ " : "🍽 ") + post.ids.map(id => (itemById(id) || {}).name).filter(Boolean).join(" · ")
+      + " — شوفي المعاينة تحت واضغطي «📤 شاركي».";
+    $("qpWhat").hidden = false;
+    $("pCanvas").scrollIntoView({ behavior: "smooth", block: "center" });
   }
-  function qpShare() {
-    if (!qp.file) { qpPrepare(); return; }
-    // بلا await قبل share: الجوال بيعتبرها جاية من الضغطة نفسها.
-    if (navigator.canShare && navigator.canShare({ files: [qp.file] })) {
-      navigator.share({ files: [qp.file], text: qp.cap }).then(() => toast("✓ تمام — والنص منسوخ لو احتجتيه."))
-        .catch(e => { if (!e || e.name !== "AbortError") { download(qp.file); toast("الصورة نزلت والنص انسخ ✓ — افتحي القناة وزيديهم.", "ok", 6000); } });
-      return;
-    }
-    download(qp.file); copyText(qp.cap); toast("الصورة نزلت والنص انسخ ✓ — افتحي القناة بواتساب وزيدي الصورة والصقي النص.", "ok", 7000);
-  }
-  $("qpGo").onclick = () => ($("qpGo").dataset.ready ? qpShare() : qpPrepare());
-  $("qpEdit").onclick = () => { $("pTpl").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("qpGo").onclick = qpPrepare;
   /** تذكير يومي بتقويم الجوال: ملف .ics بيتكرر كل يوم الساعة 10 بتوقيت غزة، وفيه رابط هالصفحة. بلا سيرفر ولا إشعارات. */
   $("qpCal").onclick = () => {
     const link = new URL("./?tab=post", location.href).href, d = today().replace(/-/g, "");
