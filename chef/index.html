@@ -78,6 +78,16 @@
   .sticky-add { display: flex; gap: 8px; margin: 10px 0; }
   .sticky-add .btn { flex: 1; white-space: nowrap; padding: 0 8px; }
   .help { font-size: 14px; color: var(--ink2); }
+  /* [V22.Z.6] منشور القناة بضغطة: كرت فوق تبويب «منشور» */
+  .qp { background: linear-gradient(160deg, #3A2214, #55331F); color: #FBEFD9; border: 0; }
+  .qp h2 { color: var(--gold); margin: 0 0 4px; }
+  .qp .help { color: #E9D8BE; margin: 0 0 10px; }
+  .qp .btn.big { width: 100%; min-height: 56px; font-size: 18px; font-weight: 900; border-radius: 14px; background: var(--gold); border-color: var(--gold); color: #3A2214; }
+  .qp .btn.big.go { background: #25D366; border-color: #25D366; color: #fff; }
+  .qp .what { margin: 10px 0 0; font-size: 14px; color: #F3E3C8; }
+  .qp img { display: block; width: 100%; max-width: 360px; margin: 10px auto 0; border-radius: 12px; }
+  .qp .row .btn { flex: 1; min-height: 44px; background: transparent; color: #FBEFD9; border-color: rgba(251,239,217,.45); }
+  .qp .steps { margin: 8px 0 0; padding-inline-start: 1.2rem; font-size: 14px; color: #E9D8BE; line-height: 1.8; }
   /* [V21.40] الباقات · متى يُعرض · عروض خلص وقتها · بلا نت */
   .tag.time { background: #EAF1F7; color: #2C5A7A; } .tag.end { background: #FBE7E4; color: var(--danger); } .tag.off { background: #EEE; color: #555; } .tag.offer { background: #FBE7E4; color: #B3261E; }
   details.box { border: 1.5px solid var(--line); border-radius: 14px; background: #fff; margin: 12px 0; }
@@ -190,6 +200,20 @@
 
    <!-- [V22.Z.4] منشور جاهز للسوشال: صورة حلوة + نص بالأسعار الصح — «شاركي» بضغطة -->
    <div class="tab" id="tabPost" hidden>
+    <!-- [V22.Z.6] طلب المالك: منشور القناة كل يوم بأقل ضغطات — جُمان بيختار الأصناف ويرسم ويكتب، وانتِ بتنشري. -->
+    <section class="card qp" id="qpCard" data-testid="qp-card">
+      <h2>📢 منشور اليوم للقناة</h2>
+      <p class="help">ضغطة بتجهّز الصورة والنص لحالهم (عروض اليوم إذا في، وإلا «شو طابخين اليوم؟»)، وضغطة تانية بتنشري.</p>
+      <button class="btn big" type="button" id="qpGo" data-testid="qp-go">✨ جهّزي منشور اليوم</button>
+      <p class="what" id="qpWhat" hidden></p>
+      <img id="qpImg" alt="معاينة منشور اليوم" hidden>
+      <ol class="steps" id="qpSteps" hidden>
+        <li>اضغطي «📤 انشري على القناة» ← اختاري <b>واتساب</b>.</li>
+        <li>اختاري قناة <b>«شو طابخين اليوم؟ | جُمان»</b> ← إرسال.</li>
+        <li>إذا النص ما طلع تحت الصورة: اضغطي مطوّل والصقيه (هو منسوخ).</li>
+      </ol>
+      <div class="row" id="qpMore" hidden><button class="btn" type="button" id="qpEdit">✏️ بدّي أعدّل</button><button class="btn" type="button" id="qpCal" data-testid="qp-cal">⏰ ذكّريني كل يوم</button></div>
+    </section>
     <section class="card" id="fromJuman" hidden>
       <h2>📩 منشور جاهز من جُمان</h2>
       <img id="fjImg" alt="" class="fj-img"><p class="help" id="fjAt"></p>
@@ -1247,8 +1271,78 @@
   function download(blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "juman-post-" + today() + ".jpg"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
   async function savePost() { if (!post.ids.length) { toast("زيدي صنف واحد على الأقل.", "err"); return; } await drawPost(); const b = await postBlob(); if (b) { download(b); toast("الصورة نزلت ✓"); } }
 
+  // ---------- [V22.Z.6] منشور اليوم للقناة: ضغطة بتجهّز، وضغطة بتنشر ----------
+  // ليش ضغطتين؟ الجوال (خصوصاً آيفون) ما بيفتح «مشاركة» إلا مباشرة بعد ضغطة؛ والرسم بياخد ثانية (صور الأكل).
+  // فالأولى بترسم وبتحضّر الملف، والتانية بتفتح المشاركة فوراً بلا انتظار.
+  const qp = { file: null, cap: "", url: null };
+  /** العرض شغّال اليوم (بأي ساعة)؟ — للمنشور الصبح، قبل ساعة العرض. */
+  function offerToday(i) {
+    const o = i.offer; if (!o || !o.active || !(o.price > 0 && o.price < i.price)) return false;
+    const a = o.avail || {}, t = today();
+    if (a.dateFrom && (t < a.dateFrom || t > (a.dateTo || a.dateFrom))) return false;
+    return !(a.days && !a.days.includes(new Date().getDay()));
+  }
+  /** «شو طابخين اليوم؟»: 3 وجبات بصور، بتتبدّل كل يوم لحالها (ما بيتكرر نفس المنشور). */
+  function dayPick() {
+    const ok = i => !i.archived && i.visible && !i.off && !ended(i) && !notYet(i) && !i.combo && photoOf(i);
+    const catName = id => (view.cats.find(c => c.id === id) || {}).name || "";
+    const isFri = new Date().getDay() === 5;
+    const meal = i => /وجب|شرقي|غربي|الجمعة|طبخ|مشاوي|ساندو/.test(catName(i.cid)) && (isFri || !/الجمعة/.test(catName(i.cid)));
+    let pool = view.items.filter(i => ok(i) && meal(i));
+    if (pool.length < 3) pool = view.items.filter(ok);
+    pool.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+    if (!pool.length) return [];
+    const n = Math.floor(Date.parse(today()) / 864e5), k = Math.min(3, pool.length), start = (n * k) % pool.length;
+    return Array.from({ length: k }, (_, j) => pool[(start + j) % pool.length].id);
+  }
+  async function qpPrepare() {
+    if (!view.items.length) { toast("الأصناف لسّا ما نزلت — استني ثانية وجرّبي.", "err"); return; }
+    const offers = view.items.filter(i => !i.archived && i.visible && !i.off && !ended(i) && offerToday(i))
+      .sort((a, b) => (b.price - b.offer.price) - (a.price - a.offer.price)).slice(0, 4).map(i => i.id);
+    const isFri = new Date().getDay() === 5;
+    if (offers.length) { pickTpl(isFri ? "friday" : "offers"); post.ids = offers; if (!isFri) { $("pTitle").value = "عروض اليوم"; $("pSub").value = "بس اليوم بجُمان"; } }
+    else { pickTpl("day"); post.ids = dayPick(); $("pTitle").value = "شو طابخين اليوم؟"; $("pSub").value = "طازة من مطبخ جُمان 🤍"; }
+    if (!post.ids.length) { toast("ما لقيت أصناف بصور تنفع للمنشور — زيدي صور للأصناف أو اختاري تحت.", "err", 6000); return; }
+    post.size = "sq"; post.layout = "auto"; post.capEdited = false; postUi();
+    await drawPost(); const blob = await postBlob();
+    if (!blob) { toast("ما زبطت الصورة — جرّبي كمان مرة.", "err"); return; }
+    qp.cap = $("pCap").value; qp.file = new File([blob], "juman-" + today() + ".jpg", { type: "image/jpeg" });
+    if (qp.url) URL.revokeObjectURL(qp.url); qp.url = URL.createObjectURL(blob);
+    $("qpImg").src = qp.url; $("qpImg").hidden = false;
+    $("qpWhat").textContent = (offers.length ? "🏷️ " : "🍽 ") + post.ids.map(id => (itemById(id) || {}).name).filter(Boolean).join(" · ");
+    $("qpWhat").hidden = false; $("qpSteps").hidden = false; $("qpMore").hidden = false;
+    const b = $("qpGo"); b.textContent = "📤 انشري على القناة"; b.classList.add("go"); b.dataset.ready = "1";
+    copyText(qp.cap);
+  }
+  function qpShare() {
+    if (!qp.file) { qpPrepare(); return; }
+    // بلا await قبل share: الجوال بيعتبرها جاية من الضغطة نفسها.
+    if (navigator.canShare && navigator.canShare({ files: [qp.file] })) {
+      navigator.share({ files: [qp.file], text: qp.cap }).then(() => toast("✓ تمام — والنص منسوخ لو احتجتيه."))
+        .catch(e => { if (!e || e.name !== "AbortError") { download(qp.file); toast("الصورة نزلت والنص انسخ ✓ — افتحي القناة وزيديهم.", "ok", 6000); } });
+      return;
+    }
+    download(qp.file); copyText(qp.cap); toast("الصورة نزلت والنص انسخ ✓ — افتحي القناة بواتساب وزيدي الصورة والصقي النص.", "ok", 7000);
+  }
+  $("qpGo").onclick = () => ($("qpGo").dataset.ready ? qpShare() : qpPrepare());
+  $("qpEdit").onclick = () => { $("pTpl").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  /** تذكير يومي بتقويم الجوال: ملف .ics بيتكرر كل يوم الساعة 10 بتوقيت غزة، وفيه رابط هالصفحة. بلا سيرفر ولا إشعارات. */
+  $("qpCal").onclick = () => {
+    const link = new URL("./?tab=post", location.href).href, d = today().replace(/-/g, "");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Juman//Chef//AR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+      "UID:juman-channel-post-daily@mkcit.github.io", "DTSTAMP:" + d + "T080000Z",
+      "DTSTART;TZID=Asia/Gaza:" + d + "T100000", "DURATION:PT10M", "RRULE:FREQ=DAILY",
+      "SUMMARY:📢 منشور اليوم لقناة جُمان", "DESCRIPTION:افتحي لوحة الشيف ← منشور ← جهّزي ← انشري على القناة\\n" + link, "URL:" + link,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:منشور اليوم لقناة جُمان", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "juman-channel-reminder.ics";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast("افتحي الملف اللي نزل ← «إضافة للتقويم» — كل يوم الساعة 10 بيذكّرك.", "ok", 7000);
+  };
+
   // أول فتحة: آخر تبويب كانت عليه
-  (() => { let t = "tabItems"; try { t = localStorage.getItem(TAB) || t; } catch {} if (!$(t)) t = "tabItems"; showTab(t); })();
+  (() => { let t = "tabItems"; try { t = localStorage.getItem(TAB) || t; } catch {}
+    if (new URLSearchParams(location.search).get("tab") === "post") t = "tabPost";   // [V22.Z.6] رابط التذكير بيفتح «منشور» مباشرة
+    if (!$(t)) t = "tabItems"; showTab(t); })();
 
   /** [V22.S] منشور بعته محمد من جُمان («ابعته لبسمة») — بيبيّن فوق لو عمره أقل من 3 أيام. */
   const FJ = "juman-chef-fj-hidden";
