@@ -390,10 +390,15 @@
     return d.length >= 11 ? d : "";
   }
 
+  const MENU_CACHE = "juman-ig-menu";
+  let fromCache = false;
   async function load() {
     try {
       const [m0, s, , chef] = await Promise.all([
-        fetch("../menu.json", { cache: "no-cache" }).then(r => r.json()),
+        // [V22.Z.7] مينيو واحد: نسخة محفوظة على الجوال — النت الضعيف بالمطعم ما بيوقّف المينيو (كانت ميزة مينيو الطاولات القديم)
+        fetch("../menu.json", { cache: "no-cache" }).then(r => r.json())
+          .then(j => { try { localStorage.setItem(MENU_CACHE, JSON.stringify(j)); } catch (e) { } return j; })
+          .catch(err => { try { const c = JSON.parse(localStorage.getItem(MENU_CACHE) || "null"); if (c && c.cats) { fromCache = true; return c; } } catch (e) { } throw err; }),
         fetch("settings.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({})),
         fetch("photos.json").then(r => r.ok ? r.json() : {}).then(x => { photos = x || {}; }).catch(() => {}),   // الصور اختيارية
         window.JumanChef ? JumanChef.load("../").catch(() => null) : null   // [V21.39] تعديلات الشيف
@@ -418,6 +423,7 @@
       for (const id of Object.keys(cart)) { const it = items.find(x => x.id === id); if (!ordering() || !it || it.off || !(cart[id] > 0)) delete cart[id]; }
       if (!ordering()) { $("how").hidden = true; store.set(cart); }
       header(); cats(m.cats || []); dishes(); render(); bar(); showState();
+      if (fromCache) { const n = document.createElement("p"); n.className = "closed"; n.setAttribute("role", "status"); n.textContent = "📴 النت ضعيف — هاي آخر نسخة من المينيو محفوظة على جوالك. الأسعار ممكن تكون اتغيّرت."; $("closed").after(n); }
       setInterval(showState, 60000);   // تُفتح وتُسكّر الطلبات مع الساعة دون إعادة تحميل
       setInterval(() => { if (offers()) { render(); bar(); if ($("dlg").open) sheet(); } }, 60000);   // [V22.Z.4] العرض بيبلّش ويخلص لحاله
     } catch (e) {
