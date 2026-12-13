@@ -557,6 +557,14 @@
    "archived": true,
    "id": "mxlic2phlickv6",
    "at": "2026-12-13T07:13:33.365Z"
+  },
+  {
+   "t": "item-edit",
+   "ref": "4",
+   "price": 17,
+   "was_price": 15,
+   "id": "mxlid8jifjj136",
+   "at": "2026-12-13T07:14:27.582Z"
   }
  ]
 }
