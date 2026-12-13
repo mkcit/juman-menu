@@ -12,5 +12,11 @@
  "orderFrom": "09:00",
  "orderTo": "09:00",
  "pauseNote": "النظام قيد التطوير - نسعد دائما بخدمتكم",
- "instagram": "juman.olive"
+ "instagram": "juman.olive",
+ "closedOn": "",
+ "closedNote": "",
+ "preorder": true,
+ "cutoff": "12:00",
+ "pickFrom": "",
+ "pickTo": ""
 }
