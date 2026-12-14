@@ -35,22 +35,27 @@
   .wrap { max-width: 560px; margin: 0 auto; }
 
   /* ---------- الرأس ---------- */
-  .hero { background: radial-gradient(120% 90% at 50% 0%, #55331F 0%, #3A2214 60%, #2A180D 100%); color: var(--gold);
-          border-radius: 0 0 28px 28px; padding: 26px 16px 22px; text-align: center; }
-  .hero img { width: 112px; height: auto; display: block; margin: 0 auto 6px; filter: drop-shadow(0 4px 12px rgba(0,0,0,.25)); }
-  .hero .tag { color: #EAD3B5; font-size: 15px; margin: 0 0 12px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 14px; padding: 0; list-style: none; }
-  .chips li { border: 1px solid rgba(226,184,135,.45); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; color: #F1DCC2; }
-  .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  /* [V22.Z.9] رأس بسطر واحد (كان ~560 بكسل قبل أول طبق): الشعار والاسم وحالة الطلبات — والساعات والموقع وواتساب نزلوا لآخر الصفحة */
+  .hero { background: linear-gradient(135deg, #55331F, #3A2214 70%); color: var(--gold); border-radius: 0 0 20px 20px;
+          padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  .hero img { width: 38px; height: auto; display: block; flex: none; }
+  .hero .hn { flex: 1; min-width: 0; }
+  .hero h1 { margin: 0; font-size: 18px; line-height: 1.3; color: var(--gold); }
+  .hero .tag { color: #EAD3B5; font-size: 13px; margin: 0; }
+  .hero .st { flex: none; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: rgba(255,255,255,.12); color: #F1DCC2; white-space: nowrap; }
+  .hero .st.ok { background: #E3F1E8; color: #1F6B3E; }
+  .hero .st.shut { background: #FBE9E6; color: #8E2F1F; }
+  .how { margin: 8px 16px 0; font-size: 14px; color: var(--ink2); text-align: center; }
+  .how b { color: var(--brown); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 12px; padding: 0; list-style: none; }
+  .chips li { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; color: var(--ink2); }
+  .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 0 0 12px; }
   .act { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 14px;
          text-decoration: none; font-weight: 700; border: 0; cursor: pointer; }
-  .act.wa { background: var(--gold); color: var(--brown); }
-  .act.map { background: transparent; color: var(--gold); border: 1.5px solid var(--gold); }
+  .act.wa { background: var(--brown); color: var(--gold); }
+  .act.map { background: transparent; color: var(--brown); border: 1.5px solid var(--brown); }
   .act svg { width: 20px; height: 20px; flex: none; }
-
-  .how { margin: 14px 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
-         font-size: 14.5px; color: var(--ink2); box-shadow: var(--shadow); }
-  .how b { color: var(--brown); }
+  .svc { margin: 0 0 10px; color: var(--ink2); }
 
   /* ---------- البحث والأقسام ---------- */
   .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 16px 8px; }
@@ -65,41 +70,63 @@
   .cat.on { background: var(--brown); color: var(--gold); border-color: var(--brown); }
 
   /* ---------- الأصناف ---------- */
+  /* [V22.Z.9] المينيو المختصر: 6 مجموعات بدل 13 · سطر بدل كرت · السعر بعمود هادي بلا ₪ (مكتوبة مرّة فوق) · الوصف سطرين بالكتير
+     · أول 5 و«عرض الكل» · «خلص اليوم» سطر بآخر المجموعة · «⭐ اختيارات جُمان» بصور كبيرة بس */
   main { padding: 0 16px; }
-  section.grp { scroll-margin-top: 120px; }
-  .grp h2 { display: flex; align-items: center; gap: 10px; color: var(--gold2); font-size: 19px; margin: 18px 0 8px; }
-  .grp h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  .item { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-          padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(58,34,20,.05); }
+  section.grp { scroll-margin-top: 112px; }
+  .grp h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; color: var(--brown); font-size: 19px; margin: 20px 0 8px; }
+  .grp h2 small { color: var(--ink2); font-size: 13px; font-weight: 600; }
+  .grp .h3 { color: var(--gold2); font-size: 15.5px; margin: 14px 0 6px; }
+  .cur { margin: 0 16px; font-size: 12.5px; color: var(--ink2); }
+  .subs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 8px; }
+  .subs::-webkit-scrollbar { display: none; }
+  .sub-c { flex: none; border: 1px solid var(--line); background: transparent; color: var(--ink2); border-radius: 999px; padding: 4px 13px;
+           font-size: 14px; font-weight: 600; cursor: pointer; }
+  .sub-c.on { background: var(--gold); border-color: var(--gold); color: var(--brown); }
+  .list { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 12px; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid #F1E7D8; }
+  .item:last-child { border-bottom: 0; }
   .item .txt { flex: 1; min-width: 0; }
-  .item .nm { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
-  .item .sub { color: var(--ink2); font-size: 13.5px; }
-  .item .pr { color: var(--brown); font-weight: 800; font-size: 16px; white-space: nowrap; }
+  .item .top { display: flex; align-items: baseline; gap: 10px; }
+  .item .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+  .item .pr { flex: none; color: var(--brown); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .item .sub, .star .sub { color: var(--ink2); font-size: 13.5px; line-height: 1.5;
+                          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .item .days { color: #4E5A24; font-size: 12.5px; font-weight: 700; }
-  .item.notday { opacity: .55; }
+  .item.notday { opacity: .6; }
   .item.notday .days { color: #B5442A; }
-  .item .days.offer { color: #B5442A; font-weight: 800; }
+  .days.offer { color: #B5442A; font-weight: 800; font-size: 12.5px; }
+  .days.gone1 { color: var(--danger); }
+  .item.off { opacity: .55; }
+  .cam { border: 0; background: none; padding: 0 3px; font-size: 14px; cursor: zoom-in; vertical-align: 1px; }
   /* [V21.38] التشطيب الأحمر الخفيف: إيحاء الخصم بكل مكان */
   s.was { color: #8a7f6c; font-weight: 600; text-decoration: line-through; text-decoration-color: rgba(181,68,42,.8); text-decoration-thickness: 2px; }
-  .item .pr .was { font-size: 13.5px; margin-inline-start: 6px; }
-  .dish s.was, .zoom s.was { font-size: .85em; margin-inline-start: 6px; }
-  .item .pr .save { display: inline-block; margin-inline-start: 6px; font-size: 12px; font-weight: 800; color: #fff; background: #B5442A; border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
-  .item.off { opacity: .55; }
-  .item .ph { flex: none; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; cursor: zoom-in; background: var(--line); }
-  .dishes { display: flex; gap: 10px; overflow-x: auto; padding: 4px 16px 6px; scrollbar-width: none; }
-  .dishes::-webkit-scrollbar { display: none; }
-  .dish { flex: none; width: 140px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; cursor: zoom-in; padding: 0; text-align: right; color: var(--ink); font: inherit; }
-  .dish img { display: block; width: 140px; height: 105px; object-fit: cover; }
-  .dish span { display: block; padding: 6px 10px 8px; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dish small { color: var(--brown); font-weight: 800; }
-  .dishes-h { color: var(--gold2); font-size: 19px; margin: 14px 16px 6px; }
+  .pr .was { display: inline-block; font-size: .85em; margin-inline-end: 6px; }   /* inline-block ⇒ الرقمين ما بيلزقوا ببعض (105100) */
+  .zoom s.was { font-size: .85em; margin-inline-start: 6px; }
+  .more, .nd { display: block; width: 100%; margin: 8px 0 0; min-height: 42px; border: 1px dashed var(--gold2); border-radius: 12px; background: transparent;
+               color: var(--brown); font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+  .nd { border-style: solid; border-color: var(--line); color: var(--ink2); font-weight: 600; }
+  .nd-list { margin-top: 8px; }
+  .gone { margin: 8px 4px 0; font-size: 13px; color: var(--ink2); }
+  .stars { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; }
+  .stars::-webkit-scrollbar { display: none; }
+  .star { flex: none; width: 76%; max-width: 290px; scroll-snap-align: start; background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+          overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .star img { display: block; width: 100%; aspect-ratio: 16 / 11; object-fit: cover; background: var(--line); cursor: zoom-in; }
+  .star .sb { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .star .nm { font-weight: 800; font-size: 16.5px; }
+  .star .ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .star .pr { color: var(--brown); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
   .zoom { position: fixed; inset: 0; z-index: 30; background: rgba(20,10,5,.9); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 10px; }
   .zoom img { max-width: 100%; max-height: 72vh; border-radius: 16px; object-fit: contain; }
   .zoom b { color: #fff; font-size: 18px; }
+  .zoom .zb { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   .zoom button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--gold); color: var(--brown); font: inherit; font-weight: 800; cursor: pointer; }
-  .item.off .pr::after { content: " · غير متوفر حالياً"; font-weight: 500; font-size: 12.5px; color: var(--danger); }
-  .add { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--brown); color: var(--gold);
-         font-size: 24px; line-height: 1; cursor: pointer; }
+  .zoom button.alt { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
+  .ctl { flex: none; }
+  .add { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--brown); color: var(--gold);
+         font-size: 23px; line-height: 1; cursor: pointer; }
+  .add.wide { width: auto; padding: 0 14px; font-size: 15px; font-weight: 800; }
   .step { flex: none; display: inline-flex; align-items: center; gap: 4px; background: var(--brown); border-radius: 12px; padding: 3px; }
   .step button { width: 38px; height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--gold); font-size: 22px; cursor: pointer; }
   .step b { min-width: 22px; text-align: center; color: #fff; }
@@ -194,20 +221,12 @@
 <body>
 <div class="wrap">
   <header class="hero">
-    <picture><source srcset="logo.webp" type="image/webp"><img src="logo.png" alt="جُمان — مطعم وكافيه" width="141" height="180" fetchpriority="high"></picture>
-    <p class="tag" id="tag">مطعم وكافيه</p>
-    <ul class="chips" id="chips"></ul>
-    <div class="actions">
-      <a class="act wa" id="waTop" href="#" target="_blank" rel="noopener" hidden>
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>
-        راسلنا على واتساب</a>
-      <a class="act map" id="map" href="#" target="_blank" rel="noopener" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        موقعنا</a>
-    </div>
+    <picture><source srcset="logo.webp" type="image/webp"><img src="logo.png" alt="" width="141" height="180" fetchpriority="high"></picture>
+    <div class="hn"><h1>جُمان</h1><p class="tag" id="tag">مطعم وكافيه</p></div>
+    <span class="st" id="stPill" role="status" hidden></span>
   </header>
 
-  <p class="how" id="how"><b>كيف تطلب؟</b> اختار أصنافك، بيطلعلك المجموع، وابعت الطلب على واتساب أو إنستغرام — <b>وطلبك بيتأكّد لما المطعم يرد عليك.</b></p>
+  <p class="how" id="how">اختار أكلك واضغط <b>+</b>، وبعدين <b>«أكمل»</b> تحت لترسل طلبك.</p>
   <p class="daybar" id="dayBar" role="status" data-testid="day-bar" hidden></p>
   <p class="closed" id="closed" role="status" hidden></p>
 
@@ -219,9 +238,21 @@
     <nav class="cats" id="cats" aria-label="أقسام المينيو"></nav>
   </div>
 
-  <div id="dishWrap" hidden><h2 class="dishes-h">من أطباقنا</h2><div class="dishes" id="dishes"></div></div>
+  <p class="cur">الأسعار بالشيكل ₪</p>
   <main id="menu"><p class="empty">جارٍ تحميل المينيو…</p></main>
-  <footer>جُمان · مطعم وكافيه<span id="foot"></span><br>الأسعار بالشيكل، وقد تتغيّر — المطعم بيأكّد السعر بالرد.</footer>
+  <footer>
+    <ul class="chips" id="chips"></ul>
+    <div class="actions">
+      <a class="act wa" id="waTop" href="#" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>
+        راسلنا على واتساب</a>
+      <a class="act map" id="map" href="#" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        موقعنا</a>
+    </div>
+    <p class="svc" id="svc" hidden></p>
+    جُمان · مطعم وكافيه<span id="foot"></span><br>الأسعار بالشيكل، وقد تتغيّر — المطعم بيأكّد السعر بالرد.
+  </footer>
 </div>
 
 <div class="cartbar" id="cartbar">
@@ -376,6 +407,13 @@
   function showState() {
     dayBar(); preorderBox();
     const st = ordersState();
+    // [V22.Z.9] حالة الطلبات بالرأس (بدل صندوق «كيف تطلب» الكبير)
+    const pill = $("stPill");
+    if (closedToday()) { pill.textContent = "⛔ مسكّرين اليوم"; pill.className = "st shut"; pill.hidden = false; }
+    else if (ordering()) { pill.textContent = st.open ? "🟢 بنستقبل الطلبات" : "⏸️ الطلبات موقوفة"; pill.className = "st " + (st.open ? "ok" : "shut"); pill.hidden = false; }
+    else pill.hidden = true;
+    $("how").hidden = !ordering() || !st.open;   // مسكّرين أو الطلبات موقوفة ⇒ ما في «اضغط أكمل»
+    if (render.morning !== undefined && render.morning !== isMorning()) render();   // الإفطار بيطلع فوق الصبح بس
     $("closed").textContent = st.why; $("closed").hidden = st.open || !ordering();
     $("waTop").hidden = !(ordering() && st.open && waNumber(settings.whatsapp));   // الطلبات موقوفة أو برّا الساعات ⇒ لا «راسلنا على واتساب»
     if ($("dlg").open) sheet();
@@ -439,7 +477,9 @@
       // سلةٌ قديمة فيها صنفٌ اختفى أو صار غير متوفر ⇒ تُنظَّف
       for (const id of Object.keys(cart)) { const it = items.find(x => x.id === id); if (!ordering() || !it || it.off || !(cart[id] > 0)) delete cart[id]; }
       if (!ordering()) { $("how").hidden = true; store.set(cart); }
-      header(); cats(m.cats || []); dishes(); render(); bar(); showState();
+      const svc = items.filter(it => groupOf(it.cat) === "svc");   // [V22.Z.9] «خدمات المكان» سطر بآخر الصفحة
+      if (svc.length) { $("svc").textContent = "خدمات المكان: " + svc.map(it => it.name + " " + fmt(it.price) + " ₪").join(" · "); $("svc").hidden = false; }
+      header(); render(); bar(); showState();
       if (fromCache) { const n = document.createElement("p"); n.className = "closed"; n.setAttribute("role", "status"); n.textContent = "📴 النت ضعيف — هاي آخر نسخة من المينيو محفوظة على جوالك. الأسعار ممكن تكون اتغيّرت."; $("closed").after(n); }
       setInterval(showState, 60000);   // تُفتح وتُسكّر الطلبات مع الساعة دون إعادة تحميل
       setInterval(() => { if (offers()) { render(); bar(); if ($("dlg").open) sheet(); } }, 60000);   // [V22.Z.4] العرض بيبلّش ويخلص لحاله
@@ -457,7 +497,7 @@
     const lines = (settings.hours || []).filter(h => !/مساحة/.test(h));
     if (space && Number(space.hourPrice) > 0) lines.push((space.name || "مساحة العمل") + " " + fmt(Number(space.hourPrice)) + " ₪ للساعة");
     for (const h of lines) { const li = document.createElement("li"); li.textContent = h; $("chips").appendChild(li); }
-    if (settings.note) $("how").innerHTML = "<b>كيف تطلب؟</b> " + escapeHtml(settings.note);
+    if (settings.note) $("how").textContent = settings.note;
     const wa = waNumber(settings.whatsapp);
     if (wa && ordering()) { $("waTop").href = "https://wa.me/" + wa + "?text=" + encodeURIComponent("مرحباً جُمان، عندي سؤال:"); }   // يظهر من showState: بس لما الطلبات مفتوحة
     if (settings.mapsUrl) { $("map").href = settings.mapsUrl; $("map").hidden = false; }
@@ -469,36 +509,132 @@
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
-  function cats(list) {
-    const nav = $("cats"); nav.innerHTML = "";
-    const all = document.createElement("button"); all.className = "cat on"; all.type = "button"; all.textContent = "الكل";
-    all.onclick = () => { window.scrollTo({ top: 0, behavior: "smooth" }); mark(all); };
-    nav.appendChild(all);
-    list.forEach((c, i) => {
-      const b = document.createElement("button"); b.className = "cat"; b.type = "button"; b.textContent = c.name;
-      b.onclick = () => { $("q").value = ""; render(); const sec = document.getElementById("g" + i); if (sec) sec.scrollIntoView({ behavior: "smooth" }); mark(b); };
-      nav.appendChild(b);
-    });
+  const el = (tag, cls) => { const x = document.createElement(tag); if (cls) x.className = cls; return x; };
+  /* [V22.Z.9] 13 تصنيف ⇒ 6 مجموعات. التصنيف نفسه بيضل زرّ صغير جوّا مجموعته (ساخنة · باردة · عصائر).
+     تصنيف اسمه مش معروف ⇒ مجموعة لحاله بآخر المينيو (ما بيضيع إشي). */
+  const GROUPS = { meals: ["الوجبات الرئيسية", "الوجبات"], bfast: ["الإفطار", "الإفطار"], apps: ["المقبلات", "المقبلات"],
+                   sweet: ["الحلو", "الحلو"], drinks: ["المشروبات", "المشروبات"] };
+  function groupOf(cat) {
+    const c = norm(cat);
+    if (/خدم|شحن/.test(c)) return "svc";
+    if (/باقات|باقه|باكيج|عروض/.test(c)) return "bundle";
+    if (/افطار|فطور|ترويقه/.test(c)) return "bfast";
+    if (/حلو|سينابون|بامبوليني|كريب|كنافه|وافل|كيك/.test(c)) return "sweet";
+    if (/مشروب|عصائر|عصير|قهوه|سموذي|موهيتو/.test(c)) return "drinks";
+    if (/مقبلات|سلطات|سلطه|سناك|شوربه/.test(c)) return "apps";
+    if (/وجبات|وجبه|شرقي|غربي|رئيسي|مشاوي|طبخ|غدا/.test(c)) return "meals";
+    return "x:" + cat;
+  }
+  const isMorning = () => { const m = gazaMinutes(); return m >= 360 && m < 690; };   // 6:00–11:30
+  const notDay = it => Array.isArray(it.days) && !it.days.includes(new Date().getDay());
+  const sameText = list => (list.length && list[0] && list.every(t => t === list[0])) ? list[0] : "";
+  const subName = c => c.replace(/^(مشروبات|وجبات)\s+/, "").replace(/\s+طبيعية$/, "");
+  const LIMIT = 5;
+  const view = { sub: {}, open: {}, nd: {} };   // المجموعة ⇒ التصنيف المختار · «عرض الكل» · «مش اليوم»
+  function layout() {
+    const by = new Map();
+    for (const it of items) { const g = groupOf(it.cat); if (g === "svc" || g === "bundle") continue; if (!by.has(g)) by.set(g, []); const s = by.get(g); if (!s.includes(it.cat)) s.push(it.cat); }
+    const order = ["meals", "apps", "sweet", "drinks"];
+    order.splice(isMorning() ? 0 : 1, 0, "bfast");
+    const out = [];
+    for (const k of order) if (by.has(k)) out.push({ k, t: GROUPS[k][0], chip: GROUPS[k][1], subs: by.get(k) });
+    for (const [k, subs] of by) if (k.startsWith("x:")) out.push({ k, t: k.slice(2), chip: k.slice(2), subs });
+    return out;
+  }
+  /** «⭐ اختيارات جُمان»: من الإعدادات (featured — لوحة الشيف) · وبلاها: الوجبات والباقات اللي إلها صور، الأغلى أول (مرجع سعري). */
+  function starList() {
+    const ok = it => !it.off && !notDay(it);
+    const want = Array.isArray(settings.featured) ? settings.featured.map(String) : [];
+    if (want.length) return want.map(n => items.find(i => i.name === n)).filter(i => i && ok(i)).slice(0, 5);
+    const g = it => groupOf(it.cat);
+    const pick = items.filter(it => ok(it) && photoOf(it.name) && (g(it) === "meals" || g(it) === "bundle")).sort((a, b) => b.price - a.price);
+    if (pick.length < 3) pick.push(...items.filter(it => ok(it) && photoOf(it.name) && !pick.includes(it) && !["drinks", "svc"].includes(g(it))).sort((a, b) => b.price - a.price));
+    return pick.slice(0, 4);
+  }
+  function nav(lay, hasStars) {
+    const box = $("cats"), sig = (hasStars ? "s|" : "") + lay.map(g => g.k).join("|");
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig; box.innerHTML = "";
+    const add = (t, id) => {
+      const b = el("button", "cat"); b.type = "button"; b.textContent = t;
+      b.onclick = () => { if ($("q").value) { $("q").value = ""; render(); } const s = document.getElementById(id); if (s) s.scrollIntoView({ behavior: "smooth" }); mark(b); };
+      box.appendChild(b);
+    };
+    if (hasStars) add("⭐ اختيارات", "gStar");
+    lay.forEach((g, i) => add(g.chip, "g" + i));
   }
   function mark(btn) { document.querySelectorAll(".cat").forEach(x => x.classList.toggle("on", x === btn)); }
 
   function render() {
-    const q = norm($("q").value);
-    const groups = [];
-    for (const it of items) {
-      if (q && !norm(it.name + " " + it.sub + " " + it.cat).includes(q)) continue;
-      let g = groups.find(x => x.cat === it.cat); if (!g) groups.push(g = { cat: it.cat, list: [] });
-      g.list.push(it);
+    render.morning = isMorning();
+    const q = norm($("q").value), main = $("menu");
+    main.innerHTML = "";
+    if (q) {   // البحث: كل اللي بيطابق، بلا طيّ
+      const hits = items.filter(it => norm(it.name + " " + it.sub + " " + it.cat).includes(q));
+      if (!hits.length) { main.innerHTML = '<p class="empty">ما في صنف بهالاسم.</p>'; return; }
+      const sec = el("section", "grp"); sec.innerHTML = "<h2>نتائج البحث <small>(" + hits.length + ")</small></h2>";
+      const l = el("div", "list"); hits.forEach(it => l.appendChild(row(it))); sec.appendChild(l); main.appendChild(sec);
+      return;
     }
-    const catNames = [...new Set(items.map(i => i.cat))];
-    const main = $("menu"); main.innerHTML = "";
-    if (!groups.length) { main.innerHTML = '<p class="empty">ما في صنف بهالاسم.</p>'; return; }
-    for (const g of groups) {
-      const sec = document.createElement("section"); sec.className = "grp"; sec.id = "g" + catNames.indexOf(g.cat);
-      sec.innerHTML = "<h2>" + escapeHtml(g.cat) + "</h2>";
-      for (const it of g.list) sec.appendChild(row(it));
+    const st = starList();
+    const bundles = items.filter(it => groupOf(it.cat) === "bundle" && !it.off && !notDay(it) && !st.includes(it));
+    if (st.length || bundles.length) {
+      const sec = el("section", "grp"); sec.id = "gStar";
+      sec.innerHTML = "<h2>⭐ اختيارات جُمان</h2>";
+      if (st.length) { const box = el("div", "stars"); st.forEach((it, i) => box.appendChild(card(it, i === 0))); sec.appendChild(box); }
+      if (bundles.length) {
+        const h = el("h3", "h3"); h.textContent = "وفّر مع الباقات"; sec.appendChild(h);
+        const l = el("div", "list"); bundles.forEach(it => l.appendChild(row(it))); sec.appendChild(l);
+      }
       main.appendChild(sec);
     }
+    const lay = layout();
+    lay.forEach((g, i) => main.appendChild(group(g, i)));
+    nav(lay, !!(st.length || bundles.length));
+  }
+
+  function group(g, i) {
+    const sec = el("section", "grp"); sec.id = "g" + i;
+    const sub = g.subs.includes(view.sub[g.k]) ? view.sub[g.k] : g.subs[0];
+    const all = items.filter(it => it.cat === sub);
+    const live = all.filter(it => !it.off && !notDay(it)), gone = all.filter(it => it.off), nd = all.filter(it => !it.off && notDay(it));
+    if (g.k === "meals" && live.length > 1) {   // مرجع سعري: الطبق الأغلى أول المجموعة
+      const top = live.reduce((a, b) => b.price > a.price ? b : a); live.splice(live.indexOf(top), 1); live.unshift(top);
+    }
+    const when = sameText(all.map(it => it.whenText || ""));   // ساعة الإفطار مرّة وحدة على المجموعة، مش على كل صنف
+    const h = el("h2"); h.textContent = g.t;
+    if (when) { const sm = el("small"); sm.textContent = when; h.appendChild(sm); }
+    sec.appendChild(h);
+    const redo = () => { const n = group(g, i); sec.replaceWith(n); return n; };
+    if (g.subs.length > 1) {
+      const s = el("div", "subs");
+      for (const c of g.subs) {
+        const b = el("button", "sub-c" + (c === sub ? " on" : "")); b.type = "button"; b.textContent = subName(c);
+        b.onclick = () => { view.sub[g.k] = c; redo(); };
+        s.appendChild(b);
+      }
+      sec.appendChild(s);
+    }
+    const key = g.k + "|" + sub, open = !!view.open[key];
+    const l = el("div", "list");
+    (open ? live : live.slice(0, LIMIT)).forEach(it => l.appendChild(row(it, !!when)));
+    if (!live.length) l.innerHTML = '<p class="empty">ما في أصناف متوفرة الآن.</p>';
+    sec.appendChild(l);
+    if (live.length > LIMIT) {
+      const b = el("button", "more"); b.type = "button"; b.textContent = open ? "أقل ▴" : "عرض الكل (" + live.length + ") ▾";
+      b.onclick = () => { view.open[key] = !open; const n = redo(); if (open) n.scrollIntoView({ block: "start" }); else stat("عرض الكل: " + subName(sub)); };
+      sec.appendChild(b);
+    }
+    if (nd.length) {   // أطباق بأيام معيّنة (الجمعة): سطر بينفتح بضغطة — مش أصناف باهتة بنص القائمة
+      const days = sameText(nd.map(it => it.daysText || "")), ndOpen = !!view.nd[key];
+      const b = el("button", "nd"); b.type = "button";
+      b.textContent = "🗓️ " + (days ? days.replace(/\s*فقط$/, "") : "أصناف بأيام معيّنة") + " (" + nd.length + ") " + (ndOpen ? "▴" : "▾");
+      b.onclick = () => { view.nd[key] = !ndOpen; redo(); };
+      sec.appendChild(b);
+      if (ndOpen) { const nl = el("div", "list nd-list"); nd.forEach(it => nl.appendChild(row(it))); sec.appendChild(nl); }
+    }
+    if (gone.length) { const p = el("p", "gone"); p.textContent = "خلص اليوم: " + gone.map(it => it.name).join("، "); sec.appendChild(p); }
+    return sec;
   }
 
   let photos = {};
@@ -509,40 +645,55 @@
   function zoom(it) {
     if (window.JumanStats) JumanStats.event("صنف: " + it.name);   // [V22.G] أي صنف بيلفت النظر
     const z = document.createElement("div"); z.className = "zoom"; z.setAttribute("role", "dialog");
-    z.innerHTML = '<img alt=""><b></b><button type="button">رجوع</button>';
+    z.innerHTML = '<img alt=""><b></b><div class="zb"></div>';
     z.querySelector("img").src = photoOf(it.name); z.querySelector("b").innerHTML = escapeHtml(it.name) + " · " + fmt(it.price) + " ₪" + (it.was > it.price ? '<s class="was">' + fmt(it.was) + " ₪</s>" : "");
+    const zb = z.querySelector(".zb");
+    if (ordering() && !it.off) {   // [V22.Z.9] الصورة بتبيع: «أضف» من جوّا الصورة
+      const a = el("button"); a.type = "button"; a.textContent = "أضف للطلب +";
+      a.onclick = e => { e.stopPropagation(); change(it, 1); z.remove(); };
+      zb.appendChild(a);
+    }
+    const back = el("button", "alt"); back.type = "button"; back.textContent = "رجوع"; zb.appendChild(back);
     z.onclick = () => z.remove(); document.body.appendChild(z);
   }
-  function dishes() {
-    const list = items.filter(i => !i.off && photoOf(i.name)); if (!list.length) return;
-    const box = $("dishes"); box.innerHTML = "";
-    for (const it of list) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "dish"; b.setAttribute("aria-label", "صورة " + it.name);
-      b.innerHTML = '<img alt="" loading="lazy" decoding="async"><span></span>';
-      b.querySelector("img").src = photoOf(it.name); b.querySelector("span").innerHTML = escapeHtml(it.name) + " · <small>" + fmt(it.price) + " ₪" + (it.was > it.price ? '<s class="was">' + fmt(it.was) + " ₪</s>" : "") + "</small>";
-      b.onclick = () => zoom(it); box.appendChild(b);
-    }
-    $("dishWrap").hidden = false;
-  }
-  function row(it) {
-    const d = document.createElement("div"); d.className = "item" + (it.off ? " off" : ""); d.dataset.id = it.id;
-    // [V21.38] أيام العرض: «الخميس والجمعة فقط» · وبباقي الأيام الصنف باهت وعليه «مش اليوم».
-    const notDay = Array.isArray(it.days) && !it.days.includes(new Date().getDay());
-    if (notDay) d.classList.add("notday");
+  const priceHtml = it => (it.was > it.price ? '<s class="was">' + fmt(it.was) + "</s>" : "") + fmt(it.price);   // [V22.Z.9] بلا ₪ جنب كل صنف
+  /** بطاقة «اختيارات جُمان»: صورة كبيرة + وصف + «أضف +». */
+  function card(it, first) {
+    const d = el("div", "star"); d.dataset.id = it.id;
     const ph = photoOf(it.name);
-    d.innerHTML = (ph ? '<img class="ph" alt="" loading="lazy" decoding="async">' : "") + '<div class="txt"><div class="nm">' + escapeHtml(it.name) + "</div>" + ((it.sub || it.parts) ? '<div class="sub">' + escapeHtml(it.sub || it.parts) + "</div>" : "")
-      + ((it.whenText || it.daysText) ? '<div class="days">' + escapeHtml(it.whenText || it.daysText) + (notDay ? " · مش اليوم" : "") + "</div>" : "")
-      + (it.offerOn ? '<div class="days offer">🏷️ عرض' + (it.offerText ? " · " + escapeHtml(it.offerText) : "") + "</div>" : "")
-      + '<div class="pr">' + fmt(it.price) + " ₪" + (it.was > it.price ? '<s class="was">' + fmt(it.was) + ' ₪</s><span class="save">وفّر ' + fmt(it.was - it.price) + " ₪</span>" : "") + "</div></div>";
-    if (ph) { const im = d.querySelector(".ph"); im.src = ph; im.onclick = () => zoom(it); }
-    if (!it.off && ordering()) d.appendChild(ctrl(it));
+    d.innerHTML = (ph ? '<img alt="" decoding="async"' + (first ? "" : ' loading="lazy"') + ">" : "")
+      + '<div class="sb"><div class="nm">' + escapeHtml(it.name) + "</div>"
+      + ((it.sub || it.parts) ? '<div class="sub">' + escapeHtml(it.sub || it.parts) + "</div>" : "")
+      + (it.offerOn ? '<div class="days offer">عرض' + (it.offerText ? " · " + escapeHtml(it.offerText) : "") + "</div>" : "")
+      + '<div class="ft"><span class="pr">' + priceHtml(it) + '</span><span class="ctl" data-wide="1"></span></div></div>';
+    if (ph) { const im = d.querySelector("img"); im.src = ph; im.onclick = () => zoom(it); }
+    if (ordering()) d.querySelector(".ctl").appendChild(ctrl(it, true));
+    return d;
+  }
+  /** سطر صنف: الاسم … السعر · تحته الوصف (سطرين بالكتير) · 📷 بس للي إله صورة. hideWhen: الساعة مكتوبة على المجموعة. */
+  function row(it, hideWhen) {
+    const d = el("div", "item" + (it.off ? " off" : "")); d.dataset.id = it.id;
+    // [V21.38] أيام العرض: «الخميس والجمعة فقط» · وبباقي الأيام الصنف باهت وعليه «مش اليوم».
+    const nd = notDay(it);
+    if (nd) d.classList.add("notday");
+    const ph = photoOf(it.name), when = hideWhen ? "" : (it.whenText || it.daysText);
+    d.innerHTML = '<div class="txt"><div class="top"><span class="nm">' + escapeHtml(it.name)
+      + (ph ? ' <button type="button" class="cam" aria-label="صورة ' + escapeHtml(it.name) + '">📷</button>' : "")
+      + '</span><span class="pr">' + priceHtml(it) + "</span></div>"
+      + ((it.sub || it.parts) ? '<div class="sub">' + escapeHtml(it.sub || it.parts) + "</div>" : "")
+      + (when ? '<div class="days">' + escapeHtml(when) + (nd ? " · مش اليوم" : "") + "</div>" : "")
+      + (it.offerOn ? '<div class="days offer">عرض' + (it.offerText ? " · " + escapeHtml(it.offerText) : "") + "</div>" : "")
+      + (it.off ? '<div class="days gone1">خلص اليوم</div>' : "")
+      + "</div>";
+    if (ph) d.querySelector(".cam").onclick = () => zoom(it);
+    const c = el("div", "ctl"); if (!it.off && ordering()) c.appendChild(ctrl(it)); d.appendChild(c);
     return d;
   }
 
-  function ctrl(it) {
+  function ctrl(it, wide) {
     const q = cart[it.id] || 0;
     if (!q) {
-      const b = document.createElement("button"); b.className = "add"; b.type = "button"; b.textContent = "+";
+      const b = document.createElement("button"); b.className = "add" + (wide ? " wide" : ""); b.type = "button"; b.textContent = wide ? "أضف +" : "+";
       b.setAttribute("aria-label", "أضف " + it.name); b.onclick = () => change(it, 1); return b;
     }
     const s = document.createElement("div"); s.className = "step";
@@ -556,7 +707,7 @@
     const q = Math.max(0, Math.min(50, (cart[it.id] || 0) + by));
     if (q) cart[it.id] = q; else delete cart[it.id];
     store.set(cart);
-    document.querySelectorAll('.item[data-id="' + CSS.escape(it.id) + '"]').forEach(d => { d.lastElementChild.remove(); d.appendChild(ctrl(it)); });
+    document.querySelectorAll('[data-id="' + CSS.escape(it.id) + '"] .ctl').forEach(c => c.replaceChildren(ctrl(it, c.dataset.wide === "1")));
     bar(); if ($("dlg").open) sheet();
   }
 
@@ -645,7 +796,7 @@
   $("close").onclick = () => $("dlg").close();
   $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
   $("clear").onclick = () => { cart = {}; store.set(cart); orderCode = newCode(); render(); bar(); $("dlg").close(); };
-  $("q").addEventListener("input", () => { render(); mark(document.querySelector(".cat")); });
+  $("q").addEventListener("input", () => { render(); mark(null); });
   $("send").onclick = () => {
     const wa = waNumber(settings.whatsapp);
     if (!wa || !ordersState().open) { sheet(); return; }
