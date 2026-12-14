@@ -537,6 +537,8 @@
   const sameText = list => (list.length && list[0] && list.every(t => t === list[0])) ? list[0] : "";
   const subName = c => groupOf(c) === "bundle" ? "للعيلة والأصحاب" : c.replace(/^(مشروبات|وجبات)\s+/, "").replace(/\s+طبيعية$/, "");
   const inList = (list, n) => Array.isArray(list) && list.includes(n);
+  // [V22.Z.9.3] «📌 ثبّتيه أول نوعه» من لوحة الشيف (settings.pinned): بيطلع أول بالترتيب اللي انثبّت فيه — قبل ترتيب المبيعات
+  const pinOf = it => { const i = Array.isArray(settings.pinned) ? settings.pinned.indexOf(it.name) : -1; return i < 0 ? 1e6 : i; };
   const rankOf = it => { const r = rank.order && rank.order[it.name]; return typeof r === "number" ? r : 1.5; };   // صنف جديد مش بالبيانات ⇒ بعد الأول (فرصة)
   const view = { open: {}, nd: {} };   // «عرض الكل» · «مش اليوم» لكل تصنيف
   /** المجموعات بترتيبها · وجوّا كل مجموعة تصنيفاتها بترتيب المبيعات (rank.subs) · والباقات آخر الوجبات «للعيلة والأصحاب». */
@@ -613,14 +615,14 @@
   function subBlock(g, cat, many, hideWhen, st) {
     const box = el("div", "subblk");
     const all = items.filter(it => it.cat === cat);
-    const live = all.filter(it => !it.off && !notDay(it)).sort((a, b) => rankOf(a) - rankOf(b));
+    const live = all.filter(it => !it.off && !notDay(it)).sort((a, b) => (pinOf(a) - pinOf(b)) || (rankOf(a) - rankOf(b)));
     const gone = all.filter(it => it.off), nd = all.filter(it => !it.off && notDay(it));
     if (many) { const h = el("h3", "h3"); h.textContent = subName(cat); box.appendChild(h); }
     const key = cat, open = !!view.open[key];
     const limit = !many ? 5 : g.k === "meals" ? 4 : 3;
     // المطويّ: بلا «اختيارات جُمان» (فوق أصلاً) · والطبق المرجع (العيلة) تاني سطر — مش أول سطر
     let shown = open ? live.slice() : live.filter(it => !st.includes(it));
-    const an = rank.anchor && rank.anchor[cat] ? shown.find(it => it.name === rank.anchor[cat]) : null;
+    const an = rank.anchor && rank.anchor[cat] && !live.some(it => pinOf(it) < 1e6) ? shown.find(it => it.name === rank.anchor[cat]) : null;   // بسمة ثبّتت ⇒ ترتيبها بيغلب
     if (an && !open && shown.length > 1) { shown.splice(shown.indexOf(an), 1); shown.splice(1, 0, an); }
     if (!open) shown = shown.slice(0, limit);
     const l = el("div", "list");

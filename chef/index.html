@@ -58,6 +58,8 @@
   .it.hid .nm, .it.hid .pr { opacity: .5; }
   .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-inline-start: 4px; }
   .tag.hid { background: #EEE; color: #555; } .tag.arc { background: #F3E3D3; color: #7A4B1F; } .tag.wait { background: #FFF4E0; color: var(--warn); } .tag.combo { background: #E9EEDF; color: var(--olive); }
+  .tag.star { background: #FFF1CF; color: #7A4E00; }   /* [V22.Z.9.2] من «اختيارات جُمان» */
+  .tag.pin { background: #E8EEF7; color: #2B4C7E; }      /* [V22.Z.9.3] مثبّت أول نوعه */
   .fails { list-style: none; padding: 0; margin: 10px 0 0; }
   .fails li { color: var(--danger); font-size: 14px; background: #FBE7E4; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; }
   .fails li.fh { background: none; padding: 0; color: var(--ink); font-weight: 700; }
@@ -557,7 +559,7 @@
     const tm = i.avail ? availText(i.avail) : "";
     const cat = view.cats.find(c => c.id === i.cid), ctm = !tm && cat && cat.avail ? availText(cat.avail) : "";
     el.innerHTML = (ph ? `<img alt="" loading="lazy">` : `<span class="noimg">${i.combo ? "🎁" : "🍽"}</span>`)
-      + `<div class="t"><div class="nm">${esc(i.name)}${i.combo ? '<span class="tag combo">باقة</span>' : ""}${i.archived ? '<span class="tag arc">مؤرشف</span>' : !i.visible ? '<span class="tag hid">مخفي</span>' : ""}`
+      + `<div class="t"><div class="nm">${esc(i.name)}${!i.archived && featuredNow().includes(i.name) ? '<span class="tag star">⭐ مختار</span>' : ""}${!i.archived && pinnedNow().includes(i.name) ? `<span class="tag pin">📌 ${pinnedNow().indexOf(i.name) + 1}</span>` : ""}${i.combo ? '<span class="tag combo">باقة</span>' : ""}${i.archived ? '<span class="tag arc">مؤرشف</span>' : !i.visible ? '<span class="tag hid">مخفي</span>' : ""}`
       + (i.wait === "phone" ? '<span class="tag wait">📴 على الجوال</span>' : i.wait ? '<span class="tag wait">⏳ بانتظار جُمان</span>' : "")
       + (tm ? `<span class="tag ${ended(i) ? "end" : notYet(i) ? "off" : "time"}">⏰ ${esc(tm)}</span>` : "")
       + (ctm ? `<span class="tag cat">⏰ ${esc(ctm)} (التصنيف)</span>` : "")
@@ -695,9 +697,14 @@
       <label class="f">${it.combo ? "اسم الباقة" : "اسم الصنف"}<input id="fName" maxlength="80" value="${esc(it.name)}" placeholder="${it.combo ? "مثل: عرض لشخصين" : ""}"></label>
       ${it.combo ? comboHtml() : ""}
       <label class="f">السعر ₪<input id="fPrice" inputmode="decimal" value="${esc(it.price)}" placeholder="مثل 35"></label>
-      <label class="f">الوصف (اختياري)<textarea id="fDesc" maxlength="300" placeholder="${it.combo ? "اتركيه فاضي — المينيو بيكتب المكوّنات لحاله" : "مثل: صدر دجاج، فلفل، أرز"}">${esc(it.desc)}</textarea></label>
+      <label class="f">الوصف (اختياري)<textarea id="fDesc" maxlength="300" placeholder="${it.combo ? "اتركيه فاضي — المينيو بيكتب المكوّنات لحاله" : "مثل: كبة باللبن مطبوخة على مهل، مع رز أبيض"}">${esc(it.desc)}</textarea></label>
+      ${it.combo ? "" : '<p class="help">بيطلع بالمينيو تحت الاسم — سطر واحد بيشهّي أحسن من قائمة مكوّنات. وإذا الطبق للمشاركة اكتبي «للمشاركة».</p>'}
       <label class="f">التصنيف<select id="fCat">${catOptions(it.cid)}</select></label>
       ${it.archived ? "" : `<label class="chk"><input type="checkbox" id="fVis" ${it.visible ? "checked" : ""}> يظهر بالمينيو للزبائن</label>`}
+      ${it.archived ? "" : `<label class="chk"><input type="checkbox" id="fStar" ${featuredNow().includes(it.name) ? "checked" : ""} ${settings ? "" : "disabled"}> ⭐ من «اختيارات جُمان»</label>
+      <p class="help">${!settings ? "📴 بدها نت." : rankSug.includes(it.name) ? "جُمان بيقترحه من المبيعات. " : ""}بيطلع فوق المينيو بصورة كبيرة — أحسن 3–4 أطباق بس، وبصورة حلوة.</p>
+      <label class="chk"><input type="checkbox" id="fPin" ${pinnedNow().includes(it.name) ? "checked" : ""} ${settings ? "" : "disabled"}> 📌 ثبّتيه أول نوعه بالمينيو</label>
+      <p class="help">${pinnedNow().includes(it.name) ? "مثبّت رقم " + (pinnedNow().indexOf(it.name) + 1) + " بنوعه. " : ""}المثبّت بيطلع أول، بالترتيب اللي ثبّتيه فيه — والباقي بيترتّب حسب المبيعات لحاله.</p>`}
       ${availHtml(it.avail)}
       <div class="ph"><img id="fImg" alt="" ${photoOf(it) ? "" : "hidden"}><button type="button" class="btn" id="fPick">📷 ${photoOf(it) ? "غيّري الصورة" : "صورة"}</button></div>
       <input type="file" id="fFile" accept="image/*" hidden>
@@ -727,6 +734,27 @@
       if (view.items.some(x => x.name === name && x.id !== it.id)) { toast("في صنف بنفس الاسم.", "err"); return; }
       if (it.combo && picked.length < 2) { toast("الباقة بدها صنفين مختلفين على الأقل.", "err"); return; }
       const av = readAvail(); if (av.error) { toast("متى يُعرض: " + av.error, "err"); return; }
+      // [V22.Z.9.2] «⭐ اختيارات جُمان» (featured بإعدادات المينيو) — وإذا انعدّل الاسم، الاختيار بيلحقه
+      if ($("fStar") && settings) {
+        const was = featuredNow().includes(it.name), on = $("fStar").checked;
+        if (was !== on || (on && name !== it.name)) {
+          let list = featuredNow().filter(n => n !== it.name && n !== name);
+          if (on) { if (list.length >= 5) { toast("«اختيارات جُمان» 5 أطباق بالكتير — شيلي واحد أوّل.", "err", 6000); return; } list.push(name); }
+          if (!await saveSettings({ featured: list }, "اختيارات جُمان من لوحة الشيف")) return;
+          render();
+        }
+      }
+      // [V22.Z.9.3] «📌 ثبّتيه أول نوعه» (pinned بإعدادات المينيو): الترتيب اليدوي لبسمة — بيغلب ترتيب المبيعات
+      if ($("fPin") && settings) {
+        const was = pinnedNow().includes(it.name), on = $("fPin").checked;
+        if (was !== on || (on && name !== it.name)) {
+          let list = pinnedNow().map(n => n === it.name ? name : n);
+          if (!on) list = list.filter(n => n !== name && n !== it.name);
+          else if (!list.includes(name)) { if (list.length >= 30) { toast("المثبّت 30 صنف بالكتير — شيلي واحد أوّل.", "err", 6000); return; } list.push(name); }
+          if (!await saveSettings({ pinned: list }, "تثبيت صنف من لوحة الشيف")) return;
+          render();
+        }
+      }
       const combo = it.combo ? picked.map(p => ({ ref: p.ref, qty: p.qty })) : null;
       const op = isNew ? { t: "item-add", cid: c, name, price, desc, visible: vis !== false }
                        : { t: "item-edit", ref: it.id };
@@ -906,11 +934,18 @@
   // ---------- [V22.C] الطلبات وواتساب والمواعيد (كانت بصفحة التحكّم ig/admin) ----------
   const SETTINGS = "ig/settings.json";
   let settings = null, settingsSha = "";
+  // [V22.Z.9.2] «اختيارات جُمان»: اختيار بسمة (settings.featured) ⇐ وإلا اقتراح جُمان من المبيعات (ig/rank.json)
+  let rankSug = [];
+  const featuredNow = () => (settings && Array.isArray(settings.featured) && settings.featured.length) ? settings.featured : rankSug;
+  // [V22.Z.9.3] المثبّت أول نوعه (بالترتيب اللي انثبّت فيه)
+  const pinnedNow = () => (settings && Array.isArray(settings.pinned)) ? settings.pinned.map(String) : [];
   const DEF = { ordering: false, whatsapp: "", place: "النصيرات", mapsUrl: "", hours: [], note: "", ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "",
                 instagram: "juman.olive",   // [V22.Z.4] حساب إنستغرام للطلبات والمنشورات
                 closedOn: "", closedNote: "", preorder: false, cutoff: "12:00", pickFrom: "", pickTo: "" };   // [V22.Z.6] حالة اليوم والطلب المسبق
   async function loadSettings() {
     try {
+      fetch("../ig/rank.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null)
+        .then(x => { if (x && Array.isArray(x.featured)) { rankSug = x.featured.map(String); render(); } }).catch(() => {});
       const f = await getOr(SETTINGS, "{}");
       settings = Object.assign({}, DEF, JSON.parse(f.text || "{}")); settingsSha = f.sha || "";
       $("sOrdering").checked = settings.ordering === true; $("sWa").value = settings.whatsapp || "";
