@@ -108,6 +108,8 @@
   .nd { border-style: solid; border-color: var(--line); color: var(--ink2); font-weight: 600; }
   .nd-list { margin-top: 8px; }
   .gone { margin: 8px 4px 0; font-size: 13px; color: var(--ink2); }
+  .subblk + .subblk { margin-top: 4px; }
+  .hot { color: #A4471C; font-size: 12.5px; font-weight: 800; }
   .stars { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; }
   .stars::-webkit-scrollbar { display: none; }
   .star { flex: none; width: 76%; max-width: 290px; scroll-snap-align: start; background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -328,6 +330,7 @@
   /** [V21.24 · V21.28] الطلب (السلّة + واتساب) **مجمَّد افتراضاً** — طلب المالك: «لا أريد التواصل على واتساب ولا الإضافة للسلّة الآن».
       يرجع فقط إن كُتب صراحةً ordering:true (من صفحة التحكّم ← «الطلب عبر واتساب شغّال»). ملف إعداداتٍ قديم بلا المفتاح ⇒ مجمَّد. */
   const ordering = () => settings.ordering === true;
+  let rank = { featured: [], subs: [], order: {}, popular: [], anchor: {}, notes: {} };   // [V22.Z.9.1] من rank.json
   let space = null;   // [V21.28] {name, hourPrice} من menu.json — ينشره نظام جمان
 
   /** الدقيقة الآن بتوقيت غزة (0–1439) — جوال الزبون قد يكون مضبوطاً على غير ذلك. */
@@ -456,7 +459,9 @@
         fetch("thumbs.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject())
           .then(x => { photos = x || {}; })
           .catch(() => fetch("photos.json").then(r => r.ok ? r.json() : {}).then(x => { photos = x || {}; }).catch(() => {})),   // الصور اختيارية
-        window.JumanChef ? JumanChef.load("../").catch(() => null) : null   // [V21.39] تعديلات الشيف
+        window.JumanChef ? JumanChef.load("../").catch(() => null) : null,   // [V21.39] تعديلات الشيف
+        // [V22.Z.9.1] هندسة المينيو من مبيعات جُمان: ترتيب واختيارات و«الأكثر طلباً» — أسماء وترتيب بس، بلا تكلفة ولا ربح
+        fetch("rank.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(x => { if (x && typeof x === "object") rank = x; }).catch(() => {})
       ]);
       let m = m0;
       if (chef) { try { const r = JumanChef.apply(m0, chef, "../"); m = Object.assign({}, m0, r.menu); chefPh = r.photos; chefRn = r.renames; } catch (e) { m = m0; } }
@@ -525,15 +530,24 @@
     if (/وجبات|وجبه|شرقي|غربي|رئيسي|مشاوي|طبخ|غدا/.test(c)) return "meals";
     return "x:" + cat;
   }
-  const isMorning = () => { const m = gazaMinutes(); return m >= 360 && m < 690; };   // 6:00–11:30
-  const notDay = it => Array.isArray(it.days) && !it.days.includes(new Date().getDay());
+  const isMorning = () => { const m = gazaMinutes(); return m >= 540 && m < 690; };   // [V22.Z.9.1] 9:00–11:30 (زي ساعات الإفطار)
+  // [V22.Z.9.1] يوم الأسبوع بتوقيت غزة (مش ساعة الجوال) — عشان أطباق الجمعة ما تطلع بيوم غلط
+  const gazaDay = () => new Date(gazaDate() + "T12:00:00Z").getUTCDay();
+  const notDay = it => Array.isArray(it.days) && !it.days.includes(gazaDay());
   const sameText = list => (list.length && list[0] && list.every(t => t === list[0])) ? list[0] : "";
-  const subName = c => c.replace(/^(مشروبات|وجبات)\s+/, "").replace(/\s+طبيعية$/, "");
-  const LIMIT = 5;
-  const view = { sub: {}, open: {}, nd: {} };   // المجموعة ⇒ التصنيف المختار · «عرض الكل» · «مش اليوم»
+  const subName = c => groupOf(c) === "bundle" ? "للعيلة والأصحاب" : c.replace(/^(مشروبات|وجبات)\s+/, "").replace(/\s+طبيعية$/, "");
+  const inList = (list, n) => Array.isArray(list) && list.includes(n);
+  const rankOf = it => { const r = rank.order && rank.order[it.name]; return typeof r === "number" ? r : 1.5; };   // صنف جديد مش بالبيانات ⇒ بعد الأول (فرصة)
+  const view = { open: {}, nd: {} };   // «عرض الكل» · «مش اليوم» لكل تصنيف
+  /** المجموعات بترتيبها · وجوّا كل مجموعة تصنيفاتها بترتيب المبيعات (rank.subs) · والباقات آخر الوجبات «للعيلة والأصحاب». */
   function layout() {
     const by = new Map();
-    for (const it of items) { const g = groupOf(it.cat); if (g === "svc" || g === "bundle") continue; if (!by.has(g)) by.set(g, []); const s = by.get(g); if (!s.includes(it.cat)) s.push(it.cat); }
+    for (const it of items) {
+      let g = groupOf(it.cat); if (g === "svc") continue; if (g === "bundle") g = "meals";
+      if (!by.has(g)) by.set(g, []); const s = by.get(g); if (!s.includes(it.cat)) s.push(it.cat);
+    }
+    const pos = c => groupOf(c) === "bundle" ? 1e6 : (Array.isArray(rank.subs) && rank.subs.includes(c) ? rank.subs.indexOf(c) : 1e3);
+    for (const s of by.values()) s.sort((a, b) => pos(a) - pos(b));
     const order = ["meals", "apps", "sweet", "drinks"];
     order.splice(isMorning() ? 0 : 1, 0, "bfast");
     const out = [];
@@ -541,15 +555,11 @@
     for (const [k, subs] of by) if (k.startsWith("x:")) out.push({ k, t: k.slice(2), chip: k.slice(2), subs });
     return out;
   }
-  /** «⭐ اختيارات جُمان»: من الإعدادات (featured — لوحة الشيف) · وبلاها: الوجبات والباقات اللي إلها صور، الأغلى أول (مرجع سعري). */
+  /** «⭐ اختيارات جُمان»: بسمة (settings.featured من لوحة الشيف) ⇐ وإلا اقتراح جُمان من المبيعات (rank.json). ولا اختيار أوتوماتيكي بالسعر. */
   function starList() {
     const ok = it => !it.off && !notDay(it);
-    const want = Array.isArray(settings.featured) ? settings.featured.map(String) : [];
-    if (want.length) return want.map(n => items.find(i => i.name === n)).filter(i => i && ok(i)).slice(0, 5);
-    const g = it => groupOf(it.cat);
-    const pick = items.filter(it => ok(it) && photoOf(it.name) && (g(it) === "meals" || g(it) === "bundle")).sort((a, b) => b.price - a.price);
-    if (pick.length < 3) pick.push(...items.filter(it => ok(it) && photoOf(it.name) && !pick.includes(it) && !["drinks", "svc"].includes(g(it))).sort((a, b) => b.price - a.price));
-    return pick.slice(0, 4);
+    const want = (Array.isArray(settings.featured) && settings.featured.length ? settings.featured : rank.featured || []).map(String);
+    return want.map(n => items.find(i => i.name === n)).filter(i => i && ok(i)).slice(0, 5);
   }
   function nav(lay, hasStars) {
     const box = $("cats"), sig = (hasStars ? "s|" : "") + lay.map(g => g.k).join("|");
@@ -577,64 +587,62 @@
       return;
     }
     const st = starList();
-    const bundles = items.filter(it => groupOf(it.cat) === "bundle" && !it.off && !notDay(it) && !st.includes(it));
-    if (st.length || bundles.length) {
+    if (st.length) {
       const sec = el("section", "grp"); sec.id = "gStar";
       sec.innerHTML = "<h2>⭐ اختيارات جُمان</h2>";
-      if (st.length) { const box = el("div", "stars"); st.forEach((it, i) => box.appendChild(card(it, i === 0))); sec.appendChild(box); }
-      if (bundles.length) {
-        const h = el("h3", "h3"); h.textContent = "وفّر مع الباقات"; sec.appendChild(h);
-        const l = el("div", "list"); bundles.forEach(it => l.appendChild(row(it))); sec.appendChild(l);
-      }
+      const box = el("div", "stars"); st.forEach((it, i) => box.appendChild(card(it, i === 0))); sec.appendChild(box);
       main.appendChild(sec);
     }
     const lay = layout();
-    lay.forEach((g, i) => main.appendChild(group(g, i)));
-    nav(lay, !!(st.length || bundles.length));
+    lay.forEach((g, i) => main.appendChild(group(g, i, st)));
+    nav(lay, st.length > 0);
   }
 
-  function group(g, i) {
+  /** مجموعة: تصنيفاتها ورا بعض بعناوين صغيرة (ولا تصنيف مخبّى ورا زرّ). كل تصنيف: أول 3–4 و«عرض الكل». */
+  function group(g, i, st) {
     const sec = el("section", "grp"); sec.id = "g" + i;
-    const sub = g.subs.includes(view.sub[g.k]) ? view.sub[g.k] : g.subs[0];
-    const all = items.filter(it => it.cat === sub);
-    const live = all.filter(it => !it.off && !notDay(it)), gone = all.filter(it => it.off), nd = all.filter(it => !it.off && notDay(it));
-    if (g.k === "meals" && live.length > 1) {   // مرجع سعري: الطبق الأغلى أول المجموعة
-      const top = live.reduce((a, b) => b.price > a.price ? b : a); live.splice(live.indexOf(top), 1); live.unshift(top);
-    }
-    const when = sameText(all.map(it => it.whenText || ""));   // ساعة الإفطار مرّة وحدة على المجموعة، مش على كل صنف
+    const many = g.subs.length > 1;
+    const subsAll = g.subs.flatMap(c => items.filter(it => it.cat === c));
+    const when = sameText(subsAll.map(it => it.whenText || ""));   // ساعة الإفطار مرّة وحدة على المجموعة، مش على كل صنف
     const h = el("h2"); h.textContent = g.t;
     if (when) { const sm = el("small"); sm.textContent = when; h.appendChild(sm); }
     sec.appendChild(h);
-    const redo = () => { const n = group(g, i); sec.replaceWith(n); return n; };
-    if (g.subs.length > 1) {
-      const s = el("div", "subs");
-      for (const c of g.subs) {
-        const b = el("button", "sub-c" + (c === sub ? " on" : "")); b.type = "button"; b.textContent = subName(c);
-        b.onclick = () => { view.sub[g.k] = c; redo(); };
-        s.appendChild(b);
-      }
-      sec.appendChild(s);
-    }
-    const key = g.k + "|" + sub, open = !!view.open[key];
+    for (const c of g.subs) sec.appendChild(subBlock(g, c, many, !!when, st));
+    return sec;
+  }
+  function subBlock(g, cat, many, hideWhen, st) {
+    const box = el("div", "subblk");
+    const all = items.filter(it => it.cat === cat);
+    const live = all.filter(it => !it.off && !notDay(it)).sort((a, b) => rankOf(a) - rankOf(b));
+    const gone = all.filter(it => it.off), nd = all.filter(it => !it.off && notDay(it));
+    if (many) { const h = el("h3", "h3"); h.textContent = subName(cat); box.appendChild(h); }
+    const key = cat, open = !!view.open[key];
+    const limit = !many ? 5 : g.k === "meals" ? 4 : 3;
+    // المطويّ: بلا «اختيارات جُمان» (فوق أصلاً) · والطبق المرجع (العيلة) تاني سطر — مش أول سطر
+    let shown = open ? live.slice() : live.filter(it => !st.includes(it));
+    const an = rank.anchor && rank.anchor[cat] ? shown.find(it => it.name === rank.anchor[cat]) : null;
+    if (an && !open && shown.length > 1) { shown.splice(shown.indexOf(an), 1); shown.splice(1, 0, an); }
+    if (!open) shown = shown.slice(0, limit);
     const l = el("div", "list");
-    (open ? live : live.slice(0, LIMIT)).forEach(it => l.appendChild(row(it, !!when)));
+    shown.forEach(it => l.appendChild(row(it, hideWhen)));
     if (!live.length) l.innerHTML = '<p class="empty">ما في أصناف متوفرة الآن.</p>';
-    sec.appendChild(l);
-    if (live.length > LIMIT) {
+    box.appendChild(l);
+    const redo = () => { const n = subBlock(g, cat, many, hideWhen, st); box.replaceWith(n); return n; };
+    if (live.length > shown.length || open) {
       const b = el("button", "more"); b.type = "button"; b.textContent = open ? "أقل ▴" : "عرض الكل (" + live.length + ") ▾";
-      b.onclick = () => { view.open[key] = !open; const n = redo(); if (open) n.scrollIntoView({ block: "start" }); else stat("عرض الكل: " + subName(sub)); };
-      sec.appendChild(b);
+      b.onclick = () => { view.open[key] = !open; const n = redo(); if (open) n.scrollIntoView({ block: "start" }); else stat("عرض الكل: " + subName(cat)); };
+      box.appendChild(b);
     }
     if (nd.length) {   // أطباق بأيام معيّنة (الجمعة): سطر بينفتح بضغطة — مش أصناف باهتة بنص القائمة
       const days = sameText(nd.map(it => it.daysText || "")), ndOpen = !!view.nd[key];
       const b = el("button", "nd"); b.type = "button";
       b.textContent = "🗓️ " + (days ? days.replace(/\s*فقط$/, "") : "أصناف بأيام معيّنة") + " (" + nd.length + ") " + (ndOpen ? "▴" : "▾");
       b.onclick = () => { view.nd[key] = !ndOpen; redo(); };
-      sec.appendChild(b);
-      if (ndOpen) { const nl = el("div", "list nd-list"); nd.forEach(it => nl.appendChild(row(it))); sec.appendChild(nl); }
+      box.appendChild(b);
+      if (ndOpen) { const nl = el("div", "list nd-list"); nd.forEach(it => nl.appendChild(row(it))); box.appendChild(nl); }
     }
-    if (gone.length) { const p = el("p", "gone"); p.textContent = "خلص اليوم: " + gone.map(it => it.name).join("، "); sec.appendChild(p); }
-    return sec;
+    if (gone.length) { const p = el("p", "gone"); p.textContent = "خلص اليوم: " + gone.map(it => it.name).join("، "); box.appendChild(p); }
+    return box;
   }
 
   let photos = {};
@@ -656,6 +664,9 @@
     const back = el("button", "alt"); back.type = "button"; back.textContent = "رجوع"; zb.appendChild(back);
     z.onclick = () => z.remove(); document.body.appendChild(z);
   }
+  // [V22.Z.9.1] «بيكفي 2–3 أشخاص» من rank.notes · و«🔥 الأكثر طلباً» بس للي فعلاً الأكثر مبيعاً بتصنيفه (من البونات)
+  const subText = it => [it.sub || it.parts, rank.notes && rank.notes[it.name]].filter(Boolean).join(" · ");
+  const hot = it => inList(rank.popular, it.name);
   const priceHtml = it => (it.was > it.price ? '<s class="was">' + fmt(it.was) + "</s>" : "") + fmt(it.price);   // [V22.Z.9] بلا ₪ جنب كل صنف
   /** بطاقة «اختيارات جُمان»: صورة كبيرة + وصف + «أضف +». */
   function card(it, first) {
@@ -663,8 +674,9 @@
     const ph = photoOf(it.name);
     d.innerHTML = (ph ? '<img alt="" decoding="async"' + (first ? "" : ' loading="lazy"') + ">" : "")
       + '<div class="sb"><div class="nm">' + escapeHtml(it.name) + "</div>"
-      + ((it.sub || it.parts) ? '<div class="sub">' + escapeHtml(it.sub || it.parts) + "</div>" : "")
+      + (subText(it) ? '<div class="sub">' + escapeHtml(subText(it)) + "</div>" : "")
       + (it.offerOn ? '<div class="days offer">عرض' + (it.offerText ? " · " + escapeHtml(it.offerText) : "") + "</div>" : "")
+      + (hot(it) ? '<div class="hot">🔥 الأكثر طلباً</div>' : "")
       + '<div class="ft"><span class="pr">' + priceHtml(it) + '</span><span class="ctl" data-wide="1"></span></div></div>';
     if (ph) { const im = d.querySelector("img"); im.src = ph; im.onclick = () => zoom(it); }
     if (ordering()) d.querySelector(".ctl").appendChild(ctrl(it, true));
@@ -680,7 +692,8 @@
     d.innerHTML = '<div class="txt"><div class="top"><span class="nm">' + escapeHtml(it.name)
       + (ph ? ' <button type="button" class="cam" aria-label="صورة ' + escapeHtml(it.name) + '">📷</button>' : "")
       + '</span><span class="pr">' + priceHtml(it) + "</span></div>"
-      + ((it.sub || it.parts) ? '<div class="sub">' + escapeHtml(it.sub || it.parts) + "</div>" : "")
+      + (subText(it) ? '<div class="sub">' + escapeHtml(subText(it)) + "</div>" : "")
+      + (hot(it) ? '<div class="hot">🔥 الأكثر طلباً</div>' : "")
       + (when ? '<div class="days">' + escapeHtml(when) + (nd ? " · مش اليوم" : "") + "</div>" : "")
       + (it.offerOn ? '<div class="days offer">عرض' + (it.offerText ? " · " + escapeHtml(it.offerText) : "") + "</div>" : "")
       + (it.off ? '<div class="days gone1">خلص اليوم</div>' : "")
