@@ -418,7 +418,8 @@
     cats.sort((a, b) => a.sort - b.sort);
     view = { cats, items };
   }
-  const photoOf = i => localPh[i.photo] || (i.photo ? "../" + i.photo : null) || (typeof photos[i.name] === "string" && photos[i.name].startsWith("data:image/") ? photos[i.name] : null);
+  const photoOf = i => localPh[i.photo] || (i.photo ? "../" + i.photo : null)
+    || (typeof photos[i.name] === "string" && (photos[i.name].startsWith("data:image/") || photos[i.name].startsWith("../ig/thumbs/")) ? photos[i.name] : null);
   const itemById = r => view.items.find(x => x.id === String(r));
 
   async function start() {
@@ -428,7 +429,10 @@
     try {
       const [ca, ch, ap] = await Promise.all([ghGet("chef/catalog.json"), getOr("chef/changes.json", '{"ops":[]}'), getOr("chef/applied.json", '{"ops":{}}')]);
       catalog = JSON.parse(ca.text); ops = (JSON.parse(ch.text || "{}").ops) || []; applied = (JSON.parse(ap.text || "{}").ops) || {};
-      photos = await fetch("../ig/photos.json?t=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+      // [V22.Z.7] فهرس الصور الصغير (thumbs.json · 2 ك.ب) بدل photos.json (1.7 ميغا كل فتحة) — وجُمان قديم بلا فهرس ⇒ زي قبل
+      photos = await fetch("../ig/thumbs.json?t=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : Promise.reject()))
+        .then(x => Object.fromEntries(Object.entries(x || {}).filter(([, v]) => /^thumbs\/[a-f0-9]{12}-[a-f0-9]{8}\.(webp|jpg|png)$/.test(v)).map(([k, v]) => [k, "../ig/" + v])))
+        .catch(() => fetch("../ig/photos.json?t=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : {})).catch(() => ({})));
       saveCache(); online(true);
       build(); $("msg").hidden = true; $("app").hidden = false; render(); fails();
       if (queue.length) flush();
@@ -836,14 +840,15 @@
   $("reload").onclick = start;
   $("logout").onclick = () => { if (confirmBox("نمسح المفتاح من هالجوال؟")) { try { localStorage.removeItem(KEY); } catch {} location.reload(); } };
 
-  /** تصغير الصورة على الجوال قبل الرفع (أقصى 1000 بكسل، JPG) — أسرع وأرخص بالإنترنت. */
+  /** تصغير الصورة على الجوال قبل الرفع (أقصى 900 بكسل، JPG) — أسرع وأرخص بالإنترنت.
+      [V22.Z.7] كانت 1000 بكسل بجودة 0.82 (200–250 ك.ب) ⇒ 900 بجودة 0.76 (حوالي 90–130 ك.ب). جُمان بيعمل منها صورة المينيو الصغيرة. */
   async function shrink(f) {
     const url = URL.createObjectURL(f);
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
     const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
     cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-    const dataUrl = cv.toDataURL("image/jpeg", 0.82);
+    const dataUrl = cv.toDataURL("image/jpeg", 0.76);
     return { url: dataUrl, b64: dataUrl.split(",")[1] };
   }
 

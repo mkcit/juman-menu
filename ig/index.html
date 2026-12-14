@@ -18,7 +18,8 @@
   لا مكتبات خارجية ولا إنترنت إلا لفتح واتساب.
 -->
 <style>
-  @font-face { font-family: "JumanSans"; src: url("juman.woff2") format("woff2"); font-display: swap; }
+  /* [V22.Z.7] خط مصغّر (عربي + لاتيني بس): 70 ك.ب بدل 118 · والنص بيبيّن فوراً بخط الجوال لحد ما ينزل */
+  @font-face { font-family: "JumanSans"; src: url("juman-ar.woff2") format("woff2"); font-display: swap; }
   :root {
     --bg: #F7F1E8; --card: #FFFFFF; --brown: #3A2214; --brown2: #55331F; --gold: #E2B887; --gold2: #B4844D;
     --ink: #2E1B10; --ink2: #6B5443; --line: #EADCC6; --ok: #2F7D4F; --danger: #B23B2E;
@@ -182,7 +183,7 @@
 <body>
 <div class="wrap">
   <header class="hero">
-    <img src="logo.png" alt="جُمان — مطعم وكافيه" width="141" height="180">
+    <picture><source srcset="logo.webp" type="image/webp"><img src="logo.png" alt="جُمان — مطعم وكافيه" width="141" height="180" fetchpriority="high"></picture>
     <p class="tag" id="tag">مطعم وكافيه</p>
     <ul class="chips" id="chips"></ul>
     <div class="actions">
@@ -400,7 +401,11 @@
           .then(j => { try { localStorage.setItem(MENU_CACHE, JSON.stringify(j)); } catch (e) { } return j; })
           .catch(err => { try { const c = JSON.parse(localStorage.getItem(MENU_CACHE) || "null"); if (c && c.cats) { fromCache = true; return c; } } catch (e) { } throw err; }),
         fetch("settings.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({})),
-        fetch("photos.json").then(r => r.ok ? r.json() : {}).then(x => { photos = x || {}; }).catch(() => {}),   // الصور اختيارية
+        // [V22.Z.7] الصور: فهرس صغير (thumbs.json) وكل صورة ملف لحاله بينزل لما الزبون يوصله — بدل photos.json (1.7 ميغا مرّة وحدة).
+        // جُمان قديم بلا فهرس ⇒ نرجع لـ photos.json زي قبل.
+        fetch("thumbs.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject())
+          .then(x => { photos = x || {}; })
+          .catch(() => fetch("photos.json").then(r => r.ok ? r.json() : {}).then(x => { photos = x || {}; }).catch(() => {})),   // الصور اختيارية
         window.JumanChef ? JumanChef.load("../").catch(() => null) : null   // [V21.39] تعديلات الشيف
       ]);
       let m = m0;
@@ -487,7 +492,7 @@
   let photos = {};
   // [V21.39] صور تعديلات الشيف (قبل ما تدخل جُمان) · والاسم القديم لصنف انعدّل اسمه
   let chefPh = {}, chefRn = {};
-  const okPh = v => (typeof v === "string" && v.startsWith("data:image/")) ? v : null;
+  const okPh = v => (typeof v === "string" && (v.startsWith("data:image/") || /^thumbs\/[a-f0-9]{12}-[a-f0-9]{8}\.(webp|jpg|png)$/.test(v))) ? v : null;
   const photoOf = name => chefPh[name] || okPh(photos[name]) || (chefRn[name] ? okPh(photos[chefRn[name]]) : null);
   function zoom(it) {
     if (window.JumanStats) JumanStats.event("صنف: " + it.name);   // [V22.G] أي صنف بيلفت النظر
@@ -501,7 +506,7 @@
     const box = $("dishes"); box.innerHTML = "";
     for (const it of list) {
       const b = document.createElement("button"); b.type = "button"; b.className = "dish"; b.setAttribute("aria-label", "صورة " + it.name);
-      b.innerHTML = '<img alt="" loading="lazy"><span></span>';
+      b.innerHTML = '<img alt="" loading="lazy" decoding="async"><span></span>';
       b.querySelector("img").src = photoOf(it.name); b.querySelector("span").innerHTML = escapeHtml(it.name) + " · <small>" + fmt(it.price) + " ₪" + (it.was > it.price ? '<s class="was">' + fmt(it.was) + " ₪</s>" : "") + "</small>";
       b.onclick = () => zoom(it); box.appendChild(b);
     }
@@ -513,7 +518,7 @@
     const notDay = Array.isArray(it.days) && !it.days.includes(new Date().getDay());
     if (notDay) d.classList.add("notday");
     const ph = photoOf(it.name);
-    d.innerHTML = (ph ? '<img class="ph" alt="" loading="lazy">' : "") + '<div class="txt"><div class="nm">' + escapeHtml(it.name) + "</div>" + ((it.sub || it.parts) ? '<div class="sub">' + escapeHtml(it.sub || it.parts) + "</div>" : "")
+    d.innerHTML = (ph ? '<img class="ph" alt="" loading="lazy" decoding="async">' : "") + '<div class="txt"><div class="nm">' + escapeHtml(it.name) + "</div>" + ((it.sub || it.parts) ? '<div class="sub">' + escapeHtml(it.sub || it.parts) + "</div>" : "")
       + ((it.whenText || it.daysText) ? '<div class="days">' + escapeHtml(it.whenText || it.daysText) + (notDay ? " · مش اليوم" : "") + "</div>" : "")
       + (it.offerOn ? '<div class="days offer">🏷️ عرض' + (it.offerText ? " · " + escapeHtml(it.offerText) : "") + "</div>" : "")
       + '<div class="pr">' + fmt(it.price) + " ₪" + (it.was > it.price ? '<s class="was">' + fmt(it.was) + ' ₪</s><span class="save">وفّر ' + fmt(it.was - it.price) + " ₪</span>" : "") + "</div></div>";
@@ -661,6 +666,8 @@
   };
   window.jumanMessage = message;   // للفحص الآلي فقط
   load();
+  // [V22.Z.7] المينيو محفوظ على الجوال: الزيارة التانية بتفتح فوراً حتى بلا نت، والأسعار بتتحدّث لما يكون في نت.
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 })();
 </script>
 </body>
