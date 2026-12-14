@@ -258,7 +258,7 @@
         <button class="big" type="button" id="toggleOrders" data-testid="toggle-orders" hidden></button>
         <label class="chk"><input type="checkbox" id="sOrdering"> الطلب عبر واتساب شغّال <small>(مش معلّم = المينيو للتصفّح بس)</small></label>
         <label class="f">رقم واتساب الطلبات<input id="sWa" inputmode="tel" placeholder="0599123456" dir="ltr"></label>
-        <label class="f">حساب إنستغرام للطلبات والمنشورات<input id="sIg" placeholder="juman.olive" dir="ltr" autocomplete="off"></label>
+        <label class="f">حساب إنستغرام للطلبات والمنشورات<input id="sIg" placeholder="juman_restaurant" dir="ltr" autocomplete="off"></label>
         <div class="two"><label class="f">الطلبات من الساعة<input id="sFrom" type="time"></label><label class="f">لحد الساعة<input id="sTo" type="time"></label></div>
         <label class="f">المواعيد اللي بتظهر للزبون فوق<textarea id="sHours" rows="3" placeholder="كل موعد بسطر"></textarea></label>
         <label class="f">رابط موقع المطعم (اختياري)<input id="sMap" dir="ltr" placeholder="https://maps.app.goo.gl/…"></label>
@@ -940,7 +940,7 @@
   // [V22.Z.9.3] المثبّت أول نوعه (بالترتيب اللي انثبّت فيه)
   const pinnedNow = () => (settings && Array.isArray(settings.pinned)) ? settings.pinned.map(String) : [];
   const DEF = { ordering: false, whatsapp: "", place: "النصيرات", mapsUrl: "", hours: [], note: "", ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "",
-                instagram: "juman.olive",   // [V22.Z.4] حساب إنستغرام للطلبات والمنشورات
+                instagram: "juman_restaurant",   // [V22.Z.4] حساب إنستغرام للطلبات والمنشورات
                 closedOn: "", closedNote: "", preorder: false, cutoff: "12:00", pickFrom: "", pickTo: "" };   // [V22.Z.6] حالة اليوم والطلب المسبق
   async function loadSettings() {
     try {
@@ -1024,8 +1024,8 @@
     const map = $("sMap").value.trim();
     if (map && !/^https:\/\//.test(map)) { toast("رابط الموقع لازم يبدأ بـ https://", "err"); return; }
     const ig = $("sIg").value.trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
-    if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) { toast("اسم حساب إنستغرام: حروف إنجليزي وأرقام ونقطة بس (مثل juman.olive).", "err"); return; }
-    saveSettings({ ordering: $("sOrdering").checked, whatsapp: wa, orderFrom: $("sFrom").value, orderTo: $("sTo").value, instagram: ig || "juman.olive",
+    if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) { toast("اسم حساب إنستغرام: حروف إنجليزي وأرقام ونقطة و _ بس (مثل juman_restaurant).", "err"); return; }
+    saveSettings({ ordering: $("sOrdering").checked, whatsapp: wa, orderFrom: $("sFrom").value, orderTo: $("sTo").value, instagram: ig || "juman_restaurant",
       hours: $("sHours").value.split("\n").map(x => x.trim()).filter(Boolean), mapsUrl: map, pauseNote: $("sPause").value.trim(),
       preorder: $("sPre").checked, cutoff: $("sCut").value || "12:00", pickFrom: $("sPickFrom").value, pickTo: $("sPickTo").value },
       "إعدادات المينيو من لوحة الشيف");
@@ -1193,7 +1193,7 @@
     });
   }
   const sv = () => settings || DEF;
-  const igHandle = () => "@" + String(sv().instagram || "juman.olive").replace(/^@+/, "");
+  const igHandle = () => "@" + String(sv().instagram || "juman_restaurant").replace(/^@+/, "");
   /** 00972599954040 ⇒ 0599954040 (للزبون) */
   const phoneText = () => { let d = String(sv().whatsapp || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("970") || d.startsWith("972")) d = "0" + d.slice(3); return d.length >= 9 ? d : ""; };
   const menuLink = () => new URL("../ig/?src=post", location.href).href;
