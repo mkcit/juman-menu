@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-13T18:49:48.4278838Z",
+  "exported_at": "2026-12-15T15:02:41.6459406Z",
   "app_build": "V22.T.4",
   "tables": [
     {
@@ -437,18 +437,6 @@
       }
     },
     {
-      "id": 56,
-      "category_id": 5,
-      "name": "مشروب غازي",
-      "price": 8,
-      "price_minor": 800,
-      "by_amount": {
-        "min_minor": 400,
-        "max_minor": 3200,
-        "presets_minor": []
-      }
-    },
-    {
       "id": 16,
       "category_id": 5,
       "name": "ميلك شيك اوريو",
@@ -553,30 +541,6 @@
       "by_amount": {
         "min_minor": 1250,
         "max_minor": 10000,
-        "presets_minor": []
-      }
-    },
-    {
-      "id": 99,
-      "category_id": 6,
-      "name": "مسخن فلسطيني فرخة كاملة",
-      "price": 120,
-      "price_minor": 12000,
-      "by_amount": {
-        "min_minor": 6000,
-        "max_minor": 48000,
-        "presets_minor": []
-      }
-    },
-    {
-      "id": 23,
-      "category_id": 6,
-      "name": "مسخن فلسطيني نصف فرخة",
-      "price": 60,
-      "price_minor": 6000,
-      "by_amount": {
-        "min_minor": 2500,
-        "max_minor": 20000,
         "presets_minor": []
       }
     },
@@ -895,18 +859,6 @@
       "by_amount": {
         "min_minor": 1000,
         "max_minor": 8000,
-        "presets_minor": []
-      }
-    },
-    {
-      "id": 105,
-      "category_id": 9,
-      "name": "كلو سلو",
-      "price": 12,
-      "price_minor": 1200,
-      "by_amount": {
-        "min_minor": 600,
-        "max_minor": 4800,
         "presets_minor": []
       }
     },
