@@ -103,7 +103,7 @@
   .sum s { color: var(--ink2); text-decoration-color: rgba(178, 59, 46, .8); text-decoration-thickness: 2px; }
   .sum .save { color: var(--ok); }
   .offline { background: #FFF4E0; color: var(--warn); border-radius: 12px; padding: 8px 12px; font-weight: 700; margin: 8px 0; }
-  .end .it { cursor: default; flex-wrap: wrap; }
+  .end .it, .it.arccat { cursor: default; flex-wrap: wrap; }   /* [V22.Z.9.4] زرّ الإرجاع بسطر لحاله تحت الاسم */
   /* [V22.C] «متوفر ✓ / خلص» — نفس زرّ صفحة التحكّم القديمة: أبيض على أخضر (تباين 4.6) · وخلص رمادي غامق */
   .avail { min-width: 84px; min-height: 44px; border-radius: 12px; border: 0; font-weight: 800; cursor: pointer; color: #fff; background: var(--ok); flex: none; padding: 0 8px; }
   .avail.no { background: #6F655D; }
@@ -149,7 +149,8 @@
   .preview canvas { width: 100%; max-width: 420px; height: auto; border-radius: 10px; box-shadow: 0 8px 24px rgba(58, 34, 20, .18); }
   #pShare { flex-basis: 100%; min-height: 54px; font-size: 18px; }
   .fj-img { width: 100%; max-width: 360px; display: block; margin: 6px auto; border-radius: 12px; }
-  .end .again { flex-basis: 100%; min-height: 44px; border-radius: 10px; border: 1.5px solid var(--ok); color: var(--ok); background: #fff; font-weight: 800; padding: 0 10px; }
+  .again { flex-basis: 100%; min-height: 44px; border-radius: 10px; border: 1.5px solid var(--ok); color: var(--ok); background: #fff; font: inherit; font-weight: 800; padding: 0 10px; cursor: pointer; }
+  .it.arccat .nm, .it.arccat .muted { opacity: 1; }   /* المؤرشف: الاسم واضح، والزرّ تحته */
 </style>
 </head>
 <body>
@@ -194,9 +195,10 @@
       <ul class="fails" id="fails" hidden></ul>
     </section>
     <div id="cats"></div>
-    <details class="cat end" id="endBox" hidden><summary>عروض خلص وقتها <span class="n" id="endN"></span></summary>
-      <p class="help" style="padding:0 14px">اختفت لحالها من المينيو ومن البيع بعد آخر يوم (مش مؤرشفة). «اعرضه كمان مرة» بترجّعه بتاريخ جديد.</p><div id="end"></div></details>
-    <details class="cat" id="arcBox" hidden><summary>المؤرشف <span class="n" id="arcN"></span></summary><div id="arc"></div></details>
+    <details class="cat end" id="endBox" hidden><summary>⏰ خلص وقتها <span class="n" id="endN"></span></summary>
+      <p class="help" style="padding:0 14px">أصناف إلها تاريخ عرض وخلص. اختفت من المينيو ومن البيع لحالها، بس ما انحذفت. اضغطي «اعرضه كمان مرة» واختاري تاريخ جديد.</p><div id="end"></div></details>
+    <details class="cat" id="arcBox" hidden><summary>المؤرشف <span class="n" id="arcN"></span></summary>
+      <p class="help" style="padding:0 14px">اللي أرشفتيه: مش ظاهر بالمينيو ولا بينباع، بس محفوظ. بترجّعيه بضغطة.</p><div id="arc"></div></details>
    </div>
 
    <!-- [V22.Z.4] العروض: كلها بمكان واحد — شغّال الآن؟ وقّفي/شغّلي بضغطة · عرض جديد بخطوتين -->
@@ -537,14 +539,14 @@
     }
     // [V21.40] «عروض خلص وقتها» — مش مؤرشفة: بترجع بضغطة
     const end = view.items.filter(i => !i.archived && ended(i) && match(i));
-    $("endBox").hidden = !end.length; $("endN").textContent = end.length + " عرض"; $("end").innerHTML = "";
+    $("endBox").hidden = !end.length; $("endN").textContent = end.length + " صنف"; $("end").innerHTML = "";
     end.forEach(i => { const r = row(i); const b = document.createElement("button"); b.type = "button"; b.className = "again"; b.textContent = "اعرضه كمان مرة";
       b.dataset.again = i.id; b.onclick = e => { e.stopPropagation(); againSheet(i); }; r.appendChild(b); $("end").appendChild(r); });
     const arc = view.items.filter(i => i.archived && match(i));
     const arcCats = view.cats.filter(c => c.archived);   // [V22.W] تصنيفات مؤرشفة — «رجّعيه» بضغطة
     $("arcBox").hidden = !arc.length && !arcCats.length;
     $("arcN").textContent = (arcCats.length ? arcCats.length + " تصنيف · " : "") + arc.length + " صنف"; $("arc").innerHTML = "";
-    arcCats.forEach(c => { const r = document.createElement("div"); r.className = "it hid";
+    arcCats.forEach(c => { const r = document.createElement("div"); r.className = "it hid arccat";
       r.innerHTML = `<span class="noimg">📁</span><div class="t"><div class="nm">${esc(c.name)}<span class="tag arc">تصنيف مؤرشف</span>${c.wait ? '<span class="tag wait">⏳</span>' : ""}</div><div class="muted">${view.items.filter(i => i.cid === c.id).length} صنف فيه</div></div>`;
       const b = document.createElement("button"); b.type = "button"; b.className = "again"; b.textContent = "رجّعي التصنيف"; b.dataset.testid = "cat-unarc-" + c.id;
       b.onclick = e => { e.stopPropagation(); send({ t: "cat-edit", ref: c.id, archived: false }); };
@@ -617,7 +619,7 @@
       <div class="chips" id="avDaysBox" ${a.days ? "" : "hidden"}>${WEEK.map(d => `<button type="button" class="chip ${a.days && a.days.includes(d) ? "on" : ""}" data-day="${d}" aria-pressed="${a.days && a.days.includes(d) ? "true" : "false"}">${DAY[d]}</button>`).join("")}</div>
       <label class="chk"><input type="checkbox" id="avHours" ${a.from ? "checked" : ""}> بساعات محدّدة كل يوم</label>
       <div class="two" id="avHoursBox" ${a.from ? "" : "hidden"}><label class="f">من<input type="time" id="avH1" value="${esc(a.from || "12:00")}"></label><label class="f">لـ<input type="time" id="avH2" value="${esc(a.to || "16:00")}"></label></div>
-      <p class="help">برّا هالوقت بيختفي لحاله من المينيو ومن البيع بجُمان. وبعد آخر يوم بتلاقيه تحت «عروض خلص وقتها» (مش مؤرشف) وبترجّعيه بضغطة.</p>
+      <p class="help">برّا الوقت اللي بتختاريه، الصنف بيختفي من المينيو ومن البيع لحاله. ولما يخلص آخر يوم، بتلاقيه بآخر الصفحة تحت «⏰ خلص وقتها»، وبترجّعيه من هناك بضغطة.</p>
     </div></details>`;
   }
   function wireAvail() {
