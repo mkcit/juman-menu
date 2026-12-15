@@ -244,10 +244,7 @@
         <button class="btn solid" type="button" id="pShare" data-testid="post-share">📤 شاركي</button>
         <button class="btn" type="button" id="pSave">⬇️ نزّلي الصورة</button>
         <button class="btn" type="button" id="pCopy">📋 انسخي النص</button>
-        <button class="btn" type="button" id="qpCal" data-testid="qp-cal">⏰ ذكّريني كل يوم</button>
       </div>
-      <p class="help">إنستغرام بياخد الصورة بس — النص بينسخ لحاله، الصقيه تحت الصورة.
-        <b>للقناة:</b> «شاركي» ← واتساب ← قناة «شو طابخين اليوم؟ | جُمان» ← إرسال.</p>
     </section>
    </div>
 
@@ -1410,18 +1407,6 @@
     $("pCanvas").scrollIntoView({ behavior: "smooth", block: "center" });
   }
   $("qpGo").onclick = qpPrepare;
-  /** تذكير يومي بتقويم الجوال: ملف .ics بيتكرر كل يوم الساعة 10 بتوقيت غزة، وفيه رابط هالصفحة. بلا سيرفر ولا إشعارات. */
-  $("qpCal").onclick = () => {
-    const link = new URL("./?tab=post", location.href).href, d = today().replace(/-/g, "");
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Juman//Chef//AR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
-      "UID:juman-channel-post-daily@mkcit.github.io", "DTSTAMP:" + d + "T080000Z",
-      "DTSTART;TZID=Asia/Gaza:" + d + "T100000", "DURATION:PT10M", "RRULE:FREQ=DAILY",
-      "SUMMARY:📢 منشور اليوم لقناة جُمان", "DESCRIPTION:افتحي لوحة الشيف ← منشور ← جهّزي ← انشري على القناة\\n" + link, "URL:" + link,
-      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:منشور اليوم لقناة جُمان", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "juman-channel-reminder.ics";
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    toast("افتحي الملف اللي نزل ← «إضافة للتقويم» — كل يوم الساعة 10 بيذكّرك.", "ok", 7000);
-  };
 
   // أول فتحة: آخر تبويب كانت عليه
   (() => { let t = "tabItems"; try { t = localStorage.getItem(TAB) || t; } catch {}
