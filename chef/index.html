@@ -122,7 +122,7 @@
   .today .why .chip { min-height: 40px; }
   /* [V22.Z.4] تبويبات تحت (زي تطبيقات الجوال) · العروض · المنشور */
   body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
-  .tabs { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff;
+  .tabs { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff;
           border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px rgba(58, 34, 20, .08); }
   .tabs button { position: relative; border: 0; background: none; min-height: 58px; border-radius: 12px; font-weight: 800; font-size: 13px; color: var(--ink2);
                  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
@@ -131,6 +131,22 @@
   .tabs .badge { position: absolute; top: 4px; inset-inline-end: 18%; background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; min-width: 18px; padding: 0 5px; line-height: 18px; }
   @media (min-width: 700px) { .tabs { max-width: 640px; margin: 0 auto; border-radius: 16px 16px 0 0; } }
   .btn.wide { width: 100%; }
+  /* [V22.Z.11] 💰 التسعير: السعر · التكلفة (من الحاسبة على الجوال) · سعر السوق */
+  .pr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 8px 0; }
+  .pr-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pr-h b { font-size: 16px; overflow-wrap: anywhere; }
+  .pill { flex: none; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 800; }
+  .pill.ok { background: #E3F1E8; color: #1F6B3E; } .pill.warn { background: #FFF3D6; color: #7A4E00; }
+  .pill.bad { background: #FBE9E6; color: #8E2F1F; } .pill.none { background: #EFEFEF; color: #555; }
+  .pr-n { margin-top: 6px; font-size: 14.5px; }
+  .pr-s { margin-top: 4px; font-size: 14px; color: #8E2F1F; font-weight: 700; }
+  .pr-m { margin-top: 6px; font-size: 13.5px; color: var(--ink2); background: #FBF6EE; border-radius: 10px; padding: 6px 10px; }
+  .pr-m b { color: var(--brown); }
+  .pr-try { margin-top: 8px; } .pr-try summary { cursor: pointer; font-weight: 800; color: var(--brown); font-size: 14px; }
+  .pr-try .row { margin-top: 8px; align-items: center; } .pr-try input { width: 110px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; }
+  .pr-res { margin-top: 6px; font-size: 14px; font-weight: 700; }
+  .pr-steps { margin: 8px 0 0; padding-inline-start: 20px; line-height: 1.8; font-size: 14.5px; color: var(--ink2); }
+  .pr-steps a { color: var(--brown); }
   .of { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
   .of img, .of .noimg { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; background: #F1E8DA; display: flex; align-items: center; justify-content: center; font-size: 22px; }
   .of .t { flex: 1; min-width: 0; }
@@ -248,6 +264,18 @@
     </section>
    </div>
 
+   <!-- [V22.Z.11] 💰 التسعير: كل صنف بسعره وتكلفته (من حاسبة التكلفة على هالجوال) وسعر السوق — عشان تقرري السعر -->
+   <div class="tab" id="tabPrice" hidden>
+    <section class="card">
+      <h2>💰 التسعير</h2>
+      <p class="help">لكل صنف: <b>سعره الآن</b> · <b>تكلفته</b> من حاسبة التكلفة · و<b>سعر السوق</b>. التكاليف بتنقرا من هالجوال بس، وما بتطلع على الإنترنت.</p>
+      <div id="prState" data-testid="price-state"></div>
+      <div class="chips" id="prFilter"></div>
+    </section>
+    <div id="prList"></div>
+    <section class="card" id="prMarket"></section>
+   </div>
+
    <div class="tab" id="tabSettings" hidden>
     <!-- [V22.C] كانت بـ ig/admin — صارت هون: لوحة وحدة للشيف -->
     <section class="card" id="ordersCard" data-testid="orders-card">
@@ -277,6 +305,7 @@
      <button type="button" data-tab="tabItems" class="on"><span>🍽</span>الأصناف</button>
      <button type="button" data-tab="tabOffers"><span>🏷️</span>العروض<b class="badge" id="offerBadge" hidden></b></button>
      <button type="button" data-tab="tabPost"><span>📣</span>منشور</button>
+     <button type="button" data-tab="tabPrice" data-testid="tab-price"><span>💰</span>التسعير</button>
      <button type="button" data-tab="tabSettings"><span>⚙️</span>الإعدادات</button>
    </nav>
   </div>
@@ -1042,9 +1071,103 @@
     try { localStorage.setItem(TAB, id); } catch {}
     if (id === "tabOffers") renderOffers();
     if (id === "tabPost") { postInit(); loadFromJuman(); }
+    if (id === "tabPrice") renderPrice();   // [V22.Z.11]
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+  // ================= [V22.Z.11] 💰 التسعير =================
+  // التكاليف من «حاسبة التكلفة» (../costing/app.html) — نفس الموقع ⇒ نفس ذاكرة الجوال. ما بنرفعها ولا بنكتبها: قراءة بس.
+  const COST_KEY = "juman-costing-v1";
+  const nName = t => String(t || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
+  let market = null, prFilter = "";
+  function costData() {
+    try { const d = JSON.parse(localStorage.getItem(COST_KEY) || "null"); return d && Array.isArray(d.items) && Array.isArray(d.ingredients) ? d : null; }
+    catch { return null; }
+  }
+  /** نفس حسبة الحاسبة بالأغورة: الكمية × سعر العبوة ÷ حجمها · والهدر على كل إشي إلا اللي «بلا هدر» (الغاز والمحارم). */
+  function costOf(D, it) {
+    const m = 1 + (Number(D.set && D.set.margin) || 0) / 100; let fin = 0, miss = 0;
+    for (const l of it.lines || []) {
+      const g = D.ingredients.find(x => x.id === l.ing);
+      if (!g || !(g.price > 0 && g.size > 0)) { miss++; continue; }
+      const c = (Number(l.q) || 0) * g.price / g.size; fin += g.nw ? c : c * m;
+    }
+    return { cost: Math.round(fin), miss, has: (it.lines || []).length > 0 };
+  }
+  async function loadMarket() {
+    if (market) return market;
+    try { market = await fetch("market.json?t=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : null)); } catch { market = null; }
+    return market;
+  }
+  const sh = ag => money(ag / 100);
+  async function renderPrice() {
+    const D = costData(), M = await loadMarket(), target = (D && Number(D.set && D.set.target)) || 40;
+    const rows = view.items.filter(i => !i.archived && !i.combo).map(i => {
+      const ci = D ? (D.items.find(x => x.jid != null && String(x.jid) === String(i.id)) || D.items.find(x => nName(x.name) === nName(i.name))) : null;
+      const k = ci ? costOf(D, ci) : null, priceAg = Math.round(Number(i.price) * 100);
+      const pct = k && k.has && !k.miss && priceAg ? k.cost / priceAg * 100 : null;
+      return { i, k, priceAg, pct, mk: (M && M.items && M.items[i.name]) || null };
+    });
+    const withCost = rows.filter(r => r.pct !== null), high = withCost.filter(r => r.pct > target);
+    if (!prFilter) prFilter = withCost.length ? "cost" : "market";
+    $("prState").innerHTML = D
+      ? `<p class="help" style="margin:8px 0 0">✓ التكاليف من الحاسبة على هالجوال: <b>${withCost.length} صنف إلهم وصفة</b>${high.length ? ` · <b style="color:#8E2F1F">${high.length} تكلفتهم أعلى من ${target}%</b>` : ""}.
+           الهدف: التكلفة <b>${target}%</b> من السعر أو أقل.</p>
+         <a class="btn wide" href="../costing/app.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px;color:var(--brown)">🧮 عدّلي المكوّنات والكميات بالحاسبة</a>`
+      : `<p class="help" style="margin:8px 0 0"><b>📱 حاسبة التكلفة لسّا فاضية على هالجوال</b> — فبيبيّن هون سعر السوق بس. عشان تبيّن التكاليف (مرة وحدة):</p>
+         <ol class="pr-steps"><li>افتحي <a href="../costing/app.html"><b>حاسبة التكلفة</b></a> من نفس المتصفح (Safari).</li>
+         <li>تحت «الإعدادات» اضغطي <b>«استيراد ملف بيانات»</b> واختاري الملف اللي بعتلك إياه محمد، وبعدين «استبدل».</li>
+         <li>ارجعي لهون، وبتبيّن التكلفة جنب كل صنف.</li></ol>`;
+    const F = [["cost", "إلها وصفة (" + withCost.length + ")"], ["high", "🔴 تكلفتها عالية (" + high.length + ")"],
+               ["market", "🏪 إلها سعر سوق (" + rows.filter(r => r.mk).length + ")"], ["all", "الكل (" + rows.length + ")"]];
+    $("prFilter").innerHTML = "";
+    for (const [k, t] of F) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (prFilter === k ? " on" : ""); b.textContent = t;
+      b.onclick = () => { prFilter = k; renderPrice(); }; $("prFilter").appendChild(b);
+    }
+    const shown = rows.filter(r => prFilter === "all" || (prFilter === "cost" && r.pct !== null) || (prFilter === "high" && r.pct !== null && r.pct > target) || (prFilter === "market" && r.mk))
+      .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+    const box = $("prList"); box.innerHTML = shown.length ? "" : '<p class="help" style="text-align:center">ما في أصناف بهالاختيار.</p>';
+    for (const r of shown) box.appendChild(priceRow(r, target));
+    const places = (M && M.places) || {};
+    $("prMarket").innerHTML = `<h2 style="margin-top:0">🏪 أسعار السوق</h2>`
+      + (Object.keys(places).length ? Object.values(places).map(pl => `<p class="help" style="margin:4px 0"><b>${esc(pl.name)}</b> · ${esc(pl.where || "")} · ${esc(dm(pl.asOf || ""))}</p>`).join("") : "")
+      + `<p class="help">للمقارنة بس — السعر قرارك. بدك تحدّثيها أو تضيفي مطعم تاني؟ صوّري المينيو تبعهم وابعتيه لمحمد.</p>`;
+  }
+  function priceRow(r, target) {
+    const { i, k, priceAg, pct, mk } = r;
+    const d = document.createElement("div"); d.className = "pr"; d.dataset.id = i.id;
+    const cls = pct === null ? "none" : pct <= target ? "ok" : pct <= target + 10 ? "warn" : "bad";
+    const pill = pct !== null ? Math.round(pct) + "%" : k && k.has && k.miss ? "ناقص سعر " + k.miss : k ? "بلا وصفة" : "بلا تكلفة";
+    const sug = pct !== null && k.cost ? Math.ceil(k.cost / (target / 100) / 100) : 0;
+    const srcName = { p: "المطبوع", o: "الأونلاين" };
+    const mkt = mk ? mk.map(x => `${esc(x.n)} <b>${money(x.price)}</b>`).join(" · ") : "";
+    d.innerHTML = `<div class="pr-h"><b>${esc(i.name)}</b><span class="pill ${cls}">${esc(pill)}</span></div>`
+      + `<div class="pr-n">السعر <b>${money(i.price)}</b>` + (pct !== null ? ` · التكلفة <b>${sh(k.cost)}</b> · الربح <b>${sh(priceAg - k.cost)}</b>` : "") + `</div>`
+      + (pct !== null && pct > target ? `<div class="pr-s">عشان التكلفة تكون ${target}%: السعر ${money(sug)}</div>` : "")
+      + (mk ? `<div class="pr-m">🏪 البادية: ${mkt}</div>` : "")
+      + (pct !== null ? `<details class="pr-try"><summary>🧪 جرّبي سعر</summary><div class="row"><input inputmode="decimal" placeholder="${esc(String(sug || i.price))}" aria-label="سعر تجريبي"><button type="button" class="btn solid">اعتمدي السعر</button></div><div class="pr-res"></div></details>` : "");
+    const inp = d.querySelector(".pr-try input");
+    if (inp) {
+      const out = d.querySelector(".pr-res"), go = d.querySelector(".pr-try .btn");
+      const val = () => parsePrice(inp.value);
+      inp.oninput = () => {
+        const v = val(); if (v === null || v <= 0) { out.textContent = ""; return; }
+        const p = k.cost / (v * 100) * 100;
+        out.innerHTML = `بـ${money(v)}: التكلفة <b>${Math.round(p)}%</b> · الربح بالصحن <b>${sh(Math.round(v * 100) - k.cost)}</b>` + (p <= target ? " ✓" : "");
+      };
+      go.onclick = async () => {
+        const v = val(); if (v === null || v <= 0) { toast("اكتبي السعر رقم، مثل 42", "err"); return; }
+        if (v === Number(i.price)) { toast("هاد نفس السعر الحالي.", "err"); return; }
+        if (!confirmBox(`تغيير سعر «${i.name}» من ${money(i.price)} لـ ${money(v)}؟\nبيوصل جُمان والمينيو.`)) return;
+        const op = { t: "item-edit", ref: i.id, price: v };
+        if (!String(i.id).startsWith("n:")) op.was_price = Number(i.price);   // [V22.T.4] لو انتغيّر بجُمان بالنص، ما بنكتب فوقه
+        await send(op); renderPrice();
+      };
+    }
+    return d;
+  }
 
   // ---------- العروض: كلها بمكان واحد ----------
   /** حالة العرض: شغّال الآن · بوقت تاني · موقوف. */
