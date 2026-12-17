@@ -14,10 +14,10 @@
     "combos": true,
     "categories": true,
     "offers": true,
-    "posts": true,
+    "posts": false,
     "featured": true,
     "pageSettings": true,
     "calculator": false
   },
-  "updatedAt": "2026-12-17T13:24:54.6087453Z"
+  "updatedAt": "2026-12-17T13:25:10.1442377Z"
 }
