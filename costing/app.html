@@ -243,7 +243,7 @@ h3{margin:16px 0 6px}
 document.documentElement.lang='ar';document.documentElement.dir='rtl';
 try{if(new URLSearchParams(location.search).get('embed'))document.documentElement.classList.add('embed')}catch(x){}   // [C1.5] جوّا لوحة الشيف
 const KEY='juman-costing-v1';
-const APP_BUILD = 'C1.6';   // [OTA] نسخة الحاسبة — غلاف الـAPK بيتحدّث لحاله لنسخة أحدث من juman-menu
+const APP_BUILD = 'C1.7';   // [OTA] نسخة الحاسبة — غلاف الـAPK بيتحدّث لحاله لنسخة أحدث من juman-menu
 // [OTA] البيانات الأولية (أسعار ووصفات = تكاليف) جوّا الـAPK بس — النسخة المنشورة على juman-menu (عام) بلاها.
 //   أول تشغيل للمدمجة بيحفظها على الجوال، والنسخ المحدّثة بتاخدها من هون.
 const SEED=(()=>{const e=null;const K2='juman-costing-seed';
@@ -514,7 +514,7 @@ function paintIng(){
 function viewSet(){
   const ota=window.JumanOTA;
   return `<h2>الإعدادات والملفات</h2>
-  ${ota&&ota.pending?`<div class="note" data-testid="ota-ready"><b>⬆ نزلت نسخة جديدة (${esc(ota.pending)}) ✓</b><br>بتشتغل أول ما تفتح الحاسبة من جديد، وبياناتك بتضل. <button class="btn" id="otaRestart" style="margin-top:6px">شغّلها هلّق</button></div>`:''}
+  ${ota&&ota.pending?`<div class="note" data-testid="ota-ready"><b>⬆ نزلت نسخة جديدة (${esc(ota.pending)}) ✓</b><br>بتشتغل أول ما تفتح الحاسبة من جديد، وبياناتك بتضل. <button class="btn" id="otaRestart" style="margin-top:6px">شغّلها الآن</button></div>`:''}
   <p class="calcbox">نسخة الحاسبة: <b>${APP_BUILD}</b>${ota?' · بتتحدّث لحالها من juman-menu':''}</p>
   <div class="g2"><label>نسبة الهدر على المكوّنات ٪<input id="s_margin" inputmode="decimal" value="${S.set.margin}"></label><label>نسبة التكلفة المستهدفة ٪<input id="s_target" inputmode="decimal" value="${S.set.target}"></label></div>
   <div class="note"><b>كيف بنحسب؟</b><br>

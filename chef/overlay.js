@@ -159,7 +159,7 @@ window.JumanChef = (() => {
     if (of.dateFrom) p.push(of.dateFrom === (of.dateTo || of.dateFrom) ? dm(of.dateFrom) + " بس" : "لغاية " + dm(of.dateTo));
     return p.join(" · ");
   }
-  /** سعر الصنف هلّق: {price, was, on, text} — on = العرض شغّال. بلا عرض ⇒ نفس سعره و«بدل كم» الباقة. */
+  /** سعر الصنف الآن: {price, was, on, text} — on = العرض شغّال. بلا عرض ⇒ نفس سعره و«بدل كم» الباقة. */
   function priceNow(it, now) {
     if (it && it.offer && Number(it.offer.list) > 0) {
       const on = offerOn(it.offer, now || gazaNow());

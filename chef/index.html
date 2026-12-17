@@ -1144,7 +1144,7 @@
     Object.keys(PERM_NAMES).forEach(k => b.classList.toggle("deny-" + k, policy.allow[k] === false));
     b.classList.toggle("chef-off", !policy.enabled);
     $("policyBar").hidden = policy.enabled;
-    $("policyBar").textContent = policy.enabled ? "" : "⏸ اللوحة للعرض بس هلّق — التعديلات متوقفة مؤقتاً." + (policy.note ? " (" + policy.note + ")" : "");
+    $("policyBar").textContent = policy.enabled ? "" : "⏸ اللوحة للعرض بس الآن — التعديلات متوقفة مؤقتاً." + (policy.note ? " (" + policy.note + ")" : "");
     // التبويب المفتوح صار ممنوع ⇒ رجوع للأصناف
     const open = document.querySelector("#tabs button.on");
     if (open && getComputedStyle(open).display === "none") showTab("tabItems");
@@ -1173,11 +1173,11 @@
     if (policy.enabled === false) return "⏸ التعديلات متوقفة مؤقتاً — اللوحة للعرض بس." + (policy.note ? " (" + policy.note + ")" : "");
     const need = opNeeds(op); if (withPhoto) need.push("photos");
     const no = need.filter(k => !allowed(k));
-    return no.length ? "هاي مسكّرة بإعدادات التطبيق هلّق: " + no.map(k => PERM_NAMES[k]).join(" · ") : "";
+    return no.length ? "هاي مسكّرة بإعدادات التطبيق الآن: " + no.map(k => PERM_NAMES[k]).join(" · ") : "";
   }
   /** نافذة الصنف: الحقول الممنوعة مقفولة (وبيبيّن ليش). */
   function lockSheet() {
-    const off = (ids, k) => { if (allowed(k)) return; ids.forEach(id => { const e = $(id); if (e) { e.disabled = true; e.title = "مسكّرة بإعدادات التطبيق هلّق"; } }); };
+    const off = (ids, k) => { if (allowed(k)) return; ids.forEach(id => { const e = $(id); if (e) { e.disabled = true; e.title = "مسكّرة بإعدادات التطبيق الآن"; } }); };
     off(["fName", "fDesc", "fCat"], "names"); off(["fPrice"], "prices"); off(["fVis"], "visibility"); off(["fStar", "fPin"], "featured");
     if (!allowed("times")) document.querySelectorAll("#avBox input, #avBox select, #avBox button").forEach(e => { e.disabled = true; });
     if (!allowed("combos")) document.querySelectorAll("#cbBox input, #cbBox button").forEach(e => { e.disabled = true; });
@@ -1216,7 +1216,7 @@
   }
   function renderNews() {
     const box = $("newsList"); box.innerHTML = "";
-    if (!news.length) { box.innerHTML = '<p class="help" style="text-align:center">ما في إشي جديد هلّق 🤍</p>'; return; }
+    if (!news.length) { box.innerHTML = '<p class="help" style="text-align:center">ما في إشي جديد الآن 🤍</p>'; return; }
     const sorted = news.slice().sort((a, b) => (isRead(a) - isRead(b)) || (b.id - a.id));
     for (const n of sorted) {
       const el = document.createElement("div"); el.className = "nw k-" + (NEWS_KIND[n.kind] ? n.kind : "tip") + (isRead(n) ? "" : " new"); el.dataset.testid = "news-" + n.id;

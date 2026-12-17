@@ -385,7 +385,7 @@
     if (a === null || b === null || a === b) return { open: true, why: "" };
     const now = gazaMinutes(), inside = a < b ? now >= a && now < b : now >= a || now < b;
     return inside ? { open: true, why: "" }
-                  : { open: false, why: "الطلبات مسكّرة هلأ — بنستقبل الطلبات من " + arTime(settings.orderFrom) + " لـ " + arTime(settings.orderTo) + ". تقدر تتصفح المينيو." };
+                  : { open: false, why: "الطلبات مسكّرة الآن — بنستقبل الطلبات من " + arTime(settings.orderFrom) + " لـ " + arTime(settings.orderTo) + ". تقدر تتصفح المينيو." };
   }
   /** [V22.Z.6] شريط فوق: مسكّرين اليوم (للكل، حتى لو الطلب موقوف) · أو «اطلب قبل…» للطلب المسبق. */
   function dayBar() {
@@ -772,7 +772,7 @@
     if (!picked().length) $("dlg").close();
     const wa = waNumber(settings.whatsapp), st = ordersState();
     $("send").disabled = !wa || !st.open;
-    $("sendTxt").textContent = !wa ? "رقم الطلبات لم يُضف بعد" : !st.open ? "الطلبات مسكّرة هلأ" : "أرسل الطلب على واتساب";
+    $("sendTxt").textContent = !wa ? "رقم الطلبات لم يُضف بعد" : !st.open ? "الطلبات مسكّرة الآن" : "أرسل الطلب على واتساب";
     $("sendHint").textContent = !wa ? "صاحب الصفحة: أضف رقم واتساب من صفحة التحكّم." : !st.open ? st.why
       : "بتنفتح رسالة واتساب جاهزة فيها طلبك — اضغط «إرسال» فيها. وطلبك بيتأكّد لما نرد عليك.";
     // [V22.Z.4] إنستغرام: بيشتغل حتى لو ما في رقم واتساب — بس الطلبات لازم تكون مفتوحة
