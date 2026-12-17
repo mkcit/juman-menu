@@ -279,7 +279,7 @@ const Money = {
       فلو انسكّر التطبيق فجأة بعد اللمسة ما بيضيع إشي).
    ====================================================================== */
 const KEY = 'juman_tables_v1';
-const APP_BUILD = 'V22.T.4';   // [V21.40] نسخة التطبيق — جُمان بيقول إذا في أحدث
+const APP_BUILD = 'V22.T.5';   // [V21.40] نسخة التطبيق — جُمان بيقول إذا في أحدث
 const newerBuild = (a, b) => { const n = x => String(x || '').replace(/[^\d.]/g, '').split('.').map(Number); const x = n(a), y = n(b);
   for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 const Store = {
@@ -522,7 +522,7 @@ const Orders = {
   count(order) { return (order?.lines || []).reduce((a, l) => a + l.qty, 0); },
   add(tableId, key) {
     const it = Orders.item(key); if (!it) return;
-    const av = Avail.check(it); if (av) return UI.toast(`«${it.name}» مش متوفر هلأ (${av.label}).`, true);
+    const av = Avail.check(it); if (av) return UI.toast(`«${it.name}» مش متوفر الآن (${av.label}).`, true);
     if (it.lid) return Orders.pushLine(tableId, { kind: it.kind, key: 'L:' + it.lid, item_id: null, name: it.name, price_minor: it.price_minor, qty: 1,
       components: it.components ? it.components.map(c => ({ ...c })) : undefined });
     if (Orders.soldOut(it.id)) return UI.toast(`«${it.name}» خلص اليوم.`, true);
@@ -781,7 +781,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** بحث متسامح: أ/إ/آ = ا · ة = ه · ى = ي · بلا تشكيل ولا فراغات زايدة. */
 const norm = v => String(v ?? '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
-const ago = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 1 ? 'هلأ' : m < 60 ? `من ${m} د` : `من ${Math.floor(m / 60)} س ${m % 60} د`; };
+const ago = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 1 ? 'الآن' : m < 60 ? `من ${m} د` : `من ${Math.floor(m / 60)} س ${m % 60} د`; };
 const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 /* [V21.40] متى يُعرض الصنف — نفس حساب جُمان بالزبط (التاريخ ∩ الأيام ∩ الساعات، والساعات بتصحّ عبر نص الليل).
    null = متوفر · {hide} = برّا تاريخه (ما بيطلع) · {off} = مش يومه أو مش ساعته (بيطلع رمادي بالبحث). */
@@ -1194,7 +1194,7 @@ const UI = {
       <div class="chips ${q ? 'hidden' : ''}" data-part="chips"><button class="chip ${UI.cat === 'all' ? 'on' : ''}" data-cat="all">الكل</button>${catsToday.map(c => `<button class="chip ${UI.cat === c.id ? 'on' : ''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('')}${local.length ? `<button class="chip ${UI.cat === 'local' ? 'on' : ''}" data-cat="local">مضاف هون (${local.length})</button>` : ''}<button class="chip warn ${UI.soldMode ? 'on' : ''}" data-act="soldMode" data-testid="sold-mode">${UI.soldMode ? '✓ خلّصت — رجوع' : 'خلص؟'}</button></div>
       <div data-part="sold">${UI.soldMode ? '<div class="muted" style="margin:-4px 0 8px">اضغط على الصنف اللي خلص اليوم (وكمان مرة إذا رجع). بيرجع لحاله تاني يوم.</div>' : ''}</div>
       <div class="items" data-part="items">${shown.map(i => offToday(i)
-        ? `<button class="item off" disabled data-testid="item-${i.id}" title="مش متوفر هلأ"><span class="in">${esc(i.name)}</span><span class="ip">${esc(offToday(i).label)}</span></button>`
+        ? `<button class="item off" disabled data-testid="item-${i.id}" title="مش متوفر الآن"><span class="in">${esc(i.name)}</span><span class="ip">${esc(offToday(i).label)}</span></button>`
         : Orders.soldOut(i.id) && !UI.soldMode ? `<button class="item sold" disabled data-testid="item-${i.id}"><span class="in">${esc(i.name)}</span><span class="ip">خلص اليوم</span></button>`
         : `<button class="item ${Orders.soldOut(i.id) ? 'sold' : ''}" data-item="${i.id}" data-testid="item-${i.id}"><span class="in">${i.kind === 'bundle' || i.components ? '🎁 ' : ''}${esc(i.name)}</span><span class="ip num">${Money.show(i.price_minor)}</span>${i.by_amount && Policy.byAmount() ? `<span class="amt-chip" data-amount="${i.id}" data-testid="amount-of-${i.id}">بالمبلغ</span>` : ''}${qtyOf.get(String(i.id)) ? `<span class="iq num">${qtyOf.get(String(i.id))}</span>` : ''}</button>`).join('') || `<div class="muted">ما في أصناف بهالبحث${Policy.misc() ? ' — زيده كـ«صنف مش بالقائمة» تحت' : ''}.</div>`}</div>
       <div class="quick" data-part="quick">${Policy.misc() ? '<button class="btn" data-act="custom" data-testid="add-custom">+ صنف مش بالقائمة</button>' : ''}<button class="btn" data-act="bundle" data-testid="add-bundle">+ باقة</button>
@@ -1491,7 +1491,7 @@ const UI = {
       ${isMenu ? `<p class="muted" style="margin-top:-6px">سعره بالقائمة: <b class="num">${Money.show(l.menu_price_minor ?? l.price_minor)}</b></p>` : ''}
       <div class="grid2"><label class="fld">السعر ${Money.cur()}<input class="input num" id="eP" inputmode="decimal" value="${Money.fmt(l.price_minor)}" data-testid="edit-price"></label>
         <label class="fld">الكمية<input class="input num" id="eQ" inputmode="numeric" value="${l.qty}" data-testid="edit-qty"></label></div>
-      ${isMenu || isLocal ? `<label class="chk"><input type="checkbox" id="eM" data-testid="edit-menu"> غيّر سعره بالقائمة كمان (من هلأ، وبيتصدّر للـ POS كتعديل سعر)</label>` : ''}
+      ${isMenu || isLocal ? `<label class="chk"><input type="checkbox" id="eM" data-testid="edit-menu"> غيّر سعره بالقائمة كمان (من الآن، وبيتصدّر للـ POS كتعديل سعر)</label>` : ''}
       <label class="fld">ملاحظة (اختياري)<input class="input" id="eN" maxlength="60" value="${esc(l.note || '')}" placeholder="مثلاً: بدون بصل"></label>
       <div class="row"><button class="btn danger" data-x="del" data-testid="edit-strike">اشطب الصنف</button><button class="btn" data-x="no">رجوع</button><button class="btn primary" data-x="ok" data-testid="edit-save">حفظ</button></div>`);
     box.addEventListener('click', e => {
@@ -1681,16 +1681,16 @@ const UI = {
     const ota = window.JumanOTA;
     const upd = ota && ota.pending ? `<div class="card" data-testid="ota-ready" style="border-color:#5f7f1f"><h2>⬆ نزلت نسخة جديدة (${esc(ota.pending)}) ✓</h2>
         <p class="muted">بتشتغل لحالها أول ما تفتح التطبيق من جديد. الفواتير والطلبات المفتوحة بتضل زي ما هي.</p>
-        <button class="btn primary" data-act="otaRestart" data-testid="ota-restart">شغّلها هلّق</button></div>`
+        <button class="btn primary" data-act="otaRestart" data-testid="ota-restart">شغّلها الآن</button></div>`
       : ota && c?.app_build && newerBuild(c.app_build, APP_BUILD) ? `<div class="card" data-testid="ota-wait"><h2>⬆ في نسخة أحدث (${esc(c.app_build)})</h2>
         <p class="muted">بتنزل لحالها بالخلفية لما يكون في نت، وبتشتغل بالفتحة الجاية — بدون APK جديد.</p>
-        <button class="btn" data-act="otaCheck" data-testid="ota-check">نزّلها هلّق</button></div>`
+        <button class="btn" data-act="otaCheck" data-testid="ota-check">نزّلها الآن</button></div>`
       : !ota && c?.app_build && newerBuild(c.app_build, APP_BUILD) ? `<div class="card" data-testid="app-update" style="border-color:#C2611B"><h2>⬆ في نسخة أحدث من التطبيق (${esc(c.app_build)})</h2>
         <p class="muted">هالجوال عليه ${esc(APP_BUILD)}. التطبيق بيضل شغّال، بس الأحدث فيه تحسينات مع جُمان: الـAPK من صفحة Releases بـGitHub (بينزل فوق القديم والفواتير بتضل)، أو الملف من «اليوم الورقي» بجُمان.</p></div>` : '';
     el.innerHTML = upd + `<div class="card" data-testid="remote-card"><h2>🔗 الربط مع جُمان</h2>
         <p class="muted">التطبيق بيقرا القائمة والأسعار وصلاحياته من <b>juman-menu</b> (قراءة بس). بيتحدّث لحاله أول ما ينفتح وفي نت، أو من الزر.
           آخر تحديث: <b>${s.lastPull ? dt(s.lastPull) : 'ولا مرة'}</b>${c?.from_juman && c?.source_exported_at ? ` · نسخة جُمان المنشورة: <b>${dt(c.source_exported_at)}</b>` : ''}.</p>
-        <button class="btn primary" data-act="pull" data-testid="pull-settings">↻ تحديث من جُمان هلّق</button>
+        <button class="btn primary" data-act="pull" data-testid="pull-settings">↻ تحديث من جُمان الآن</button>
         <ul class="policy" data-testid="policy">${Policy.lines().map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <label class="fld">مستودع المنيو على GitHub<input class="input" id="repo" dir="ltr" value="${esc(Remote.repo())}" placeholder="mkcit/juman-menu" data-testid="repo"></label></div>
       <div class="card"><h2>القائمة والطاولات</h2>
@@ -1731,7 +1731,7 @@ const UI = {
       const full = parseInt(Money.toMinor(raw) / 100, 10);
       const seq = full > 1000000 ? full - s.deviceNo * 1000000 : full;
       if (!(seq >= 0 && seq <= 999999) || (full > 1000000 && Math.floor(full / 1000000) !== s.deviceNo)) return UI.toast('الرقم مش لهالجهاز — اكتب آخر رقم فاتورة متل 1000025.', true);
-      if (seq < s.seq) return UI.toast(`التسلسل ما بيرجع لورا (هلأ ${s.seq}) — عشان ما تتكرّر الأرقام.`, true);
+      if (seq < s.seq) return UI.toast(`التسلسل ما بيرجع لورا (الآن ${s.seq}) — عشان ما تتكرّر الأرقام.`, true);
       s.seq = seq;
     }
     Store.save(); UI.toast('انحفظ ✓'); UI.renderAll();
@@ -1806,7 +1806,7 @@ document.addEventListener('click', async e => {
     case 'otaCheck': UI.toast('جاري تنزيل النسخة الجديدة…'); await window.JumanOTA?.check(); if (!window.JumanOTA?.pending) UI.toast('ما نزلت — جرّب بعد شوي (لازم نت).', true); return UI.render('settings');
     case 'otaRestart': {
       const open = Object.values(App.state.active).filter(o => o.lines?.length).length;
-      if (open && !(await UI.confirm('تشغّل النسخة الجديدة هلّق؟', `في ${open} طلب مفتوح — بيضلّوا زي ما هم بعد التشغيل.`, 'شغّلها'))) return;
+      if (open && !(await UI.confirm('تشغّل النسخة الجديدة الآن؟', `في ${open} طلب مفتوح — بيضلّوا زي ما هم بعد التشغيل.`, 'شغّلها'))) return;
       Store.save(true); return window.JumanOTA?.restart();
     }
     case 'move': return UI.moveSheet();
