@@ -148,6 +148,13 @@
   .nw .row { margin-top: 6px; align-items: center; }
   .nw .ok-btn { background: #EEF3E2; color: var(--olive); border: 1px solid #C9D4A8; font-weight: 800; }
   .nw .done { color: var(--olive); font-weight: 700; font-size: 14px; }
+  /* [V22.Z.14] صورة مع الفكرة: بتنفتح كبيرة بضغطة · وزر «شاركي الصورة» (ستوري · واتساب) */
+  .nw-img { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #F3EBDD; border-radius: 12px; margin: 6px 0; }
+  /* [V22.Z.14] روابط الستوري: الأزرار المرسومة بالصورة ما بتنضغط — «ملصق الرابط» بإنستغرام هو اللي بيفتح */
+  .stl { background: #FFFBF4; border: 1px dashed var(--gold2); border-radius: 14px; padding: 10px 12px; margin-top: 10px; }
+  .stl b { color: var(--brown); }
+  .stl ol { margin: 6px 0; padding-inline-start: 20px; font-size: 14.5px; line-height: 1.8; color: var(--ink2); }
+  .stl .row { margin-top: 6px; }
   .pbar { background: #FFF3D6; color: #7A4E00; border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-weight: 700; }
   /* [V22.Z.13] صلاحيات من جُمان: الممنوع بيختفي (CSS ⇒ بيضل مخفي مهما انرسمت الصفحة من جديد) */
   body.deny-addItems #addItem, body.deny-combos #addCombo, body.deny-categories #addCat, body.deny-categories .cat-edit,
@@ -267,6 +274,18 @@
       <div class="chips" id="pSize"></div>
       <div class="preview"><canvas id="pCanvas" width="1080" height="1080" aria-label="معاينة المنشور"></canvas></div>
       <label class="f">نص المنشور <small class="muted">(بتقدري تعدّليه)</small><textarea id="pCap" rows="8"></textarea></label>
+      <!-- [V22.Z.14] للستوري: الأزرار المرسومة بالصورة مش روابط — بإنستغرام بنحط «ملصق رابط» فوقها -->
+      <div class="stl" id="storyLinks" data-testid="story-links" hidden>
+        <b>🔗 عشان الزبون يضغط ويطلب من الستوري</b>
+        <ol>
+          <li>بإنستغرام بعد ما تختاري الصورة: «الملصقات» ⇐ <b>«رابط»</b>.</li>
+          <li>الصقي الرابط (من الزر تحت) ⇐ «تخصيص نص الملصق» واكتبي: <b>اطلب الآن</b>.</li>
+          <li>حطّي الملصق فوق زر «اطلب الآن» المرسوم بالصورة. (ملصق رابط واحد لكل ستوري.)</li>
+          <li>للمكان: ملصق <b>«الموقع»</b> ودوّري على المطعم.</li>
+        </ol>
+        <div class="row"><button class="btn" type="button" id="cpMenu" data-testid="copy-story-menu">📋 رابط المينيو (للطلب)</button>
+          <button class="btn" type="button" id="cpWa" data-testid="copy-story-wa">📋 رابط واتساب مباشر</button></div>
+      </div>
       <div class="row">
         <button class="btn solid" type="button" id="pShare" data-testid="post-share">📤 شاركي</button>
         <button class="btn" type="button" id="pSave">⬇️ نزّلي الصورة</button>
@@ -1184,6 +1203,17 @@
     const k = news.filter(n => !isRead(n)).length;
     $("newsBadge").hidden = !k; $("newsBadge").textContent = k;
   }
+  /** [V22.Z.14] الصورة على الجوال ⇒ قائمة المشاركة (إنستغرام ستوري · واتساب · حفظ بالصور). بلا مشاركة ⇒ بتنفتح لتحفظيها. */
+  async function shareNewsPhoto(n) {
+    const url = new URL("../" + n.photo, location.href).href;
+    try {
+      const blob = await fetch(url, { cache: "no-store" }).then(r => (r.ok ? r.blob() : Promise.reject()));
+      const file = new File([blob], "juman-" + n.id + ".jpg", { type: "image/jpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    window.open(url, "_blank", "noopener");
+    toast("اضغطي على الصورة مطوّلاً ⇒ «حفظ في الصور».", "wait", 6000);
+  }
   function renderNews() {
     const box = $("newsList"); box.innerHTML = "";
     if (!news.length) { box.innerHTML = '<p class="help" style="text-align:center">ما في إشي جديد هلّق 🤍</p>'; return; }
@@ -1193,10 +1223,12 @@
       const it = n.ref ? itemById(n.ref) : null;
       el.innerHTML = `<div class="k">${esc(NEWS_KIND[n.kind] || "📢")}${n.until ? " · لحد " + esc(dm(n.until)) : ""}</div><h3>${esc(n.title)}</h3>`
         + (n.body ? `<p>${esc(n.body)}</p>` : "")
+        + (n.photo ? `<a href="../${esc(n.photo)}" target="_blank" rel="noopener"><img class="nw-img" src="../${esc(n.photo)}" alt="" loading="lazy"></a>` : "")
         + (it ? `<p class="muted">الصنف: <b>${esc(it.name)}</b> — ${money(it.price)}</p>` : "")
-        + `<div class="row">${it ? '<button class="btn" type="button" data-open="1">افتحي الصنف</button>' : ""}`
+        + `<div class="row">${it ? '<button class="btn" type="button" data-open="1">افتحي الصنف</button>' : ""}${n.photo ? '<button class="btn" type="button" data-share="1">📤 شاركي الصورة</button>' : ""}`
         + (isRead(n) ? '<span class="done">✓ تمام</span>' : '<button class="btn ok-btn" type="button" data-read="1">تمام ✓</button>') + `</div>`;
       const ob = el.querySelector("[data-open]"); if (ob) ob.onclick = () => itemSheet(it);
+      const sb = el.querySelector("[data-share]"); if (sb) sb.onclick = () => shareNewsPhoto(n);
       const rb = el.querySelector("[data-read]");
       if (rb) rb.onclick = () => {
         const r = readIds(); if (!r.includes(n.id)) { r.push(n.id); try { localStorage.setItem(NEWS_READ, JSON.stringify(r.slice(-200))); } catch {} }
@@ -1329,6 +1361,7 @@
     chips("pTpl", TPL.map(t => [t.k, t.label]), post.tpl, pickTpl);
     chips("pLayout", LAYOUT, post.layout, k => { post.layout = k; postUi(); });
     chips("pSize", SIZE, post.size, k => { post.size = k; postUi(); });
+    $("storyLinks").hidden = post.size !== "story";   // [V22.Z.14]
     const box = $("pPicked"); box.innerHTML = "";
     post.ids = post.ids.filter(id => itemById(id));
     if (!post.ids.length) box.innerHTML = '<p class="muted">لسّا ما اخترتي أصناف — دوّري تحت وزيدي.</p>';
@@ -1357,6 +1390,13 @@
   /** 00972599954040 ⇒ 0599954040 (للزبون) */
   const phoneText = () => { let d = String(sv().whatsapp || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("970") || d.startsWith("972")) d = "0" + d.slice(3); return d.length >= 9 ? d : ""; };
   const menuLink = () => new URL("../ig/?src=post", location.href).href;
+  // [V22.Z.14] رابط الستوري لحاله (?src=story) ⇒ بإحصائيات المينيو بتعرفي كم واحد إجا من الستوري، مش من البايو (qr) ولا المنشور (post)
+  const storyLink = () => new URL("../ig/?src=story", location.href).href;
+  const waLink = () => { const n = String((settings && settings.whatsapp) || "").replace(/\D/g, "").replace(/^00/, "");
+    return n.length >= 9 ? "https://wa.me/" + (n.startsWith("0") ? "972" + n.slice(1) : n) : ""; };
+  $("cpMenu").onclick = async () => toast(await copyText(storyLink()) ? "رابط المينيو انسخ ✓ — الصقيه بملصق «رابط»." : storyLink(), "ok", 5000);
+  $("cpWa").onclick = async () => { const w = waLink(); if (!w) { toast("رقم واتساب مش محفوظ بالإعدادات.", "err"); return; }
+    toast(await copyText(w) ? "رابط واتساب انسخ ✓ — الصقيه بملصق «رابط»." : w, "ok", 5000); };
   const struck = t => [...String(t)].map(ch => ch + "̶").join("");
   function caption() {
     const t = $("pTitle").value.trim() || "جُمان", sub = $("pSub").value.trim(), lines = [];
