@@ -84,7 +84,7 @@ button:active{transform:scale(.98)}
 .lname{background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);text-align:right;cursor:pointer;min-height:40px}
 .lname b{display:block;font-size:16px}
 .lname small{display:block;color:var(--mute);font-size:13px;font-weight:400}
-.lname b::after{content:" ▾";color:var(--mute);font-weight:400;font-size:13px}
+.lname b::after{content:" ✎";color:var(--mute);font-weight:400;font-size:13px}
 .line .lc{font-weight:700;white-space:nowrap;font-size:17px}
 .lrow{grid-column:2/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .lrow input{width:88px;text-align:center;font-weight:700}
@@ -195,6 +195,23 @@ h3{margin:16px 0 6px}
 .irow{padding:6px 10px}
 @media(max-width:360px){.brand span{display:none}.mini-b:not(.x){font-size:12px}}
 @media(max-width:345px){.nt{display:none}.stp{width:34px}}
+/* [C1.6] نافذة المكوّن السريعة: تضغط اسم المكوّن بالوصفة ⇒ سعره بخانة كبيرة · والباقي مطوي */
+.ie{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.ie-card{background:var(--bg);width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.ie-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ie-h b{font-size:19px}
+.ie-h small{display:block;color:var(--mute);font-size:13px}
+.ie-cost{font-weight:800;font-size:18px;white-space:nowrap}
+.ie-price{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.ie-price input{font-size:24px;font-weight:800;text-align:center;flex:1;min-height:54px;border:2px solid var(--gold)}
+.ie-price span{font-size:16px;color:var(--mute);white-space:nowrap}
+.ie-lbl{font-size:14px;color:var(--mute);margin-top:6px}
+.ie-info{font-size:13px;color:var(--mute);margin:6px 0 8px}
+.ie-info b{color:var(--ink)}
+.ie details{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.ie summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px;padding:8px 0;min-height:40px}
+.ie-acts{display:flex;gap:8px;margin-top:12px}
+.ie-acts .btn{flex:1;min-height:50px;font-size:17px}
 /* [C1.5] جوّا لوحة الشيف (?embed=1): بلا الشعار، والتبويبات فوق (لوحة الشيف إلها تبويبات تحت) */
 .embed .brand{display:none}
 .embed .top{position:sticky;top:0;z-index:6}
@@ -212,6 +229,7 @@ h3{margin:16px 0 6px}
   <nav class="tabs"><button data-go="items"><i>🍽️</i>الأصناف</button><button data-go="ings"><i>🧂</i>المكوّنات</button><button data-go="set"><i>⚙️</i>الإعدادات</button></nav>
 </div></header>
 <main class="wrap" id="app"></main>
+<div id="ie" class="ie" hidden role="dialog" aria-label="سعر المكوّن"><div class="ie-card" id="iec"></div></div>
 <div id="pk" class="sheet" hidden>
   <div class="wrap sh-top"><input id="pkq" placeholder="اكتب اسم المكوّن…" autocomplete="off" aria-label="بحث عن مكوّن"><button class="ghost" id="pkx">إغلاق</button></div>
   <div class="wrap chips" id="pkg"></div>
@@ -225,7 +243,7 @@ h3{margin:16px 0 6px}
 document.documentElement.lang='ar';document.documentElement.dir='rtl';
 try{if(new URLSearchParams(location.search).get('embed'))document.documentElement.classList.add('embed')}catch(x){}   // [C1.5] جوّا لوحة الشيف
 const KEY='juman-costing-v1';
-const APP_BUILD = 'C1.5';   // [OTA] نسخة الحاسبة — غلاف الـAPK بيتحدّث لحاله لنسخة أحدث من juman-menu
+const APP_BUILD = 'C1.6';   // [OTA] نسخة الحاسبة — غلاف الـAPK بيتحدّث لحاله لنسخة أحدث من juman-menu
 // [OTA] البيانات الأولية (أسعار ووصفات = تكاليف) جوّا الـAPK بس — النسخة المنشورة على juman-menu (عام) بلاها.
 //   أول تشغيل للمدمجة بيحفظها على الجوال، والنسخ المحدّثة بتاخدها من هون.
 const SEED=(()=>{const e=null;const K2='juman-costing-seed';
@@ -312,6 +330,7 @@ function go(v){const same=v===view;view=v;ret=null;exportText='';pendingImport=n
 // زر الرجوع بالجوال: بيسكّر نافذة البحث أو بيرجع للشاشة اللي قبل
 window.addEventListener('popstate',e=>{
   if(!$('#pk').hidden){closePicker(true);return}
+  if(!$('#ie').hidden){closeIe(true);return}   // [C1.6]
   const v=(e.state&&e.state.v)||'items';if(v===view)return;
   view=v;ret=null;exportText='';pendingImport=null;render();
 });
@@ -347,12 +366,12 @@ const prHtml=it=>it.tp?`<s>${sh(it.price)}</s> ${sh(it.tp)} ₪<span class="tp">
 /* ---------- صفحة الصنف ---------- */
 function lineHtml(l,k,c){
   const g=ingById(l.ing),np=!priced(g);
-  const sub=l.n?esc(l.n):g?(np?'بدون سعر':sh(perBig(g))+' ₪ '+esc(big(g))):'';
+  const sub=g?(np?'بدون سعر — اضغط هون':sh(perBig(g))+' ₪ '+esc(big(g)))+(l.n?' · '+esc(l.n):''):'';   // [C1.6] السعر دايماً ظاهر
   return `<div class="line${np?' miss':''}"><span class="sw" style="background:${SEG[k%SEG.length]}"></span>
-    <button class="lname" data-chg="${k}"><b>${g?esc(g.name)||'بدون اسم':'اختر مكوّن'}</b><small>${sub}</small></button>
+    <button class="lname" data-ing="${k}" aria-label="سعر المكوّن وتفاصيله"><b>${g?esc(g.name)||'بدون اسم':'اختر مكوّن'}</b><small>${sub}</small></button>
     <span class="lc" id="lc${k}">${np?'—':sh(c.parts[k])+' ₪'}</span>
     <div class="lrow"><button class="stp" data-st="${k}" data-d="-1" aria-label="أقل">−</button><input data-q="${k}" inputmode="decimal" value="${l.q?nq(l.q):''}" placeholder="الكمية" aria-label="الكمية"><button class="stp" data-st="${k}" data-d="1" aria-label="أكثر">+</button><span class="u">${esc(un(g))}</span>
-    ${g&&np?`<button class="needp" data-goret="ing:${esc(g.id)}">حط السعر</button>`:''}    <button class="mini-b" data-note="${k}">${l.n?'✎':'+'}<span class="nt"> وصف</span></button><button class="mini-b x" data-del="${k}" aria-label="حذف المكوّن" title="حذف">✕</button></div>
+    ${g&&np?`<button class="needp" data-ing="${k}">حط السعر</button>`:''}    <button class="mini-b" data-note="${k}">${l.n?'✎':'+'}<span class="nt"> وصف</span></button><button class="mini-b x" data-del="${k}" aria-label="حذف المكوّن" title="حذف">✕</button></div>
     <input class="ln" id="ln${k}" data-n="${k}" value="${esc(l.n)}" placeholder="مثلاً: كوب كاتشب جنب الوجبة" aria-label="وصف" hidden></div>`;
 }
 function viewItem(it){
@@ -389,9 +408,46 @@ function paintCalc(){
 /* ---------- نافذة اختيار المكوّن ---------- */
 function openPicker(line){
   PK.line=line;PK.q='';const u=useCount();PK.grp=Object.keys(u).length?'top':GROUPS[0];
-  $('#pk').hidden=false;document.body.style.overflow='hidden';hist({v:view,pk:1});$('#pkq').value='';paintPicker();setTimeout(()=>$('#pkq').focus(),30);
+  $('#pk').hidden=false;document.body.style.overflow='hidden';hist({v:view,pk:1},!!PK.swapReplace);PK.swapReplace=0;$('#pkq').value='';paintPicker();setTimeout(()=>$('#pkq').focus(),30);
 }
 function closePicker(fromBack){if($('#pk').hidden)return;$('#pk').hidden=true;document.body.style.overflow='';if(!fromBack)try{history.back()}catch(e){}}
+
+/* ---------- [C1.6] نافذة المكوّن السريعة (من جوّا الوصفة) ----------
+   طلب المالك: «الشيف ممكن تحتاج تعدّل السعر بس، أو تفاصيل أكثر — بدون تعقيد».
+   ضغطة على اسم المكوّن ⇒ خانة سعر كبيرة (بتحفظ لحالها) · الحجم والملاحظة مطويين · «بدّلي بمكوّن تاني» · «تم». */
+const IE={k:null,y:0};
+function openIe(k){
+  const it=itemById(cur),l=it&&it.lines[k],g=l&&ingById(l.ing);
+  if(!g){openPicker(k);return}
+  IE.k=k;IE.y=window.scrollY;
+  $('#iec').innerHTML=`<div class="ie-h"><div><b>${esc(g.name)||'بدون اسم'}</b><small id="ie_use"></small></div><span class="ie-cost" id="ie_cost"></span></div>
+    <label class="ie-lbl" for="ie_price">سعر ${esc(packLabel(g)==='كيلو'||packLabel(g)==='لتر'?'ال'+packLabel(g):packLabel(g))} اللي بتشتريه</label>
+    <div class="ie-price"><input id="ie_price" inputmode="decimal" value="${g.price?sh(g.price):''}" placeholder="0" autocomplete="off"><span>₪</span></div>
+    <p class="ie-info" id="ie_info"></p>
+    <details id="ie_more"><summary>تفاصيل أكثر (حجم العبوة · ملاحظة)</summary>
+      <div class="g2"><label>حجم العبوة (${esc(un(g))})<input id="ie_size" inputmode="decimal" value="${g.size?nq(g.size):''}" placeholder="مثلاً 1000"></label>
+      <label>ملاحظة / مصدر السعر<input id="ie_note" value="${esc(g.note)}" placeholder="مثلاً: سوق النصيرات"></label></div>
+      <button class="ghost" id="ie_full" style="width:100%">كل تفاصيل المكوّن (الوحدة · المجموعة · الهدر)</button>
+    </details>
+    <div class="ie-acts"><button class="btn" id="ie_done">تم ✓</button><button class="ghost" id="ie_swap">🔁 بدّلي بمكوّن تاني</button></div>`;
+  $('#ie').hidden=false;document.body.style.overflow='hidden';hist({v:view,ie:1});
+  paintIe();
+  if(!priced(g))setTimeout(()=>{const e=$('#ie_price');if(e){e.focus();e.select()}},60);
+}
+function paintIe(){
+  const it=itemById(cur),l=it&&it.lines[IE.k],g=l&&ingById(l.ing);if(!g)return;
+  const c=calc(it),used=useCount()[g.id]||0;
+  $('#ie_use').textContent='بالوصفة: '+(l.q?nq(l.q):0)+' '+un(g);
+  $('#ie_cost').textContent=priced(g)?sh(c.parts[IE.k])+' ₪':'—';
+  $('#ie_info').innerHTML=(priced(g)&&g.unit!=='pc'&&g.size!==U[g.unit].f?`يعني ${esc(big(g))} بـ <b>${sh(perBig(g))} ₪</b> · `:'')
+    +(used>1?`السعر بيتغيّر بكل الأصناف اللي فيها (<b>${used}</b> ${used<=10?'أصناف':'صنف'}) — وبينحفظ لحاله.`:'بينحفظ لحاله أول ما تكتبي.');
+}
+function closeIe(fromBack){
+  if($('#ie').hidden)return;
+  $('#ie').hidden=true;document.body.style.overflow='';$('#iec').innerHTML='';
+  if(!fromBack)try{history.back()}catch(e){}
+  if(view.startsWith('item:')){const y=IE.y;render();window.scrollTo(0,y)}
+}
 function pkRow(g,u){return `<button class="pkrow" data-pick="${esc(g.id)}"><b>${esc(g.name)}</b><small class="${priced(g)?'':'np'}">${priced(g)?sh(perBig(g))+' ₪ '+esc(big(g)):'بدون سعر'}${u[g.id]?' · بـ'+u[g.id]+' صنف':''}</small></button>`}
 function paintPicker(){
   const u=useCount(),f=nrm(PK.q);
@@ -592,6 +648,7 @@ function applyCatalog(cat,ch,ap,partial){
 
 /* ---------- الأحداث ---------- */
 document.addEventListener('click',e=>{
+  if(e.target.id==='ie'){closeIe();return}   // [C1.6] ضغطة برّا النافذة
   const t=e.target.closest('button,[data-go]');if(!t)return;
   if(t.id==='undo'&&undo){S=JSON.parse(undo);undo=null;save();$('#toast').hidden=true;render();return}
   if(t.dataset.go){go(t.dataset.go);return}
@@ -603,6 +660,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.pknew){const g={id:uid(),name:PK.q.trim(),unit:'g',size:1000,price:0,ul:'',nw:0,note:'',grp:'أخرى'};S.ingredients.push(g);pick(g.id);toast('انضاف «'+g.name+'» — حط سعره');return}
   const it=itemById(cur);
   if(t.dataset.chg!==undefined){openPicker(+t.dataset.chg);return}
+  if(t.dataset.ing!==undefined){openIe(+t.dataset.ing);return}   // [C1.6]
   if(t.dataset.note!==undefined){const n=$('#ln'+t.dataset.note);n.hidden=false;n.focus();return}
   if(t.dataset.st!==undefined&&it){const k=+t.dataset.st,l=it.lines[k];if(!l)return;const g=ingById(l.ing),q=l.q||0,d=+t.dataset.d;
     const step=g&&g.unit==='pc'?(q<1||(q===1&&d<0)?0.25:1):(q<20||(q===20&&d<0)?1:q<200||(q===200&&d<0)?5:10);
@@ -610,6 +668,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.del!==undefined&&it){snap();it.lines.splice(+t.dataset.del,1);save();render();toast('انشال المكوّن من الوصفة',true);return}
   switch(t.id){
     case 'pkx':closePicker();break;
+    case 'ie_done':closeIe();break;   // [C1.6]
+    case 'ie_swap':{const k=IE.k;closeIe(true);PK.swapReplace=1;openPicker(k);break}
+    case 'ie_full':{const it2=itemById(cur),g=it2&&ingById(it2.lines[IE.k].ing);if(!g)break;const back=cur;
+      $('#ie').hidden=true;document.body.style.overflow='';$('#iec').innerHTML='';
+      view='ing:'+g.id;ret=back;exportText='';render();window.scrollTo(0,0);hist({v:view},true);break}
     case 'syncNow':syncNow();break;
     case 'otaRestart':save();window.JumanOTA&&window.JumanOTA.restart();break;
     case 'clrTp':it.tp=0;save();render();break;
@@ -640,6 +703,10 @@ document.addEventListener('input',e=>{
   if(t.id==='pkq'){PK.q=t.value;paintPicker();return}
   if(t.id==='q1'){q1=t.value;$('#ilist').innerHTML=itemsList();return}
   if(t.id==='q2'){q2=t.value;$('#glist').innerHTML=ingsList();return}
+  if(t.id==='ie_price'||t.id==='ie_size'||t.id==='ie_note'){   // [C1.6] نافذة المكوّن: بتحفظ لحالها
+    const it=itemById(cur),g=it&&it.lines[IE.k]&&ingById(it.lines[IE.k].ing);if(!g)return;
+    if(t.id==='ie_price')g.price=ag(t.value);else if(t.id==='ie_size')g.size=num(t.value);else g.note=t.value;
+    save();paintIe();paintCalc();return}
   if(t.dataset.ip){const g=ingById(t.dataset.ip);if(!g)return;g.price=ag(t.value);save();const r=t.closest('.irow');r.classList.toggle('np',!priced(g));$('#is_'+CSS.escape(g.id)).textContent=ingSub(g,useCount());return}
   const it=view.startsWith('item:')&&itemById(cur);const g=view.startsWith('ing:')&&ingById(cur);
   if(it){
@@ -663,6 +730,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#pk').hidden){closePicker();return}
+  if(e.key==='Escape'&&!$('#ie').hidden){closeIe();return}
+  if(e.key==='Enter'&&e.target.id==='ie_price'){closeIe();e.preventDefault();return}
   if(e.key==='Enter'&&e.target.id==='pkq'){const b=$('#pkl .pkrow:not(.new)')||$('#pkl .pkrow');if(b)b.click();e.preventDefault()}
 });
 document.addEventListener('change',e=>{
