@@ -195,6 +195,13 @@ h3{margin:16px 0 6px}
 .irow{padding:6px 10px}
 @media(max-width:360px){.brand span{display:none}.mini-b:not(.x){font-size:12px}}
 @media(max-width:345px){.nt{display:none}.stp{width:34px}}
+/* [C1.5] جوّا لوحة الشيف (?embed=1): بلا الشعار، والتبويبات فوق (لوحة الشيف إلها تبويبات تحت) */
+.embed .brand{display:none}
+.embed .top{position:sticky;top:0;z-index:6}
+.embed .tabs{position:static;box-shadow:none;padding:4px 8px}
+.embed main{padding-block:10px 28px}
+.embed .pic{top:66px}
+.embed #toast{bottom:16px}
 </style>
 
 </head>
@@ -216,8 +223,9 @@ h3{margin:16px 0 6px}
 <script>
 {
 document.documentElement.lang='ar';document.documentElement.dir='rtl';
+try{if(new URLSearchParams(location.search).get('embed'))document.documentElement.classList.add('embed')}catch(x){}   // [C1.5] جوّا لوحة الشيف
 const KEY='juman-costing-v1';
-const APP_BUILD = 'C1.4';   // [OTA] نسخة الحاسبة — غلاف الـAPK بيتحدّث لحاله لنسخة أحدث من juman-menu
+const APP_BUILD = 'C1.5';   // [OTA] نسخة الحاسبة — غلاف الـAPK بيتحدّث لحاله لنسخة أحدث من juman-menu
 // [OTA] البيانات الأولية (أسعار ووصفات = تكاليف) جوّا الـAPK بس — النسخة المنشورة على juman-menu (عام) بلاها.
 //   أول تشغيل للمدمجة بيحفظها على الجوال، والنسخ المحدّثة بتاخدها من هون.
 const SEED=(()=>{const e=null;const K2='juman-costing-seed';

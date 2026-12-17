@@ -191,7 +191,7 @@
   .daybar.shut { background: #FBE9E6; border: 1.5px solid #E2A49A; color: #8E2F1F; }
   .daybar.pre { background: #FFF6E6; border: 1.5px solid #E7C27F; color: #6B4A12; }
   .daybar small { display: block; font-weight: 600; opacity: .9; }
-  .pdays { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .pdays { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-top: 6px; }
   .pdays label { display: block; }
   .pdays input { position: absolute; opacity: 0; pointer-events: none; }
   .pdays span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; border: 1.5px solid var(--line, #E6D9C6);
@@ -279,6 +279,7 @@
       <div class="pdays">
         <label><input type="radio" name="pday" value="today" id="pdToday"><span id="pdTodayTxt">اليوم</span></label>
         <label><input type="radio" name="pday" value="tomorrow" id="pdTomorrow"><span id="pdTomorrowTxt">بكرة</span></label>
+        <span id="pdMore" style="display:contents"></span>
       </div>
       <p class="pwin" id="pdWin"></p>
     </div>
@@ -326,7 +327,7 @@
   let settings = { whatsapp: "", place: "", mapsUrl: "", hours: [], note: "", ordering: false, ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "",
                    instagram: "juman_restaurant", instagramOrders: true,
                    closedOn: "", closedNote: "",                          // [V22.Z.6] «مسكّرين اليوم» من لوحة الشيف — بيرجع لحاله تاني يوم
-                   preorder: false, cutoff: "12:00", pickFrom: "", pickTo: "" };   // [V22.Z.6] الطلب المسبق: اطلب قبل… واستلم من…لـ…   // [V22.Z.4] حساب إنستغرام للطلبات (بلا @) · false ⇒ بيختفي زرّه
+                   preorder: false, cutoff: "12:00", pickFrom: "", pickTo: "", preDays: 1, autoClose: true };   // [V22.Z.13] preDays: لكم يوم لقدّام · autoClose: تسكير الطلبات برّا الساعات (الشيف بيقرر) // [V22.Z.6] الطلب المسبق: اطلب قبل… واستلم من…لـ…   // [V22.Z.4] حساب إنستغرام للطلبات (بلا @) · false ⇒ بيختفي زرّه
   /** [V21.24 · V21.28] الطلب (السلّة + واتساب) **مجمَّد افتراضاً** — طلب المالك: «لا أريد التواصل على واتساب ولا الإضافة للسلّة الآن».
       يرجع فقط إن كُتب صراحةً ordering:true (من صفحة التحكّم ← «الطلب عبر واتساب شغّال»). ملف إعداداتٍ قديم بلا المفتاح ⇒ مجمَّد. */
   const ordering = () => settings.ordering === true;
@@ -363,6 +364,14 @@
   function todayAllowed() { if (closedToday()) return false; const c = mins(settings.cutoff); return c === null || gazaMinutes() < c; }
   /** اليوم اللي اختاره الزبون (اليوم/بكرة) — لو اليوم ما عاد مسموح بيصير بكرة لحاله. */
   function pickDay() { const t = $("pdToday"); return t && t.checked && todayAllowed() ? "today" : "tomorrow"; }
+  /** [V22.Z.13] كم يوم لقدّام مسموح (الشيف من الإعدادات): 1 = بكرة بس · لحد 14. */
+  const preDays = () => Math.min(14, Math.max(1, Math.round(Number(settings.preDays) || 1)));
+  /** [V22.Z.13] اليوم المختار كرقم: 0 اليوم · 1 بكرة · 2… تاريخ لقدّام. */
+  function pickOffset() {
+    const m = document.querySelector('input[name="pday"]:checked');
+    if (m && /^d\d+$/.test(m.value)) return Math.min(preDays(), +m.value.slice(1));
+    return pickDay() === "today" ? 0 : 1;
+  }
 
   /** هل نستقبل طلبات الآن؟ — المفتاح أولاً، ثم الساعات (ما بعد منتصف الليل مقبول: 18:00 ← 02:00). */
   function ordersState() {
@@ -372,6 +381,7 @@
     if (preorder()) return { open: true, why: "" };
     if (closedToday()) return { open: false, why: "مسكّرين اليوم" + (settings.closedNote ? " — " + settings.closedNote : "") + ". بنرجع بكرة إن شاء الله، وتقدر تتصفح المينيو." };
     const a = mins(settings.orderFrom), b = mins(settings.orderTo);
+    if (settings.autoClose === false) return { open: true, why: "" };   // [V22.Z.13] الشيف اختارت: ما تسكّر لحالها برّا الساعات
     if (a === null || b === null || a === b) return { open: true, why: "" };
     const now = gazaMinutes(), inside = a < b ? now >= a && now < b : now >= a || now < b;
     return inside ? { open: true, why: "" }
@@ -402,9 +412,19 @@
     if (!on) return;
     const okToday = todayAllowed();
     $("pdToday").disabled = !okToday;
-    if (!okToday || (!$("pdToday").checked && !$("pdTomorrow").checked)) { $("pdToday").checked = okToday; $("pdTomorrow").checked = !okToday; }
+    const anyDay = document.querySelector('input[name="pday"]:checked');
+    if ((!okToday && $("pdToday").checked) || !anyDay) { $("pdToday").checked = okToday; $("pdTomorrow").checked = !okToday; }
     $("pdTodayTxt").innerHTML = "اليوم<small>" + (closedToday() ? "مسكّرين اليوم" : okToday ? dayLabel(gazaDate()) + " · قبل " + escapeHtml(arTime(settings.cutoff)) : "خلص وقت طلب اليوم") + "</small>";
     $("pdTomorrowTxt").innerHTML = "بكرة<small>" + dayLabel(gazaDate(1)) + "</small>";
+    // [V22.Z.13] تواريخ لقدّام (لو الشيف سمحت بأكثر من بكرة)
+    const more = $("pdMore"), want = preDays(), was = (document.querySelector('input[name="pday"]:checked') || {}).value;
+    if (more.dataset.n !== String(want) + gazaDate()) {
+      more.dataset.n = String(want) + gazaDate();
+      more.innerHTML = Array.from({ length: Math.max(0, want - 1) }, (_, i) => i + 2)
+        .map(k => '<label><input type="radio" name="pday" value="d' + k + '"><span>' + WD[new Date(gazaDate(k) + "T12:00:00Z").getUTCDay()]
+          + '<small>' + dayLabel(gazaDate(k)).split(" ").pop() + '</small></span></label>').join("");
+      const back = was && more.querySelector('input[value="' + was + '"]'); if (back) back.checked = true;
+    }
     $("pdWin").textContent = pickupText() ? "الاستلام " + pickupText() + " — وطلبك بيتأكّد لما نرد عليك." : "";
   }
   function showState() {
@@ -797,9 +817,9 @@
     const kind = (document.querySelector('input[name="kind"]:checked') || {}).value || "";
     const when = $("when").value.trim(), note = $("note").value.trim(), name = $("name").value.trim();
     if (ordering() && preorder()) {   // [V22.Z.6] الطلب المسبق: اليوم أو بكرة ووقت الاستلام بالرسالة
-      const day = pickDay(), iso = gazaDate(day === "today" ? 0 : 1), pick = pickupText();
+      const off = pickOffset(), day = off === 0 ? "today" : "tomorrow", iso = gazaDate(off), pick = pickupText();
       return ["طلب مسبق #" + orderCode + " (بانتظار تأكيدكم):", ...lines, "المجموع: " + fmt(total()) + " ₪", "الاسم: " + name,
-        "الطلب: " + kind + " · " + (day === "today" ? "اليوم" : "بكرة") + " (" + dayLabel(iso) + ")" + (pick ? " " + pick : "")]
+        "الطلب: " + kind + " · " + (off === 0 ? "اليوم (" + dayLabel(iso) + ")" : off === 1 ? "بكرة (" + dayLabel(iso) + ")" : "بتاريخ " + dayLabel(iso)) + (pick ? " " + pick : "")]
         .concat(note ? ["ملاحظة: " + note] : []).join("\n");
     }
     return ["طلب جديد #" + orderCode + " (بانتظار تأكيدكم):", ...lines, "المجموع: " + fmt(total()) + " ₪", "الاسم: " + name, "الطلب: " + kind + (when ? " · " + when : "")]

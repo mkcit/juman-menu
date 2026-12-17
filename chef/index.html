@@ -122,7 +122,7 @@
   .today .why .chip { min-height: 40px; }
   /* [V22.Z.4] تبويبات تحت (زي تطبيقات الجوال) · العروض · المنشور */
   body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
-  .tabs { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff;
+  .tabs { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: #fff;
           border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px rgba(58, 34, 20, .08); }
   .tabs button, .tabs a { position: relative; border: 0; background: none; min-height: 58px; border-radius: 12px; font-weight: 800; font-size: 13px; color: var(--ink2);
                  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
@@ -133,6 +133,26 @@
   .btn.wide { width: 100%; }
   /* [V22.Z.12] 🧮 الحاسبة: رابط بشكل تبويب */
   .tabs a { text-decoration: none; }
+  /* [V22.Z.13] الحاسبة جوّا اللوحة (بلا ما تطلعي منها) — نفس الحاسبة ونفس بياناتها على الجوال */
+  .tabs button { font-size: 12px; padding: 0 2px; }
+  #tabCalc { position: fixed; inset-inline: 0; top: 0; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 30; background: var(--bg); }
+  #tabCalc iframe { width: 100%; height: 100%; border: 0; display: block; }
+  /* [V22.Z.13] «📢 من الإدارة» */
+  .nw { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 10px 0; }
+  .nw.new { border-color: var(--gold2); box-shadow: 0 0 0 2px rgba(180, 132, 77, .18); }
+  .nw .k { font-size: 13px; font-weight: 800; color: var(--gold2); }
+  .nw h3 { margin: 2px 0 4px; font-size: 18px; }
+  .nw p { margin: 0 0 6px; white-space: pre-line; }
+  .nw .row { margin-top: 6px; }
+  .pbar { background: #FBE9E6; color: #8E2F1F; border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-weight: 700; }
+  /* [V22.Z.13] صلاحيات من جُمان: الممنوع بيختفي (CSS ⇒ بيضل مخفي مهما انرسمت الصفحة من جديد) */
+  body.deny-addItems #addItem, body.deny-combos #addCombo, body.deny-categories #addCat, body.deny-categories .cat-edit,
+  body.deny-offers [data-tab="tabOffers"], body.deny-offers #fOffer, body.deny-posts [data-tab="tabPost"],
+  body.deny-calculator [data-tab="tabCalc"], body.deny-pageSettings #todayCard, body.deny-pageSettings #ordersCard,
+  body.deny-soldOut .it .avail, body.deny-archive #fArc, body.deny-archive #fUnarc, body.deny-photos #fPick,
+  body.chef-off #addItem, body.chef-off #addCombo, body.chef-off #addCat, body.chef-off .cat-edit, body.chef-off .it .avail,
+  body.chef-off #todayCard, body.chef-off #ordersCard, body.chef-off [data-tab="tabOffers"], body.chef-off [data-tab="tabPost"],
+  body.chef-off #fSave, body.chef-off #fArc, body.chef-off #fUnarc, body.chef-off #fOffer, body.chef-off #fPick { display: none !important; }
   .of { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
   .of img, .of .noimg { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; background: #F1E8DA; display: flex; align-items: center; justify-content: center; font-size: 22px; }
   .of .t { flex: 1; min-width: 0; }
@@ -172,6 +192,7 @@
   </section>
 
   <div id="app" hidden>
+   <div class="pbar" id="policyBar" data-testid="policy-bar" hidden></div>
    <!-- [V22.Z.4] طلب المالك: «صفحة الشيف أسهل بقدر الإمكان» ⇒ 4 تبويبات تحت: الأصناف · العروض · منشور · الإعدادات -->
    <div class="tab" id="tabItems">
     <!-- [V22.Z.6] خطة الشتا: «مسكّرين اليوم» بضغطة — المينيو بيعرضها للزبون، وبترجع «فاتحين» لحالها تاني يوم -->
@@ -250,6 +271,17 @@
     </section>
    </div>
 
+   <!-- [V22.Z.13] «📢 من الإدارة»: نصيحة · تنويه · إعلان · صنف مهم — من صفحة «تطبيق الشيف» بجُمان -->
+   <div class="tab" id="tabNews" hidden>
+    <section class="card">
+      <h2>📢 من الإدارة</h2>
+      <p class="help">رسائل من محمد: نصيحة، تنويه، إعلان، أو صنف مهم نبرزه. اضغطي «شفته ✓» لما تقريها — بيوصله إنك قريتيها.</p>
+    </section>
+    <div id="newsList" data-testid="news-list"></div>
+   </div>
+   <!-- [V22.Z.13] الحاسبة جوّا اللوحة (طلب المالك: «الخروج من التطبيق بيقطع التواصل والأفكار») -->
+   <div class="tab" id="tabCalc" hidden data-testid="calc-tab"></div>
+
    <div class="tab" id="tabSettings" hidden>
     <!-- [V22.C] كانت بـ ig/admin — صارت هون: لوحة وحدة للشيف -->
     <section class="card" id="ordersCard" data-testid="orders-card">
@@ -261,13 +293,19 @@
         <label class="f">رقم واتساب الطلبات<input id="sWa" inputmode="tel" placeholder="0599123456" dir="ltr"></label>
         <label class="f">حساب إنستغرام للطلبات والمنشورات<input id="sIg" placeholder="juman_restaurant" dir="ltr" autocomplete="off"></label>
         <div class="two"><label class="f">الطلبات من الساعة<input id="sFrom" type="time"></label><label class="f">لحد الساعة<input id="sTo" type="time"></label></div>
+        <!-- [V22.Z.13] طلب المالك: الشيف بتقرر إذا الطلبات بتتسكّر لحالها برّا الساعات -->
+        <label class="chk"><input type="checkbox" id="sAuto" data-testid="settings-auto-close"> سكّري الطلبات لحالها برّا هالساعات <small>(بدون علامة: الطلب مفتوح طول الوقت)</small></label>
         <label class="f">المواعيد اللي بتظهر للزبون فوق<textarea id="sHours" rows="3" placeholder="كل موعد بسطر"></textarea></label>
         <label class="f">رابط موقع المطعم (اختياري)<input id="sMap" dir="ltr" placeholder="https://maps.app.goo.gl/…"></label>
         <label class="f">رسالة لما الطلبات موقوفة (اختياري)<input id="sPause" maxlength="120" placeholder="مثال: عنا ضغط الآن — ارجعلنا بعد ساعة"></label>
         <!-- [V22.Z.6] الطلب المسبق: بنطبخ على قد الطلبات -->
         <label class="chk"><input type="checkbox" id="sPre" data-testid="settings-preorder"> 🕛 طلبات مسبقة <small>(اطلب قبل موعد · واستلم بوقت محدد · وبعد الموعد بيصير لبكرة)</small></label>
         <div class="two"><label class="f">آخر موعد لطلب اليوم<input id="sCut" type="time"></label><label class="f">الاستلام من<input id="sPickFrom" type="time"></label></div>
-        <div class="two"><label class="f">الاستلام لحد<input id="sPickTo" type="time"></label><span></span></div>
+        <div class="two"><label class="f">الاستلام لحد<input id="sPickTo" type="time"></label>
+          <label class="f">الزبون بيقدر يطلب لـ<select id="sPreDays" data-testid="settings-pre-days">
+            <option value="1">بكرة بس</option><option value="2">يومين لقدّام</option><option value="3">3 أيام لقدّام</option>
+            <option value="7">أسبوع لقدّام</option><option value="14">أسبوعين لقدّام</option></select></label></div>
+        <p class="help"><b>الطلبات المسبقة شغّالة:</b> الزبون بيطلب بأي وقت (حتى برّا الساعات)، وبيختار اليوم: اليوم (قبل آخر موعد) أو بكرة أو تاريخ لقدّام حسب اختيارك هون. التاريخ بيوصلك بالرسالة.</p>
         <button class="btn solid" type="button" id="sSave" data-testid="settings-save" style="width:100%">احفظي الإعدادات</button>
         <p class="help">هاي الإعدادات بتنحفظ عالمينيو مباشرة (بدها نت).</p>
       </details>
@@ -279,7 +317,8 @@
      <button type="button" data-tab="tabItems" class="on"><span>🍽</span>الأصناف</button>
      <button type="button" data-tab="tabOffers"><span>🏷️</span>العروض<b class="badge" id="offerBadge" hidden></b></button>
      <button type="button" data-tab="tabPost"><span>📣</span>منشور</button>
-     <a class="tablink" href="../costing/app.html" data-testid="tab-costing"><span>🧮</span>الحاسبة</a>
+     <button type="button" data-tab="tabNews" data-testid="tab-news"><span>📢</span>الإدارة<b class="badge" id="newsBadge" hidden></b></button>
+     <button type="button" data-tab="tabCalc" data-testid="tab-costing"><span>🧮</span>الحاسبة</button>
      <button type="button" data-tab="tabSettings"><span>⚙️</span>الإعدادات</button>
    </nav>
   </div>
@@ -429,10 +468,13 @@
   async function start() {
     if (!cfg || !cfg.token) { showSetup(); return; }
     $("setup").hidden = true;
+    setPolicy(null); setNews(null);   // [V22.Z.13] آخر صلاحيات ورسائل محفوظة على الجوال — قبل ما يوصل الجديد (وبلا نت)
     toast("جارٍ التحميل…", "wait", 0);
     try {
-      const [ca, ch, ap] = await Promise.all([ghGet("chef/catalog.json"), getOr("chef/changes.json", '{"ops":[]}'), getOr("chef/applied.json", '{"ops":{}}')]);
+      const [ca, ch, ap, po, nw] = await Promise.all([ghGet("chef/catalog.json"), getOr("chef/changes.json", '{"ops":[]}'), getOr("chef/applied.json", '{"ops":{}}'),
+        getOr("chef/policy.json", "{}").catch(() => null), getOr("chef/notices.json", '{"notices":[]}').catch(() => null)]);   // [V22.Z.13]
       catalog = JSON.parse(ca.text); ops = (JSON.parse(ch.text || "{}").ops) || []; applied = (JSON.parse(ap.text || "{}").ops) || {};
+      setPolicy(po ? po.text : null); setNews(nw ? nw.text : null);
       // [V22.Z.7] فهرس الصور الصغير (thumbs.json · 2 ك.ب) بدل photos.json (1.7 ميغا كل فتحة) — وجُمان قديم بلا فهرس ⇒ زي قبل
       photos = await fetch("../ig/thumbs.json?t=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.json() : Promise.reject()))
         .then(x => Object.fromEntries(Object.entries(x || {}).filter(([, v]) => /^thumbs\/[a-f0-9]{12}-[a-f0-9]{8}\.(webp|jpg|png)$/.test(v)).map(([k, v]) => [k, "../ig/" + v])))
@@ -486,6 +528,7 @@
     if (o.t === "cat-add") return "تصنيف جديد";
     if (o.t === "offer-set") return "عرض " + o.price + " ₪";
     if (o.t === "offer-del") return "شيل العرض";
+    if (o.t === "note-read") return "«شفته ✓» على رسالة الإدارة";   // [V22.Z.13]
     const p = [];
     if (o.name) p.push("الاسم"); if (o.price != null && o.price !== "") p.push("السعر " + o.price + " ₪");
     if (o.photo) p.push("الصورة"); if (o.avail) p.push("متى يُعرض"); if (o.desc != null) p.push("الوصف");
@@ -720,6 +763,7 @@
         : '<button type="button" class="btn danger" id="fArc">أرشفي الصنف</button>'}</div>
         <p class="help">${it.archived ? "بيرجع للمينيو وللبيع." : "الأرشفة: الصنف بينشال من المينيو ومن البيع، وبيضل بالسجلات. وبترجّعيه وقت ما بدك."}</p>`}`;
     if (photoOf(it)) $("fImg").src = photoOf(it);
+    lockSheet();   // [V22.Z.13] الممنوع من جُمان مقفول
     wireAvail();
     if (it.combo) wireCombo(picked, $("fPrice"));
     $("fPick").onclick = () => $("fFile").click();
@@ -884,6 +928,9 @@
 
   /** [V21.40] التعديل بينحفظ على الجوال أوّلاً (طابور) ⇒ بيترفع فوراً لو في نت، وإلا أول ما يرجع النت. ما بيضيع إشي. */
   async function send(op, file) {
+    // [V22.Z.13] صلاحيات من جُمان: الممنوع ما بينبعت أصلاً (وجُمان كمان بيرفضه لو وصل)
+    const no = opDenied(op, !!file);
+    if (no) { toast(no, "err", 6000); return; }
     op.id = newId(); op.at = new Date().toISOString();
     if (op.t === "item-add" || op.t === "cat-add") op.ref = "n:" + op.id;
     const q = { op };
@@ -943,7 +990,7 @@
   const pinnedNow = () => (settings && Array.isArray(settings.pinned)) ? settings.pinned.map(String) : [];
   const DEF = { ordering: false, whatsapp: "", place: "النصيرات", mapsUrl: "", hours: [], note: "", ordersOpen: true, orderFrom: "", orderTo: "", pauseNote: "",
                 instagram: "juman_restaurant",   // [V22.Z.4] حساب إنستغرام للطلبات والمنشورات
-                closedOn: "", closedNote: "", preorder: false, cutoff: "12:00", pickFrom: "", pickTo: "" };   // [V22.Z.6] حالة اليوم والطلب المسبق
+                closedOn: "", closedNote: "", preorder: false, cutoff: "12:00", pickFrom: "", pickTo: "", preDays: 1, autoClose: true };   // [V22.Z.13] + [V22.Z.6] حالة اليوم والطلب المسبق
   async function loadSettings() {
     try {
       fetch("../ig/rank.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null)
@@ -955,6 +1002,7 @@
       $("sHours").value = (settings.hours || []).join("\n"); $("sMap").value = settings.mapsUrl || ""; $("sPause").value = settings.pauseNote || "";
       $("sIg").value = settings.instagram || "";
       $("sPre").checked = settings.preorder === true; $("sCut").value = settings.cutoff || ""; $("sPickFrom").value = settings.pickFrom || ""; $("sPickTo").value = settings.pickTo || "";
+      $("sAuto").checked = settings.autoClose !== false; $("sPreDays").value = String([1, 2, 3, 7, 14].includes(Number(settings.preDays)) ? Number(settings.preDays) : 1);   // [V22.Z.13]
       if (post.inited && !post.capEdited) $("pCap").value = caption();
       renderOrders();
     } catch { $("ordersState").textContent = "📴 الإعدادات بدها نت — افتحيها لما يرجع."; }
@@ -995,7 +1043,7 @@
     $("toggleOrders").className = "big" + (on ? "" : " paused");
     $("toggleOrders").textContent = on ? "الطلبات مفتوحة ✓ (اضغطي للإيقاف)" : "الطلبات موقوفة (اضغطي للفتح)";
     $("ordersState").textContent = !wa ? "الطلب عبر واتساب موقوف — المينيو للتصفّح بس (بلا زرّ طلب)."
-      : on ? "الزبائن بيقدروا يطلبوا عبر واتساب وإنستغرام" + (settings.orderFrom && settings.orderTo ? ` من ${settings.orderFrom} لـ ${settings.orderTo}.` : ".")
+      : on ? "الزبائن بيقدروا يطلبوا عبر واتساب وإنستغرام" + (settings.preorder === true ? " بأي وقت (طلبات مسبقة)." : settings.autoClose !== false && settings.orderFrom && settings.orderTo ? ` من ${settings.orderFrom} لـ ${settings.orderTo}.` : " طول الوقت.")
            : "الطلبات موقوفة الآن" + (settings.pauseNote ? `: «${settings.pauseNote}»` : ".");
   }
   async function saveSettings(next, msg) {
@@ -1029,7 +1077,8 @@
     if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) { toast("اسم حساب إنستغرام: حروف إنجليزي وأرقام ونقطة و _ بس (مثل juman_restaurant).", "err"); return; }
     saveSettings({ ordering: $("sOrdering").checked, whatsapp: wa, orderFrom: $("sFrom").value, orderTo: $("sTo").value, instagram: ig || "juman_restaurant",
       hours: $("sHours").value.split("\n").map(x => x.trim()).filter(Boolean), mapsUrl: map, pauseNote: $("sPause").value.trim(),
-      preorder: $("sPre").checked, cutoff: $("sCut").value || "12:00", pickFrom: $("sPickFrom").value, pickTo: $("sPickTo").value },
+      preorder: $("sPre").checked, cutoff: $("sCut").value || "12:00", pickFrom: $("sPickFrom").value, pickTo: $("sPickTo").value,
+      autoClose: $("sAuto").checked, preDays: Number($("sPreDays").value) || 1 },   // [V22.Z.13]
       "إعدادات المينيو من لوحة الشيف");
   };
 
@@ -1045,9 +1094,114 @@
     try { localStorage.setItem(TAB, id); } catch {}
     if (id === "tabOffers") renderOffers();
     if (id === "tabPost") { postInit(); loadFromJuman(); }
+    if (id === "tabNews") renderNews();
+    if (id === "tabCalc" && !$("tabCalc").firstChild) {   // [V22.Z.13] بتنحمّل أول مرّة بس — وبتضل محمّلة (ما بتضيع شغلك بين التبويبات)
+      const f = document.createElement("iframe"); f.src = "../costing/app.html?embed=1"; f.title = "حاسبة التكلفة"; $("tabCalc").appendChild(f);
+    }
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+  // ================= [V22.Z.13] تطبيق الشيف بيتحكّم فيه جُمان =================
+  // chef/policy.json (من صفحة «تطبيق الشيف» بجُمان): الممنوع بيختفي/بيتقفل هون · وجُمان كمان بيرفضه لو وصل.
+  // بلا ملف (أو بلا نت وبلا نسخة محفوظة) = كله مسموح زي قبل.
+  const POLICY = "juman-chef-policy", NEWS_READ = "juman-chef-news-read";
+  const PERM_NAMES = { names: "تعديل الاسم والوصف", prices: "تغيير الأسعار", photos: "تغيير الصور", soldOut: "«متوفر / خلص»",
+    visibility: "الإظهار والإخفاء", times: "أوقات الظهور", archive: "الأرشفة", addItems: "إضافة أصناف", combos: "الباقات",
+    categories: "التصنيفات", offers: "العروض", posts: "المنشورات", featured: "الاختيارات والتثبيت", pageSettings: "إعدادات الطلبات", calculator: "الحاسبة" };
+  let policy = { enabled: true, note: "", allow: {} };
+  const allowed = k => policy.enabled !== false && policy.allow[k] !== false;
+  function setPolicy(text) {
+    let p = null;
+    try { p = text ? JSON.parse(text) : null; } catch { p = null; }
+    if (p && typeof p === "object") { try { localStorage.setItem(POLICY, JSON.stringify(p)); } catch {} }
+    else { try { p = JSON.parse(localStorage.getItem(POLICY) || "null"); } catch { p = null; } }   // بلا نت ⇒ آخر صلاحيات وصلت
+    policy = { enabled: !(p && p.enabled === false), note: (p && p.note) || "", allow: (p && p.allow) || {} };
+    const b = document.body;
+    Object.keys(PERM_NAMES).forEach(k => b.classList.toggle("deny-" + k, policy.allow[k] === false));
+    b.classList.toggle("chef-off", !policy.enabled);
+    $("policyBar").hidden = policy.enabled;
+    $("policyBar").textContent = policy.enabled ? "" : "⛔ اللوحة موقوفة من الإدارة — بتشوفي بس، وما بينبعت تعديل." + (policy.note ? " (" + policy.note + ")" : "");
+    // التبويب المفتوح صار ممنوع ⇒ رجوع للأصناف
+    const open = document.querySelector("#tabs button.on");
+    if (open && getComputedStyle(open).display === "none") showTab("tabItems");
+  }
+  /** نفس قاعدة جُمان (ChefPolicy.Needs) — لو انتغيّرت هناك لازم تنتغيّر هون. */
+  function opNeeds(op) {
+    const n = [];
+    switch (op.t) {
+      case "item-off": n.push("soldOut"); break;
+      case "offer-set": case "offer-del": n.push("offers"); break;
+      case "cat-add": case "cat-edit": n.push("categories"); break;
+      case "item-add": n.push(Array.isArray(op.combo) && op.combo.length ? "combos" : "addItems"); if (op.avail) n.push("times"); break;
+      case "item-edit":
+        if (op.name != null || op.desc != null || op.cid != null) n.push("names");
+        if (op.price != null) n.push("prices");
+        if (op.visible != null) n.push("visibility");
+        if (op.archived != null) n.push("archive");
+        if (op.avail != null) n.push("times");
+        if (op.combo != null) n.push("combos");
+        break;
+    }
+    return n;
+  }
+  function opDenied(op, withPhoto) {
+    if (op.t === "note-read") return "";
+    if (policy.enabled === false) return "⛔ اللوحة موقوفة من الإدارة — التعديل ما بينبعت." + (policy.note ? " (" + policy.note + ")" : "");
+    const need = opNeeds(op); if (withPhoto) need.push("photos");
+    const no = need.filter(k => !allowed(k));
+    return no.length ? "ممنوع من الإدارة: " + no.map(k => PERM_NAMES[k]).join(" · ") : "";
+  }
+  /** نافذة الصنف: الحقول الممنوعة مقفولة (وبيبيّن ليش). */
+  function lockSheet() {
+    const off = (ids, k) => { if (allowed(k)) return; ids.forEach(id => { const e = $(id); if (e) { e.disabled = true; e.title = "ممنوع من الإدارة"; } }); };
+    off(["fName", "fDesc", "fCat"], "names"); off(["fPrice"], "prices"); off(["fVis"], "visibility"); off(["fStar", "fPin"], "featured");
+    if (!allowed("times")) document.querySelectorAll("#avBox input, #avBox select, #avBox button").forEach(e => { e.disabled = true; });
+    if (!allowed("combos")) document.querySelectorAll("#cbBox input, #cbBox button").forEach(e => { e.disabled = true; });
+    const lockedAll = ["names", "prices", "visibility", "times"].every(k => !allowed(k)) && !allowed("photos");
+    if (lockedAll && $("fSave")) $("fSave").hidden = true;
+  }
+
+  // ---------- «📢 من الإدارة» (chef/notices.json) ----------
+  const NEWS_KIND = { tip: "💡 نصيحة / تطوير", notice: "⚠️ تنويه", announce: "📣 إعلان مهم", item: "⭐ صنف مهم نبرزه" };
+  let news = [];
+  const readIds = () => { try { return JSON.parse(localStorage.getItem(NEWS_READ) || "[]"); } catch { return []; } };
+  function setNews(text) {
+    let list = null;
+    try { list = text ? (JSON.parse(text).notices || []) : null; } catch { list = null; }
+    if (list) { try { localStorage.setItem(NEWS_READ + "-list", JSON.stringify(list)); } catch {} }
+    else { try { list = JSON.parse(localStorage.getItem(NEWS_READ + "-list") || "[]"); } catch { list = []; } }
+    const t = today();
+    news = list.filter(n => n && n.id && (!n.until || n.until >= t));
+    newsBadge();
+  }
+  const isRead = n => n.read || readIds().includes(n.id);
+  function newsBadge() {
+    const k = news.filter(n => !isRead(n)).length;
+    $("newsBadge").hidden = !k; $("newsBadge").textContent = k;
+  }
+  function renderNews() {
+    const box = $("newsList"); box.innerHTML = "";
+    if (!news.length) { box.innerHTML = '<p class="help" style="text-align:center">ما في رسائل هلّق 🤍</p>'; return; }
+    const sorted = news.slice().sort((a, b) => (isRead(a) - isRead(b)) || (b.id - a.id));
+    for (const n of sorted) {
+      const el = document.createElement("div"); el.className = "nw" + (isRead(n) ? "" : " new"); el.dataset.testid = "news-" + n.id;
+      const it = n.ref ? itemById(n.ref) : null;
+      el.innerHTML = `<div class="k">${esc(NEWS_KIND[n.kind] || "📢")}${n.until ? " · لحد " + esc(dm(n.until)) : ""}</div><h3>${esc(n.title)}</h3>`
+        + (n.body ? `<p>${esc(n.body)}</p>` : "")
+        + (it ? `<p class="muted">الصنف: <b>${esc(it.name)}</b> — ${money(it.price)}</p>` : "")
+        + `<div class="row">${it ? '<button class="btn" type="button" data-open="1">افتحي الصنف</button>' : ""}`
+        + (isRead(n) ? '<span class="muted">✓ شفتيها</span>' : '<button class="btn solid" type="button" data-read="1">شفته ✓</button>') + `</div>`;
+      const ob = el.querySelector("[data-open]"); if (ob) ob.onclick = () => itemSheet(it);
+      const rb = el.querySelector("[data-read]");
+      if (rb) rb.onclick = () => {
+        const r = readIds(); if (!r.includes(n.id)) { r.push(n.id); try { localStorage.setItem(NEWS_READ, JSON.stringify(r.slice(-200))); } catch {} }
+        newsBadge(); renderNews();
+        send({ t: "note-read", ref: String(n.id) });   // بيوصل جُمان مع باقي التعديلات ⇒ «قرأتها ✓» عند محمد
+      };
+      box.appendChild(el);
+    }
+  }
 
   // ---------- العروض: كلها بمكان واحد ----------
   /** حالة العرض: شغّال الآن · بوقت تاني · موقوف. */
