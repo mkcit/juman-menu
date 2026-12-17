@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "enabled": true,
+  "note": "",
+  "allow": {
+    "names": true,
+    "prices": true,
+    "photos": true,
+    "soldOut": true,
+    "visibility": true,
+    "times": true,
+    "archive": true,
+    "addItems": true,
+    "combos": true,
+    "categories": true,
+    "offers": true,
+    "posts": true,
+    "featured": true,
+    "pageSettings": true,
+    "calculator": false
+  },
+  "updatedAt": "2026-12-17T13:24:54.6087453Z"
+}
