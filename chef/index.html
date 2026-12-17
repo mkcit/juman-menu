@@ -137,14 +137,18 @@
   .tabs button { font-size: 12px; padding: 0 2px; }
   #tabCalc { position: fixed; inset-inline: 0; top: 0; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 30; background: var(--bg); }
   #tabCalc iframe { width: 100%; height: 100%; border: 0; display: block; }
-  /* [V22.Z.13] «📢 من الإدارة» */
-  .nw { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 10px 0; }
-  .nw.new { border-color: var(--gold2); box-shadow: 0 0 0 2px rgba(180, 132, 77, .18); }
-  .nw .k { font-size: 13px; font-weight: 800; color: var(--gold2); }
-  .nw h3 { margin: 2px 0 4px; font-size: 18px; }
-  .nw p { margin: 0 0 6px; white-space: pre-line; }
-  .nw .row { margin-top: 6px; }
-  .pbar { background: #FBE9E6; color: #8E2F1F; border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-weight: 700; }
+  /* [V22.Z.13.1] «💡 أفكار ومستجدّات» — بطاقات فاتحة ودودة: لون خفيف على الجنب حسب النوع (مش بني غامق رسمي) */
+  .nw { background: #FFFBF4; border: 1px solid var(--line); border-inline-start: 5px solid var(--gold); border-radius: 16px; padding: 12px 14px; margin: 10px 0; }
+  .nw.k-tip { border-inline-start-color: #E2B887; } .nw.k-notice { border-inline-start-color: #E39A4F; }
+  .nw.k-announce { border-inline-start-color: #7C8C3A; } .nw.k-item { border-inline-start-color: #D4A63A; }
+  .nw.new { box-shadow: 0 2px 10px rgba(180, 132, 77, .16); }
+  .nw .k { font-size: 13px; font-weight: 800; color: var(--ink2); }
+  .nw h3 { margin: 2px 0 4px; font-size: 18px; color: var(--ink); }
+  .nw p { margin: 0 0 6px; white-space: pre-line; color: var(--ink2); }
+  .nw .row { margin-top: 6px; align-items: center; }
+  .nw .ok-btn { background: #EEF3E2; color: var(--olive); border: 1px solid #C9D4A8; font-weight: 800; }
+  .nw .done { color: var(--olive); font-weight: 700; font-size: 14px; }
+  .pbar { background: #FFF3D6; color: #7A4E00; border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-weight: 700; }
   /* [V22.Z.13] صلاحيات من جُمان: الممنوع بيختفي (CSS ⇒ بيضل مخفي مهما انرسمت الصفحة من جديد) */
   body.deny-addItems #addItem, body.deny-combos #addCombo, body.deny-categories #addCat, body.deny-categories .cat-edit,
   body.deny-offers [data-tab="tabOffers"], body.deny-offers #fOffer, body.deny-posts [data-tab="tabPost"],
@@ -271,11 +275,11 @@
     </section>
    </div>
 
-   <!-- [V22.Z.13] «📢 من الإدارة»: نصيحة · تنويه · إعلان · صنف مهم — من صفحة «تطبيق الشيف» بجُمان -->
+   <!-- [V22.Z.13] «💡 أفكار ومستجدّات» (كانت «من الإدارة» — [V22.Z.13.1] طلب المالك: تعبير ألطف، مش سلطة): فكرة · للانتباه · خبر · طبق — من صفحة «تطبيق الشيف» بجُمان -->
    <div class="tab" id="tabNews" hidden>
     <section class="card">
-      <h2>📢 من الإدارة</h2>
-      <p class="help">رسائل من محمد: نصيحة، تنويه، إعلان، أو صنف مهم نبرزه. اضغطي «شفته ✓» لما تقريها — بيوصله إنك قريتيها.</p>
+      <h2>💡 أفكار ومستجدّات</h2>
+      <p class="help">أفكار وملاحظات بنتشاركها عشان نطوّر جُمان سوا. لما تقري وحدة اضغطي «تمام ✓».</p>
     </section>
     <div id="newsList" data-testid="news-list"></div>
    </div>
@@ -317,7 +321,7 @@
      <button type="button" data-tab="tabItems" class="on"><span>🍽</span>الأصناف</button>
      <button type="button" data-tab="tabOffers"><span>🏷️</span>العروض<b class="badge" id="offerBadge" hidden></b></button>
      <button type="button" data-tab="tabPost"><span>📣</span>منشور</button>
-     <button type="button" data-tab="tabNews" data-testid="tab-news"><span>📢</span>الإدارة<b class="badge" id="newsBadge" hidden></b></button>
+     <button type="button" data-tab="tabNews" data-testid="tab-news"><span>💡</span>أفكار<b class="badge" id="newsBadge" hidden></b></button>
      <button type="button" data-tab="tabCalc" data-testid="tab-costing"><span>🧮</span>الحاسبة</button>
      <button type="button" data-tab="tabSettings"><span>⚙️</span>الإعدادات</button>
    </nav>
@@ -528,7 +532,7 @@
     if (o.t === "cat-add") return "تصنيف جديد";
     if (o.t === "offer-set") return "عرض " + o.price + " ₪";
     if (o.t === "offer-del") return "شيل العرض";
-    if (o.t === "note-read") return "«شفته ✓» على رسالة الإدارة";   // [V22.Z.13]
+    if (o.t === "note-read") return "«تمام ✓» على فكرة";   // [V22.Z.13]
     const p = [];
     if (o.name) p.push("الاسم"); if (o.price != null && o.price !== "") p.push("السعر " + o.price + " ₪");
     if (o.photo) p.push("الصورة"); if (o.avail) p.push("متى يُعرض"); if (o.desc != null) p.push("الوصف");
@@ -1121,7 +1125,7 @@
     Object.keys(PERM_NAMES).forEach(k => b.classList.toggle("deny-" + k, policy.allow[k] === false));
     b.classList.toggle("chef-off", !policy.enabled);
     $("policyBar").hidden = policy.enabled;
-    $("policyBar").textContent = policy.enabled ? "" : "⛔ اللوحة موقوفة من الإدارة — بتشوفي بس، وما بينبعت تعديل." + (policy.note ? " (" + policy.note + ")" : "");
+    $("policyBar").textContent = policy.enabled ? "" : "⏸ اللوحة للعرض بس هلّق — التعديلات متوقفة مؤقتاً." + (policy.note ? " (" + policy.note + ")" : "");
     // التبويب المفتوح صار ممنوع ⇒ رجوع للأصناف
     const open = document.querySelector("#tabs button.on");
     if (open && getComputedStyle(open).display === "none") showTab("tabItems");
@@ -1147,14 +1151,14 @@
   }
   function opDenied(op, withPhoto) {
     if (op.t === "note-read") return "";
-    if (policy.enabled === false) return "⛔ اللوحة موقوفة من الإدارة — التعديل ما بينبعت." + (policy.note ? " (" + policy.note + ")" : "");
+    if (policy.enabled === false) return "⏸ التعديلات متوقفة مؤقتاً — اللوحة للعرض بس." + (policy.note ? " (" + policy.note + ")" : "");
     const need = opNeeds(op); if (withPhoto) need.push("photos");
     const no = need.filter(k => !allowed(k));
-    return no.length ? "ممنوع من الإدارة: " + no.map(k => PERM_NAMES[k]).join(" · ") : "";
+    return no.length ? "هاي مسكّرة بإعدادات التطبيق هلّق: " + no.map(k => PERM_NAMES[k]).join(" · ") : "";
   }
   /** نافذة الصنف: الحقول الممنوعة مقفولة (وبيبيّن ليش). */
   function lockSheet() {
-    const off = (ids, k) => { if (allowed(k)) return; ids.forEach(id => { const e = $(id); if (e) { e.disabled = true; e.title = "ممنوع من الإدارة"; } }); };
+    const off = (ids, k) => { if (allowed(k)) return; ids.forEach(id => { const e = $(id); if (e) { e.disabled = true; e.title = "مسكّرة بإعدادات التطبيق هلّق"; } }); };
     off(["fName", "fDesc", "fCat"], "names"); off(["fPrice"], "prices"); off(["fVis"], "visibility"); off(["fStar", "fPin"], "featured");
     if (!allowed("times")) document.querySelectorAll("#avBox input, #avBox select, #avBox button").forEach(e => { e.disabled = true; });
     if (!allowed("combos")) document.querySelectorAll("#cbBox input, #cbBox button").forEach(e => { e.disabled = true; });
@@ -1162,8 +1166,8 @@
     if (lockedAll && $("fSave")) $("fSave").hidden = true;
   }
 
-  // ---------- «📢 من الإدارة» (chef/notices.json) ----------
-  const NEWS_KIND = { tip: "💡 نصيحة / تطوير", notice: "⚠️ تنويه", announce: "📣 إعلان مهم", item: "⭐ صنف مهم نبرزه" };
+  // ---------- «💡 أفكار ومستجدّات» (chef/notices.json) ----------
+  const NEWS_KIND = { tip: "💡 فكرة للتطوير", notice: "👀 للانتباه", announce: "📣 خبر جديد", item: "⭐ طبق نسلّط عليه الضوء" };
   let news = [];
   const readIds = () => { try { return JSON.parse(localStorage.getItem(NEWS_READ) || "[]"); } catch { return []; } };
   function setNews(text) {
@@ -1182,22 +1186,22 @@
   }
   function renderNews() {
     const box = $("newsList"); box.innerHTML = "";
-    if (!news.length) { box.innerHTML = '<p class="help" style="text-align:center">ما في رسائل هلّق 🤍</p>'; return; }
+    if (!news.length) { box.innerHTML = '<p class="help" style="text-align:center">ما في إشي جديد هلّق 🤍</p>'; return; }
     const sorted = news.slice().sort((a, b) => (isRead(a) - isRead(b)) || (b.id - a.id));
     for (const n of sorted) {
-      const el = document.createElement("div"); el.className = "nw" + (isRead(n) ? "" : " new"); el.dataset.testid = "news-" + n.id;
+      const el = document.createElement("div"); el.className = "nw k-" + (NEWS_KIND[n.kind] ? n.kind : "tip") + (isRead(n) ? "" : " new"); el.dataset.testid = "news-" + n.id;
       const it = n.ref ? itemById(n.ref) : null;
       el.innerHTML = `<div class="k">${esc(NEWS_KIND[n.kind] || "📢")}${n.until ? " · لحد " + esc(dm(n.until)) : ""}</div><h3>${esc(n.title)}</h3>`
         + (n.body ? `<p>${esc(n.body)}</p>` : "")
         + (it ? `<p class="muted">الصنف: <b>${esc(it.name)}</b> — ${money(it.price)}</p>` : "")
         + `<div class="row">${it ? '<button class="btn" type="button" data-open="1">افتحي الصنف</button>' : ""}`
-        + (isRead(n) ? '<span class="muted">✓ شفتيها</span>' : '<button class="btn solid" type="button" data-read="1">شفته ✓</button>') + `</div>`;
+        + (isRead(n) ? '<span class="done">✓ تمام</span>' : '<button class="btn ok-btn" type="button" data-read="1">تمام ✓</button>') + `</div>`;
       const ob = el.querySelector("[data-open]"); if (ob) ob.onclick = () => itemSheet(it);
       const rb = el.querySelector("[data-read]");
       if (rb) rb.onclick = () => {
         const r = readIds(); if (!r.includes(n.id)) { r.push(n.id); try { localStorage.setItem(NEWS_READ, JSON.stringify(r.slice(-200))); } catch {} }
         newsBadge(); renderNews();
-        send({ t: "note-read", ref: String(n.id) });   // بيوصل جُمان مع باقي التعديلات ⇒ «قرأتها ✓» عند محمد
+        send({ t: "note-read", ref: String(n.id) });   // بيوصل جُمان مع باقي التعديلات ⇒ «قرأتها ✓» بجُمان
       };
       box.appendChild(el);
     }
