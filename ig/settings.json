@@ -20,7 +20,7 @@
  "pickFrom": "",
  "pickTo": "",
  "preDays": 1,
- "autoClose": true,
+ "autoClose": false,
  "featured": [
   "الباشا وعساكره مع أرز ابيض",
   "تشكن برجر",
