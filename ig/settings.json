@@ -18,5 +18,14 @@
  "preorder": false,
  "cutoff": "12:00",
  "pickFrom": "",
- "pickTo": ""
+ "pickTo": "",
+ "preDays": 1,
+ "autoClose": true,
+ "featured": [
+  "الباشا وعساكره مع أرز ابيض",
+  "تشكن برجر",
+  "كساديا",
+  "تشيز كيك",
+  "عصير رمان"
+ ]
 }
