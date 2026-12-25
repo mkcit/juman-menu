@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-17T18:52:03.3821942Z",
+  "exported_at": "2026-12-25T08:31:11.1347054Z",
   "app_build": "V22.T.5",
   "tables": [
     {
@@ -428,8 +428,8 @@
       "id": 57,
       "category_id": 5,
       "name": "ماء بارد",
-      "price": 4,
-      "price_minor": 400,
+      "price": 5,
+      "price_minor": 500,
       "by_amount": {
         "min_minor": 200,
         "max_minor": 1600,
