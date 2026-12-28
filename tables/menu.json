@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-25T21:50:21.7486851Z",
+  "exported_at": "2026-12-28T12:00:54.8866462Z",
   "app_build": "V22.T.5",
   "tables": [
     {
@@ -159,8 +159,8 @@
       "price": 5,
       "price_minor": 500,
       "by_amount": {
-        "min_minor": 200,
-        "max_minor": 3500,
+        "min_minor": 100,
+        "max_minor": 5000,
         "presets_minor": []
       }
     },
