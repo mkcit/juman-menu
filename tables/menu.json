@@ -3,7 +3,7 @@
   "format_version": 1,
   "restaurant_name": "جُمان",
   "currency": "₪",
-  "exported_at": "2026-12-28T12:00:54.8866462Z",
+  "exported_at": "2026-12-28T13:42:08.7460032Z",
   "app_build": "V22.T.5",
   "tables": [
     {
@@ -971,6 +971,18 @@
       "by_amount": {
         "min_minor": 750,
         "max_minor": 6000,
+        "presets_minor": []
+      }
+    },
+    {
+      "id": 115,
+      "category_id": 10,
+      "name": "فشافيش دبي",
+      "price": 25,
+      "price_minor": 2500,
+      "by_amount": {
+        "min_minor": 500,
+        "max_minor": 5000,
         "presets_minor": []
       }
     },
